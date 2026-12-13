@@ -119,6 +119,33 @@ pub fn time_left_text(h: &Hltb, played_secs: u64) -> String {
     }
 }
 
+/// The same, short enough for one line under the barcode on the back of a cart:
+/// "15 hrs of story left", "40 min left for the extras", "past everything".
+pub fn time_left_short(h: &Hltb, played_secs: u64) -> String {
+    let played = played_secs as f32 / 3600.0;
+    let goal = h.goal(played);
+    let left = goal - played;
+    if left <= 0.0 {
+        return "Played past it all".to_string();
+    }
+    let what = match goal {
+        g if g == h.main => "of story left",
+        g if Some(g) == h.plus => "left for extras",
+        _ => "left to 100%",
+    };
+    format!("{} {what}", short_hours(left))
+}
+
+/// "40 min", "1 hr", "6 hrs", "15 hrs": rounded like the in-game menu's line.
+pub fn short_hours(h: f32) -> String {
+    match h {
+        l if l < 0.75 => format!("{} min", round_to(l * 60.0, 5.0)),
+        l if l < 1.5 => "1 hr".to_string(),
+        l if l < 10.0 => format!("{:.0} hrs", l),
+        l => format!("{} hrs", round_to(l, 5.0)),
+    }
+}
+
 fn round_to(n: f32, step: f32) -> u32 {
     ((n / step).round() * step).max(step) as u32
 }
@@ -175,5 +202,22 @@ mod tests {
             time_left_text(&h, 50 * 3600),
             "You've played past everything people time"
         );
+    }
+
+    #[test]
+    fn the_short_line_fits_under_a_barcode() {
+        let h = HltbTable::parse(TEXT)
+            .get(Platform::Gba, "Golden Sun (USA)")
+            .unwrap()
+            .clone();
+        assert_eq!(time_left_short(&h, 0), "25 hrs of story left");
+        assert_eq!(time_left_short(&h, 20 * 3600), "3 hrs of story left");
+        assert_eq!(
+            time_left_short(&h, 22 * 3600 + 1800),
+            "30 min of story left"
+        );
+        assert_eq!(time_left_short(&h, 24 * 3600), "4 hrs left for extras");
+        assert_eq!(time_left_short(&h, 50 * 3600), "Played past it all");
+        assert_eq!(short_hours(1.0), "1 hr");
     }
 }

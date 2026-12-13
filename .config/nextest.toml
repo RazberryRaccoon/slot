@@ -3,5 +3,5 @@
 # lose that race on a busy machine (they all pass on a quiet one), so each of these runs with
 # the whole machine to itself.
 [[profile.default.overrides]]
-filter = '(package(slot) & binary(render_studio)) | test(stepping_ahead_overlaps_the_core_with_the_caller)'
+filter = '(package(slot) & (binary(render_studio) | binary(render_in_game_menu) | binary(render_quick_menu))) | test(stepping_ahead_overlaps_the_core_with_the_caller) | test(a_stalled_display_does_not_stall_the_worker)'
 threads-required = 'num-cpus'

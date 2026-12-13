@@ -51,7 +51,9 @@ pub use guides::{
     decode_guide, find_guide, read_guide, read_guide_spot, write_guide_spot, GuideSpot, GUIDES_DIR,
     GUIDE_SPOTS_FILE,
 };
-pub use hltb::{hltb_path, read_hltb, time_left_text, Hltb, HltbTable, HLTB_FILE};
+pub use hltb::{
+    hltb_path, read_hltb, short_hours, time_left_short, time_left_text, Hltb, HltbTable, HLTB_FILE,
+};
 #[cfg(feature = "nds")]
 pub use nds_header::{read_banner, NdsBanner};
 pub use overlay::{overlay_entries, OverlayEntry, OverlayPart};

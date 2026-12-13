@@ -634,15 +634,6 @@ struct CartBack {
     solid_front: bool,
 }
 
-/// "3 hours", "about an hour" for a whole number of hours, "40 minutes" under one.
-fn hours_phrase(h: f32) -> String {
-    match h {
-        h if h < 0.75 => format!("{} minutes", ((h * 60.0 / 5.0).round() * 5.0).max(5.0)),
-        h if h < 1.5 => "an hour".to_string(),
-        h => format!("{} hours", h.round()),
-    }
-}
-
 pub struct App {
     phase: Phase,
     shelves: Vec<(Rack, Shelf)>,
@@ -10530,8 +10521,8 @@ impl App {
         let secs = r.total();
         let hltb = self.hltb.get(cart.platform, &cart.stem);
         let note = match (hltb, secs) {
-            (Some(h), 0) => format!("About {} to beat", hours_phrase(h.main)),
-            (Some(h), s) => slot_store::time_left_text(h, s),
+            (Some(h), 0) => format!("{} to beat", slot_store::short_hours(h.main)),
+            (Some(h), s) => slot_store::time_left_short(h, s),
             (None, _) => String::new(),
         };
         let since = r

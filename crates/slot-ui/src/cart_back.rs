@@ -472,6 +472,9 @@ fn card(
                 let d = f32::from(dst.rgba[i + c]);
                 dst.rgba[i + c] = (d + (want - d) * a).round() as u8;
             }
+            // Paper is opaque: on a clear shell nothing behind it shows through.
+            let da = f32::from(dst.rgba[i + 3]);
+            dst.rgba[i + 3] = (da + (255.0 - da) * a).round() as u8;
         }
     }
 }
@@ -594,7 +597,11 @@ fn label(dst: &mut CartFace, (x, y, w, h): (u32, u32, u32, u32), info: &BackInfo
         false => {
             let px0 = split + 2.0 * u;
             let pw = right - px0;
-            let note = note_lines(&info.note, pw, body);
+            // Always one line under the barcode, shrunk to the panel's width if need be.
+            let note: Vec<String> = match info.note.is_empty() {
+                true => Vec::new(),
+                false => vec![info.note.to_uppercase()],
+            };
             let note_h = note.len() as f32 * line * 0.95 + line * 0.45;
             let ph = (bottom - top - note_h).min(pw * 0.62).max(line * 3.0);
             (px0, pw, top, ph, note, (px0, top + ph + line * 0.45, pw))
@@ -811,7 +818,7 @@ mod tests {
             played_secs: 6 * 3600 + 600,
             sessions: 4,
             since: Some("Dec 10, 2025".into()),
-            note: "About 17 hours of story left".into(),
+            note: "15 hrs of story left".into(),
             ruler: Some(Ruler {
                 main: 23.0,
                 plus: Some(28.5),
@@ -874,5 +881,14 @@ mod tests {
         assert_eq!(hours_text(14.5), "15h");
         assert_eq!(hours_text(2.5), "2.5h");
         assert_eq!(hours_text(23.0), "23h");
+    }
+
+    #[test]
+    fn the_label_is_opaque_on_a_clear_cart() {
+        let back = back_face(&cart(Platform::Gba, Some("auto 20a040 clear")), &info());
+        // Middle of the white panel, right of centre.
+        let (x, y) = (back.w * 2 / 3, back.h * 2 / 3);
+        let i = ((y * back.w + x) * 4) as usize;
+        assert_eq!(back.rgba[i + 3], 255);
     }
 }
