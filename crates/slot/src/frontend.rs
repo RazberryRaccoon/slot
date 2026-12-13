@@ -2799,6 +2799,7 @@ fn sync_cart_backs(app: &mut App, compositor: &mut Compositor) {
             .and_then(|root| crate::label_cache::label_art(root, &cart));
         slot_ui::solid_front(&cart, slot_ui::cart_face_with(&cart, art))
     });
+    let (shadow, pad_x, pad_y) = slot_ui::soft_shadow(&back);
     let faces = [
         (back.w, back.h, back.rgba.as_slice()),
         (back.w, back.h, shade.as_slice()),
@@ -2806,6 +2807,7 @@ fn sync_cart_backs(app: &mut App, compositor: &mut Compositor) {
         front
             .as_ref()
             .map_or((1, 1, &[0u8; 4][..]), |f| (f.w, f.h, f.rgba.as_slice())),
+        (shadow.w, shadow.h, shadow.rgba.as_slice()),
     ];
     let tex = match app.cart_back_textures() {
         Some(tex) => {
@@ -2816,7 +2818,7 @@ fn sync_cart_backs(app: &mut App, compositor: &mut Compositor) {
         }
         None => faces.map(|(w, h, rgba)| compositor.create_texture(w, h, rgba)),
     };
-    app.set_cart_back(&cart, tex, front.is_some());
+    app.set_cart_back(&cart, tex, (pad_x, pad_y), front.is_some());
 }
 
 /// The in-game menu's play line, drawn again when what it says changes.

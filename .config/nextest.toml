@@ -1,0 +1,7 @@
+# Cart Studio's render tests (and one core-timing test) measure against the wall clock while
+# background threads do the work. With the rest of the suite running at the same time they
+# lose that race on a busy machine (they all pass on a quiet one), so each of these runs with
+# the whole machine to itself.
+[[profile.default.overrides]]
+filter = '(package(slot) & binary(render_studio)) | test(stepping_ahead_overlaps_the_core_with_the_caller)'
+threads-required = 'num-cpus'

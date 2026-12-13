@@ -81,7 +81,7 @@ pub use cart::{
 };
 #[cfg(feature = "nds")]
 pub use cart::{DS_LABEL_H, DS_LABEL_W, DS_LABEL_X, DS_LABEL_Y};
-pub use cart_back::{back_edge, back_face, solid_front, BackInfo, Ruler, BACK_SCALE};
+pub use cart_back::{back_edge, back_face, soft_shadow, solid_front, BackInfo, Ruler, BACK_SCALE};
 pub use checkbox::count_badge_face;
 pub use clock::{
     clock_label, date_time_text, hhmm, time_text, ClockFaceSet, ClockFaces, ClockPicker, ClockRow,

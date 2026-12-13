@@ -628,7 +628,9 @@ struct CartBack {
     platform: Platform,
     stem: String,
     shell: Option<slot_store::ShellChoice>,
-    tex: [TexId; 4],
+    tex: [TexId; 5],
+    /// The shadow picture's margin, as a share of the cart's width and height.
+    shadow_pad: (f32, f32),
     solid_front: bool,
 }
 
@@ -10500,16 +10502,23 @@ impl App {
         (!painted).then(|| (cart.clone(), self.back_info(cart)))
     }
 
-    pub fn cart_back_textures(&self) -> Option<[TexId; 4]> {
+    pub fn cart_back_textures(&self) -> Option<[TexId; 5]> {
         self.cart_back.as_ref().map(|b| b.tex)
     }
 
-    pub fn set_cart_back(&mut self, cart: &Cart, tex: [TexId; 4], solid_front: bool) {
+    pub fn set_cart_back(
+        &mut self,
+        cart: &Cart,
+        tex: [TexId; 5],
+        shadow_pad: (f32, f32),
+        solid_front: bool,
+    ) {
         self.cart_back = Some(CartBack {
             platform: cart.platform,
             stem: cart.stem.clone(),
             shell: cart.shell,
             tex,
+            shadow_pad,
             solid_front,
         });
     }
@@ -10520,30 +10529,22 @@ impl App {
         let r = self.play_log.record(cart.platform, &cart.stem);
         let secs = r.total();
         let hltb = self.hltb.get(cart.platform, &cart.stem);
-        let played = match secs {
-            0 => "Not played yet".to_string(),
-            s => format!("{} played", slot_store::play_time_text(s)),
-        };
         let note = match (hltb, secs) {
             (Some(h), 0) => format!("About {} to beat", hours_phrase(h.main)),
             (Some(h), s) => slot_store::time_left_text(h, s),
             (None, _) => String::new(),
         };
-        let mut detail = Vec::new();
-        match r.sessions {
-            0 => {}
-            1 => detail.push("1 session".to_string()),
-            n => detail.push(format!("{n} sessions")),
-        }
-        if let Some(first) = r.first.filter(|_| self.state.clock_set) {
-            detail.push(format!("since {}", self.date_text(first as i64)));
-        }
+        let since = r
+            .first
+            .filter(|_| self.state.clock_set)
+            .map(|first| self.date_text(first as i64));
         slot_ui::BackInfo {
             title: hltb
                 .and_then(|h| h.name.clone())
                 .unwrap_or_else(|| slot_ui::label_text(cart)),
-            played,
-            detail: detail.join(" · "),
+            played_secs: secs,
+            sessions: r.sessions,
+            since,
             note,
             ruler: hltb.map(|h| slot_ui::Ruler {
                 main: h.main,
@@ -10709,6 +10710,8 @@ impl App {
             back: b.tex[0],
             shade: b.tex[1],
             edge: b.tex[2],
+            shadow: b.tex[4],
+            shadow_pad: b.shadow_pad,
             inset: if k == 0 { 10.0 / 360.0 } else { 12.0 / 312.0 },
         };
         crate::cart_turn::draw(at, angle, crate::cart_turn::lift(p), faces, out);

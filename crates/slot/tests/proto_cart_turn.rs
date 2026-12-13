@@ -224,9 +224,12 @@ fn the_real_card() {
         rig.settle(60);
         rig.frame(name);
         if turn {
-            rig.film(Btn::B, &format!("{name}-over"), 12, 40);
+            rig.film(Btn::B, &format!("{name}-over"), 30, 16);
             rig.settle(30);
             rig.frame(&format!("{name}-back"));
+            rig.film(Btn::B, &format!("{name}-return"), 30, 16);
+            rig.settle(30);
+            rig.frame(&format!("{name}-home"));
         }
     }
 }

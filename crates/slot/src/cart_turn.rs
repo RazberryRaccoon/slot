@@ -122,6 +122,10 @@ pub struct Faces {
     pub back: TexId,
     pub shade: TexId,
     pub edge: TexId,
+    /// A soft blurred shadow of the cart, with a clear margin of `shadow_pad` (share of the
+    /// cart's width, height) on each side.
+    pub shadow: TexId,
+    pub shadow_pad: (f32, f32),
     /// The clear margin at the sides of the shell pictures, as a share of their width.
     pub inset: f32,
 }
@@ -161,24 +165,21 @@ pub fn draw(at: Placed, angle: f32, lift: f32, faces: Faces, out: &mut Vec<Draw>
         ]
     };
 
-    // Shadow: the cart's footprint, pushed down and right as it lifts, softened by layering.
+    // Shadow: one softly blurred picture of the cart's outline, pushed down and right and a
+    // touch wider as it lifts, narrowing as the cart turns edge-on.
     if lift > 0.01 {
-        for k in 0..3 {
-            let spread = 1.0 + 0.025 * k as f32 * (1.0 + lift);
-            let (dx, dy) = (10.0 * lift, 22.0 * lift);
-            let (w, h) = (at.w * spread * cos.abs().max(0.25), at.h * spread);
-            out.push(Draw::Quad {
-                corners: [
-                    [cx + dx - w / 2.0, cy + dy - h / 2.0],
-                    [cx + dx + w / 2.0, cy + dy - h / 2.0],
-                    [cx + dx + w / 2.0, cy + dy + h / 2.0],
-                    [cx + dx - w / 2.0, cy + dy + h / 2.0],
-                ],
-                tex: faces.shade,
-                uv: [1.0, 0.0, -1.0, 1.0],
-                alpha: 0.16 * lift,
-            });
-        }
+        let (dx, dy) = (10.0 * lift, 22.0 * lift);
+        let spread = 1.0 + 0.04 * lift;
+        let (w, h) = (at.w * spread * cos.abs().max(0.25), at.h * spread);
+        let (pw, ph) = (w * faces.shadow_pad.0, h * faces.shadow_pad.1);
+        let (l, r) = (cx + dx - w / 2.0 - pw, cx + dx + w / 2.0 + pw);
+        let (t, b) = (cy + dy - h / 2.0 - ph, cy + dy + h / 2.0 + ph);
+        out.push(Draw::Quad {
+            corners: [[l, t], [r, t], [r, b], [l, b]],
+            tex: faces.shadow,
+            uv: [1.0, 0.0, -1.0, 1.0],
+            alpha: 0.42 * lift,
+        });
     }
 
     // The side that faces the viewer while turning (the left one, for this direction).
