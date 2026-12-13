@@ -444,7 +444,7 @@ tasks:
         if [ "$(uname -s)-$(uname -m)" = "Linux-aarch64" ]; then
           $build
         else
-          docker run --rm --platform linux/arm64 -v "$PWD":/src -w /src debian:bookworm $build
+          docker run --rm --platform linux/arm64 -e SLOT_VERSION -v "$PWD":/src -w /src debian:bookworm $build
         fi
       - file vendor/slot_ds.so | grep -q aarch64
       - echo "{{.DSPERATE_COMMIT}}" > vendor/dsperate-src.sha
@@ -536,7 +536,7 @@ tasks:
         if [ "$(uname -s)-$(uname -m)" = "Linux-aarch64" ]; then
           sh -c '{{.CMD}}'
         else
-          docker run --rm --platform linux/arm64 -v "$PWD":/src -w /src rust:1-bullseye sh -c '{{.CMD}}'
+          docker run --rm --platform linux/arm64 -e SLOT_VERSION -v "$PWD":/src -w /src rust:1-bullseye sh -c '{{.CMD}}'
         fi
 
   build:device:

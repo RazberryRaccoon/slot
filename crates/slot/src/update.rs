@@ -303,8 +303,13 @@ impl<R: Read> Read for Stoppable<R> {
 }
 
 pub const WIFI_CONF: &str = "Config/wifi.conf";
-pub const LATEST: &str = "https://slot-cfw.fyi/versions.json";
-const RELEASES: &str = "https://github.com/slot-cfw/slot/releases/download";
+// This fork updates itself from its own GitHub releases: every release carries a versions.json
+// (made by tools/release.sh) and "latest/download" always points at the newest one. BaseOS
+// updates still come from slot's site, which lists them.
+pub const LATEST: &str =
+    "https://github.com/RazberryRaccoon/slot/releases/latest/download/versions.json";
+pub const BASEOS_LATEST: &str = "https://slot-cfw.fyi/versions.json";
+const RELEASES: &str = "https://github.com/RazberryRaccoon/slot/releases/download";
 const BASEOS_RELEASES: &str = "https://github.com/pvaibhav/BaseOS/releases/download";
 
 #[derive(Debug, Clone, Copy)]
@@ -371,9 +376,12 @@ pub fn check_with(
         },
         Err(e) => return UpdateEvent::Failed(e),
     };
-    let baseos = running
-        .baseos
-        .and_then(|(target, version)| parse_baseos(&body, target, version));
+    let baseos = running.baseos.and_then(|(target, version)| {
+        let body = fetch(BASEOS_LATEST)
+            .ok()
+            .and_then(|b| String::from_utf8(b).ok())?;
+        parse_baseos(&body, target, version)
+    });
     let offers: Vec<Release> = std::iter::once(slot)
         .chain(baseos)
         .filter(|r| newer(&r.version, &r.running))
