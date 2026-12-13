@@ -637,6 +637,11 @@ pub struct App {
     shutdown_faces: Vec<(TexId, u32, u32)>,
     repair_faces: Vec<(TexId, u32, u32)>,
     core_picker: Option<CorePicker>,
+    cart_turn: Option<crate::cart_turn::CartTurn>,
+    /// B can't turn a cart over until then: the presses that back out of a menu shouldn't.
+    cart_turn_guard: Millis,
+    /// Prototype cart backs: GBA back, Game Boy back, their silhouettes, their sides.
+    cart_back_faces: Option<[TexId; 6]>,
     edit: Option<crate::editing::Edit>,
     picking_faces: Option<[[(TexId, u32); 8]; 2]>,
     heading_face: Option<(TexId, u32, u32)>,
@@ -1172,6 +1177,9 @@ impl App {
             shutdown_faces: Vec::new(),
             repair_faces: Vec::new(),
             core_picker: None,
+            cart_turn: None,
+            cart_turn_guard: 0,
+            cart_back_faces: None,
             edit: None,
             picking_faces: None,
             heading_face: None,
@@ -6024,6 +6032,9 @@ impl App {
 
     pub fn apply(&mut self, action: Action) {
         self.track_held_dir(action);
+        if !self.plain_shelf() {
+            self.cart_turn_guard = self.now() + crate::cart_turn::GUARD_MS;
+        }
         match action {
             Action::LidClose => return self.doze(),
             Action::LidOpen => return self.wake(),
@@ -6221,6 +6232,19 @@ impl App {
                 }
                 _ if self.edit.is_some() && self.core_picker.is_none() => {
                     self.edit_input(action, now)
+                }
+                Action::GbaDown(Btn::A | Btn::B) | Action::Insert if self.cart_turn.is_some() => {
+                    self.cart_turn_input(action, now)
+                }
+                a if self.cart_turn.is_some() && crate::cart_turn::interrupts(a) => {
+                    // Anything else puts the cart straight back, then does its usual job.
+                    self.cart_turn = None;
+                    self.apply(a)
+                }
+                Action::GbaDown(Btn::B)
+                    if self.cart_turn.is_none() && now >= self.cart_turn_guard =>
+                {
+                    self.open_cart_turn(now)
                 }
                 Action::SelectTap if self.core_picker.is_none() => self.open_studio(),
                 Action::GbaDown(Btn::Start) if self.core_picker.is_none() => {
@@ -7346,6 +7370,9 @@ impl App {
             if picker.waiting() && (ready || picker.waited(now) >= FACES_WAIT_MS) {
                 picker.start(now);
             }
+        }
+        if self.cart_turn.is_some_and(|t| t.finished(now)) {
+            self.cart_turn = None;
         }
         if self.core_picker.is_some_and(|p| p.finished(now)) {
             self.core_picker = None;
@@ -8508,6 +8535,20 @@ impl App {
             Phase::Shelf | Phase::Unwrap { .. } => {
                 self.draw_background(out);
                 match (self.core_picker_shown(), self.selected_stem()) {
+                    (None, Some(stem)) if self.cart_turn.is_some() => {
+                        let p = self.cart_turn.map_or(0.0, |t| t.openness(self.now()));
+                        let open = ease(p);
+                        let dim = 1.0 + (CORE_PICKER_DIM - 1.0) * open;
+                        self.shelf().draw_row(
+                            self.canvas(),
+                            Some(stem),
+                            0.0,
+                            CORE_PICKER_RECEDE * open,
+                            dim,
+                            out,
+                        );
+                        draw_empty_slot(self.canvas(), self.slot_faces, out);
+                    }
                     (Some(picker), Some(stem)) => {
                         let open = ease(picker.openness(self.now()));
                         let dim = 1.0 + (CORE_PICKER_DIM - 1.0) * open;
@@ -8578,6 +8619,7 @@ impl App {
                     let lift = lift_of(picker.openness(self.now()));
                     slot_ui::draw_plugged_slot(self.canvas(), self.plugged_face, lift, out);
                 }
+                self.draw_cart_turn(out);
             }
             Phase::About => {
                 slot_ui::draw_menu_ground(self.canvas(), self.menu_ground(), out);
@@ -10400,6 +10442,66 @@ impl App {
 
     pub fn link_sprites_ready(&self) -> bool {
         self.link_sprites.is_some()
+    }
+
+    pub fn set_cart_back_faces(&mut self, faces: [TexId; 6]) {
+        self.cart_back_faces = Some(faces);
+    }
+
+    pub fn cart_back_faces_ready(&self) -> bool {
+        self.cart_back_faces.is_some()
+    }
+
+    pub fn cart_turned(&self) -> bool {
+        self.cart_turn.is_some()
+    }
+
+    /// The shelf with nothing open over it.
+    fn plain_shelf(&self) -> bool {
+        matches!(self.phase, Phase::Shelf)
+            && self.core_picker.is_none()
+            && self.studio.is_none()
+            && self.keyboard.is_none()
+            && self.game_menu.is_none()
+            && self.edit.is_none()
+    }
+
+    fn open_cart_turn(&mut self, now: Millis) {
+        if self.selected_stem().is_some() && self.plain_shelf() {
+            self.cart_turn = Some(crate::cart_turn::CartTurn::open(now));
+        }
+    }
+
+    fn cart_turn_input(&mut self, action: Action, now: Millis) {
+        if let (Action::GbaDown(Btn::B | Btn::A), Some(turn)) = (action, &mut self.cart_turn) {
+            turn.close(now);
+        }
+    }
+
+    fn draw_cart_turn(&self, out: &mut Vec<Draw>) {
+        let (Some(turn), Some(stem)) = (self.cart_turn, self.selected_stem()) else {
+            return;
+        };
+        let Some((_, Some(front))) = self.shelf().find(stem) else {
+            return;
+        };
+        let (x, scale) = self.shelf().selected_at(self.canvas());
+        let shell = self.shelf().selected_shell();
+        let rest = shelf_cart_shaped(self.canvas(), shell, x, scale);
+        let p = turn.openness(self.now());
+        let (at, angle) = crate::cart_turn::pose(self.canvas(), rest, p);
+        let Some(f) = self.cart_back_faces else {
+            return;
+        };
+        let k = usize::from(shell.is_some());
+        let faces = crate::cart_turn::Faces {
+            front,
+            back: f[k],
+            shade: f[2 + k],
+            edge: f[4 + k],
+            inset: if k == 0 { 10.0 / 360.0 } else { 12.0 / 312.0 },
+        };
+        crate::cart_turn::draw(at, angle, crate::cart_turn::lift(p), faces, out);
     }
 
     fn core_picker_shown(&self) -> Option<CorePicker> {

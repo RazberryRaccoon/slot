@@ -1288,6 +1288,7 @@ impl Frontend {
         sync_box_art(self.session.app_mut(), compositor, &mut self.box_art);
         sync_binding_faces(self.session.app_mut(), compositor);
         sync_about(self.session.app_mut(), compositor, &mut self.about);
+        sync_cart_backs(self.session.app_mut(), compositor);
         sync_update(self.session.app_mut(), compositor, &mut self.update_text);
         sync_fetch_art(self.session.app_mut(), compositor, &mut self.fetch_sync);
         sync_studio(self.session.app_mut(), compositor, &mut self.studio_sync);
@@ -2772,6 +2773,42 @@ fn sync_update(app: &mut App, compositor: &mut Compositor, state: &mut UpdateTex
         faces.push((upload(compositor, &mut state.detail, detail), dw, dh));
     }
     app.set_update_faces(faces);
+}
+
+/// Prototype cart backs, stand-in art with sample numbers (tools/make_back_standins.py).
+const PROTO_BACK_GBA: &[u8] = include_bytes!("../../slot-ui/assets/proto_back_gba.png");
+const PROTO_BACK_GB: &[u8] = include_bytes!("../../slot-ui/assets/proto_back_gb.png");
+const PROTO_EDGE_GBA: &[u8] = include_bytes!("../../slot-ui/assets/proto_edge_gba.png");
+const PROTO_EDGE_GB: &[u8] = include_bytes!("../../slot-ui/assets/proto_edge_gb.png");
+
+fn sync_cart_backs(app: &mut App, compositor: &mut Compositor) {
+    // Only once a cart is first turned over: nothing to decode at boot.
+    if app.cart_back_faces_ready() || !app.cart_turned() {
+        return;
+    }
+    let mut faces = Vec::with_capacity(4);
+    let mut shades = Vec::with_capacity(2);
+    for png in [PROTO_BACK_GBA, PROTO_BACK_GB] {
+        let Some((rgba, w, h)) = slot_ui::decode_png_bytes(png) else {
+            return;
+        };
+        let mut sil = rgba.clone();
+        for px in sil.chunks_exact_mut(4) {
+            px[0] = 0;
+            px[1] = 0;
+            px[2] = 0;
+        }
+        faces.push(compositor.create_texture(w, h, &rgba));
+        shades.push(compositor.create_texture(w, h, &sil));
+    }
+    let mut edges = Vec::with_capacity(2);
+    for png in [PROTO_EDGE_GBA, PROTO_EDGE_GB] {
+        let Some((rgba, w, h)) = slot_ui::decode_png_bytes(png) else {
+            return;
+        };
+        edges.push(compositor.create_texture(w, h, &rgba));
+    }
+    app.set_cart_back_faces([faces[0], faces[1], shades[0], shades[1], edges[0], edges[1]]);
 }
 
 fn sync_about(app: &mut App, compositor: &mut Compositor, state: &mut AboutFace) {
