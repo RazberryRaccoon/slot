@@ -26,14 +26,12 @@ struct Rig {
     c: Compositor,
     input: Script,
     now: Millis,
-    _d: tempfile::TempDir,
+    _d: Option<tempfile::TempDir>,
     _surface: HeadlessSurface,
 }
 
 impl Rig {
     fn new(platform: slot_store::Platform, stem: &str) -> Option<Rig> {
-        let surface = HeadlessSurface::new().ok()?;
-        let mut c = Compositor::new(&surface).ok()?;
         let d = tmp_root_with_carts(&[
             "Apotris",
             "Boktai",
@@ -50,11 +48,32 @@ impl Rig {
         common::write_gb_cart(&d, "Kirby", "KIRBY");
         common::write_gb_cart(&d, "Zelda", "ZELDA");
         common::write_gb_cart(&d, "Pokemon", "POKEMON");
-        clocked(d.path());
-        let mut s = slot_store::read_slot_state(d.path());
+        let root = d.path().to_path_buf();
+        Rig::boot(root, Some(d), platform, stem)
+    }
+
+    /// slot on a whole card folder (a copy: slot writes its caches and state into it).
+    fn on_card(
+        root: std::path::PathBuf,
+        platform: slot_store::Platform,
+        stem: &str,
+    ) -> Option<Rig> {
+        Rig::boot(root, None, platform, stem)
+    }
+
+    fn boot(
+        root: std::path::PathBuf,
+        d: Option<tempfile::TempDir>,
+        platform: slot_store::Platform,
+        stem: &str,
+    ) -> Option<Rig> {
+        let surface = HeadlessSurface::new().ok()?;
+        let mut c = Compositor::new(&surface).ok()?;
+        clocked(&root);
+        let mut s = slot_store::read_slot_state(&root);
         // PROTO_WALLPAPER=/path/to/Felt.png puts that wallpaper behind the shelf.
         if let Ok(wp) = std::env::var("PROTO_WALLPAPER") {
-            let dir = d.path().join("Wallpapers");
+            let dir = root.join("Wallpapers");
             std::fs::create_dir_all(&dir).unwrap();
             let name = std::path::Path::new(&wp)
                 .file_name()
@@ -67,14 +86,15 @@ impl Rig {
         }
         s.shelf = Some(match platform {
             slot_store::Platform::Gb => "gb".into(),
+            slot_store::Platform::Gbc => "gbc".into(),
             _ => "gba".into(),
         });
         s.shelf_cart = Some(slot_store::Recent {
             platform,
             stem: stem.into(),
         });
-        slot_store::write_slot_state(d.path(), &s).unwrap();
-        let mut f = Frontend::boot(Box::new(SimPlatform::at(d.path().to_path_buf())));
+        slot_store::write_slot_state(&root, &s).unwrap();
+        let mut f = Frontend::boot(Box::new(SimPlatform::at(root.clone())));
         f.upload_faces(&mut c);
         let now = f.app().now();
         let mut rig = Rig {
@@ -166,4 +186,113 @@ fn core_picker_for_comparison() {
         return;
     };
     rig.film(Btn::Start, "picker", 10, 48);
+}
+
+/// PROTO_CARD=/copy/of/card: the shelf with the card's own games, and three carts turned over.
+#[test]
+#[ignore]
+fn the_real_card() {
+    let Ok(card) = std::env::var("PROTO_CARD") else {
+        return;
+    };
+    let card = std::path::PathBuf::from(card);
+    let gbc = "Legend of Zelda, The - Link's Awakening DX (USA, Europe) (Rev 2) (SGB Enhanced) (GB Compatible)";
+    for (platform, stem, name, turn) in [
+        (
+            slot_store::Platform::Gba,
+            "Legend of Zelda, The - The Minish Cap (USA)",
+            "card-gba",
+            true,
+        ),
+        (
+            slot_store::Platform::Gba,
+            "Mario & Luigi - Superstar Saga (USA)",
+            "card-gba2",
+            true,
+        ),
+        (
+            slot_store::Platform::Gb,
+            "Kirby's Dream Land (USA, Europe)",
+            "card-gb",
+            true,
+        ),
+        (slot_store::Platform::Gbc, gbc, "card-gbc", true),
+    ] {
+        let Some(mut rig) = Rig::on_card(card.clone(), platform, stem) else {
+            return;
+        };
+        rig.settle(60);
+        rig.frame(name);
+        if turn {
+            rig.film(Btn::B, &format!("{name}-over"), 12, 40);
+            rig.settle(30);
+            rig.frame(&format!("{name}-back"));
+        }
+    }
+}
+
+/// The bare shells, to measure where their moulding sits.
+#[test]
+#[ignore]
+fn dump_bare_shells() {
+    let Ok(dir) = std::env::var("SCRATCH_PNG_DIR") else {
+        return;
+    };
+    for (platform, name) in [
+        (slot_store::Platform::Gba, "gba"),
+        (slot_store::Platform::Gb, "gb"),
+        (slot_store::Platform::Gbc, "gbc"),
+    ] {
+        let cart = slot_store::Cart {
+            platform,
+            stem: "X".into(),
+            rom: "x".into(),
+            label: None,
+            title: "X".into(),
+            code: String::new(),
+            shell: None,
+            tags: Vec::new(),
+        };
+        let f = slot_ui::bare_face(&cart);
+        let file = std::fs::File::create(format!("{dir}/bare-{name}.png")).unwrap();
+        let mut e = png::Encoder::new(std::io::BufWriter::new(file), f.w, f.h);
+        e.set_color(png::ColorType::Rgba);
+        e.set_depth(png::BitDepth::Eight);
+        e.write_header().unwrap().write_image_data(&f.rgba).unwrap();
+    }
+}
+
+/// PROTO_CARD: start the shelf cart, play a few seconds, open the in-game menu.
+#[test]
+#[ignore]
+fn the_in_game_play_line() {
+    let Ok(card) = std::env::var("PROTO_CARD") else {
+        return;
+    };
+    let Some(mut rig) = Rig::on_card(
+        card.into(),
+        slot_store::Platform::Gba,
+        "Legend of Zelda, The - The Minish Cap (USA)",
+    ) else {
+        return;
+    };
+    let real = |rig: &mut Rig, secs: f32| {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs_f32(secs);
+        while std::time::Instant::now() < until {
+            rig.f.advance(&mut rig.input);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+    };
+    let tap = |rig: &mut Rig, btn: Btn| {
+        rig.input.0.push_back(vec![RawEvent::Down(btn)]);
+        rig.f.advance(&mut rig.input);
+        rig.input.0.push_back(vec![RawEvent::Up(btn)]);
+        rig.f.advance(&mut rig.input);
+    };
+    tap(&mut rig, Btn::A);
+    real(&mut rig, 6.0);
+    rig.frame("ingame-playing");
+    tap(&mut rig, Btn::Menu);
+    real(&mut rig, 1.0);
+    rig.frame("ingame-menu");
 }

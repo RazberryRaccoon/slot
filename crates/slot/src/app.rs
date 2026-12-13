@@ -623,6 +623,24 @@ const UPDATE_HOLD_MS: Millis = 300;
 const UPDATE_SWAP_PAUSE_MS: Millis = 1000;
 const UPDATE_BLINK_MS: Millis = 400;
 
+/// The textures of the cart being turned over: back, back silhouette, side, solid front.
+struct CartBack {
+    platform: Platform,
+    stem: String,
+    shell: Option<slot_store::ShellChoice>,
+    tex: [TexId; 4],
+    solid_front: bool,
+}
+
+/// "3 hours", "about an hour" for a whole number of hours, "40 minutes" under one.
+fn hours_phrase(h: f32) -> String {
+    match h {
+        h if h < 0.75 => format!("{} minutes", ((h * 60.0 / 5.0).round() * 5.0).max(5.0)),
+        h if h < 1.5 => "an hour".to_string(),
+        h => format!("{} hours", h.round()),
+    }
+}
+
 pub struct App {
     phase: Phase,
     shelves: Vec<(Rack, Shelf)>,
@@ -645,7 +663,13 @@ pub struct App {
     /// The game being played now and seconds not yet written to the log.
     play_clock: Option<(Platform, String, f64)>,
     /// Prototype cart backs: GBA back, Game Boy back, their silhouettes, their sides.
-    cart_back_faces: Option<[TexId; 6]>,
+    /// The turned cart's back, its shadow, its side and (clear carts) its solid front, and
+    /// which cart they were painted for.
+    cart_back: Option<CartBack>,
+    /// How long games take to beat (`Saves/hltb.txt`).
+    hltb: slot_store::HltbTable,
+    /// The in-game menu's line about the game being played: its text and picture.
+    play_note: Option<(String, TexId, u32, u32)>,
     edit: Option<crate::editing::Edit>,
     picking_faces: Option<[[(TexId, u32); 8]; 2]>,
     heading_face: Option<(TexId, u32, u32)>,
@@ -1185,7 +1209,9 @@ impl App {
             cart_turn_guard: 0,
             play_log: slot_store::PlayLog::default(),
             play_clock: None,
-            cart_back_faces: None,
+            cart_back: None,
+            hltb: slot_store::HltbTable::default(),
+            play_note: None,
             edit: None,
             picking_faces: None,
             heading_face: None,
@@ -1393,6 +1419,7 @@ impl App {
         app.loading = loading;
         app.state = read_slot_state(root);
         app.play_log = slot_store::read_play_log(root);
+        app.hltb = slot_store::read_hltb(root);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
@@ -4651,6 +4678,14 @@ impl App {
     }
 
     fn description(&self, row: QuickRow) -> Option<(TexId, u32, u32)> {
+        if row == QuickRow::Resume && self.in_game_menu.is_some() {
+            let wanted = self.play_note_text()?;
+            return self
+                .play_note
+                .as_ref()
+                .filter(|(text, ..)| *text == wanted)
+                .map(|(_, tex, w, h)| (*tex, *w, *h));
+        }
         let faces = self.quick_menu_faces.as_ref()?;
         if row.shortcut().is_some() || row.carousel_action().is_some() {
             Some(faces.descriptions[1])
@@ -10454,12 +10489,115 @@ impl App {
         self.link_sprites.is_some()
     }
 
-    pub fn set_cart_back_faces(&mut self, faces: [TexId; 6]) {
-        self.cart_back_faces = Some(faces);
+    /// The cart that needs its back painted: the one turned over, when its back isn't painted
+    /// yet. With what its sticker says.
+    pub fn cart_back_wanted(&self) -> Option<(Cart, slot_ui::BackInfo)> {
+        self.cart_turn?;
+        let cart = self.selected_cart()?;
+        let painted = self.cart_back.as_ref().is_some_and(|b| {
+            b.platform == cart.platform && b.stem == cart.stem && b.shell == cart.shell
+        });
+        (!painted).then(|| (cart.clone(), self.back_info(cart)))
     }
 
-    pub fn cart_back_faces_ready(&self) -> bool {
-        self.cart_back_faces.is_some()
+    pub fn cart_back_textures(&self) -> Option<[TexId; 4]> {
+        self.cart_back.as_ref().map(|b| b.tex)
+    }
+
+    pub fn set_cart_back(&mut self, cart: &Cart, tex: [TexId; 4], solid_front: bool) {
+        self.cart_back = Some(CartBack {
+            platform: cart.platform,
+            stem: cart.stem.clone(),
+            shell: cart.shell,
+            tex,
+            solid_front,
+        });
+    }
+
+    /// What the back of a cart says: play time from the play log, How Long to Beat from
+    /// `Saves/hltb.txt`.
+    pub fn back_info(&self, cart: &Cart) -> slot_ui::BackInfo {
+        let r = self.play_log.record(cart.platform, &cart.stem);
+        let secs = r.total();
+        let hltb = self.hltb.get(cart.platform, &cart.stem);
+        let played = match secs {
+            0 => "Not played yet".to_string(),
+            s => format!("{} played", slot_store::play_time_text(s)),
+        };
+        let note = match (hltb, secs) {
+            (Some(h), 0) => format!("About {} to beat", hours_phrase(h.main)),
+            (Some(h), s) => slot_store::time_left_text(h, s),
+            (None, _) => String::new(),
+        };
+        let mut detail = Vec::new();
+        match r.sessions {
+            0 => {}
+            1 => detail.push("1 session".to_string()),
+            n => detail.push(format!("{n} sessions")),
+        }
+        if let Some(first) = r.first.filter(|_| self.state.clock_set) {
+            detail.push(format!("since {}", self.date_text(first as i64)));
+        }
+        slot_ui::BackInfo {
+            title: hltb
+                .and_then(|h| h.name.clone())
+                .unwrap_or_else(|| slot_ui::label_text(cart)),
+            played,
+            detail: detail.join(" · "),
+            note,
+            ruler: hltb.map(|h| slot_ui::Ruler {
+                main: h.main,
+                plus: h.plus,
+                all: h.all,
+                played: secs as f32 / 3600.0,
+            }),
+            achievements: None,
+        }
+    }
+
+    /// Under Resume in the in-game menu: "6h 10m played · About 9 hours of story left".
+    pub fn play_note_text(&self) -> Option<String> {
+        self.in_game_menu?;
+        let cart = self.seated_cart()?;
+        let mut secs = self.play_log.record(cart.platform, &cart.stem).total();
+        if let Some((p, s, t)) = &self.play_clock {
+            if p == &cart.platform.hardware() && s == &cart.stem {
+                secs += *t as u64;
+            }
+        }
+        let played = match secs {
+            0..60 => "Just started".to_string(),
+            s => format!("{} played", slot_store::play_time_text(s)),
+        };
+        Some(match self.hltb.get(cart.platform, &cart.stem) {
+            Some(h) => format!("{played} · {}", slot_store::time_left_text(h, secs)),
+            None => played,
+        })
+    }
+
+    /// The in-game menu's play line needs (re)drawing: the text it should say.
+    pub fn play_note_wanted(&self) -> Option<String> {
+        let text = self.play_note_text()?;
+        let drawn = self.play_note.as_ref().is_some_and(|(t, ..)| *t == text);
+        (!drawn).then_some(text)
+    }
+
+    pub fn set_play_note(&mut self, text: String, tex: TexId, w: u32, h: u32) {
+        self.play_note = Some((text, tex, w, h));
+    }
+
+    pub fn play_note_texture(&self) -> Option<TexId> {
+        self.play_note.as_ref().map(|(_, tex, ..)| *tex)
+    }
+
+    /// "Dec 13, 2026" for a Unix time, in the card's time zone.
+    fn date_text(&self, utc: i64) -> String {
+        let local = self.state.zone.local(utc);
+        let (y, m, d) = slot_store::civil_from_days(local.div_euclid(86_400));
+        const MONTHS: [&str; 12] = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ];
+        format!("{} {d}, {y}", MONTHS[(m - 1).clamp(0, 11) as usize])
     }
 
     pub fn cart_turned(&self) -> bool {
@@ -10557,15 +10695,20 @@ impl App {
         let rest = shelf_cart_shaped(self.canvas(), shell, x, scale);
         let p = turn.openness(self.now());
         let (at, angle) = crate::cart_turn::pose(self.canvas(), rest, p);
-        let Some(f) = self.cart_back_faces else {
+        let Some(b) = self.cart_back.as_ref().filter(|b| {
+            b.stem == stem
+                && self
+                    .selected_cart()
+                    .is_some_and(|c| c.platform == b.platform)
+        }) else {
             return;
         };
         let k = usize::from(shell.is_some());
         let faces = crate::cart_turn::Faces {
-            front,
-            back: f[k],
-            shade: f[2 + k],
-            edge: f[4 + k],
+            front: if b.solid_front { b.tex[3] } else { front },
+            back: b.tex[0],
+            shade: b.tex[1],
+            edge: b.tex[2],
             inset: if k == 0 { 10.0 / 360.0 } else { 12.0 / 312.0 },
         };
         crate::cart_turn::draw(at, angle, crate::cart_turn::lift(p), faces, out);

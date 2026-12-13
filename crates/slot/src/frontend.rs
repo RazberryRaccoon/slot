@@ -1289,6 +1289,7 @@ impl Frontend {
         sync_binding_faces(self.session.app_mut(), compositor);
         sync_about(self.session.app_mut(), compositor, &mut self.about);
         sync_cart_backs(self.session.app_mut(), compositor);
+        sync_play_note(self.session.app_mut(), compositor);
         sync_update(self.session.app_mut(), compositor, &mut self.update_text);
         sync_fetch_art(self.session.app_mut(), compositor, &mut self.fetch_sync);
         sync_studio(self.session.app_mut(), compositor, &mut self.studio_sync);
@@ -2776,39 +2777,65 @@ fn sync_update(app: &mut App, compositor: &mut Compositor, state: &mut UpdateTex
 }
 
 /// Prototype cart backs, stand-in art with sample numbers (tools/make_back_standins.py).
-const PROTO_BACK_GBA: &[u8] = include_bytes!("../../slot-ui/assets/proto_back_gba.png");
-const PROTO_BACK_GB: &[u8] = include_bytes!("../../slot-ui/assets/proto_back_gb.png");
-const PROTO_EDGE_GBA: &[u8] = include_bytes!("../../slot-ui/assets/proto_edge_gba.png");
-const PROTO_EDGE_GB: &[u8] = include_bytes!("../../slot-ui/assets/proto_edge_gb.png");
-
+/// Paint the back, side and (for a clear cart) solid front of the cart being turned over, when a
+/// different cart is turned. The four textures are made once and repainted after that.
 fn sync_cart_backs(app: &mut App, compositor: &mut Compositor) {
-    // Only once a cart is first turned over: nothing to decode at boot.
-    if app.cart_back_faces_ready() || !app.cart_turned() {
+    let Some((cart, info)) = app.cart_back_wanted() else {
+        return;
+    };
+    let back = slot_ui::back_face(&cart, &info);
+    let mut shade = back.rgba.clone();
+    for px in shade.chunks_exact_mut(4) {
+        px[..3].fill(0);
+    }
+    let inset = match slot_ui::gb_shell_of(&cart) {
+        None => 10,
+        Some(_) => 12,
+    };
+    let edge = slot_ui::back_edge(&cart, 48, inset);
+    let front = slot_ui::is_clear(&cart).then(|| {
+        let art = app
+            .root()
+            .and_then(|root| crate::label_cache::label_art(root, &cart));
+        slot_ui::solid_front(&cart, slot_ui::cart_face_with(&cart, art))
+    });
+    let faces = [
+        (back.w, back.h, back.rgba.as_slice()),
+        (back.w, back.h, shade.as_slice()),
+        (edge.w, edge.h, edge.rgba.as_slice()),
+        front
+            .as_ref()
+            .map_or((1, 1, &[0u8; 4][..]), |f| (f.w, f.h, f.rgba.as_slice())),
+    ];
+    let tex = match app.cart_back_textures() {
+        Some(tex) => {
+            for (id, (w, h, rgba)) in tex.iter().zip(faces) {
+                compositor.update_texture(*id, w, h, rgba);
+            }
+            tex
+        }
+        None => faces.map(|(w, h, rgba)| compositor.create_texture(w, h, rgba)),
+    };
+    app.set_cart_back(&cart, tex, front.is_some());
+}
+
+/// The in-game menu's play line, drawn again when what it says changes.
+fn sync_play_note(app: &mut App, compositor: &mut Compositor) {
+    let Some(text) = app.play_note_wanted() else {
+        return;
+    };
+    let face = slot_ui::quick_description_face(&[&text]);
+    if face.w == 0 {
         return;
     }
-    let mut faces = Vec::with_capacity(4);
-    let mut shades = Vec::with_capacity(2);
-    for png in [PROTO_BACK_GBA, PROTO_BACK_GB] {
-        let Some((rgba, w, h)) = slot_ui::decode_png_bytes(png) else {
-            return;
-        };
-        let mut sil = rgba.clone();
-        for px in sil.chunks_exact_mut(4) {
-            px[0] = 0;
-            px[1] = 0;
-            px[2] = 0;
+    let tex = match app.play_note_texture() {
+        Some(tex) => {
+            compositor.update_texture(tex, face.w, face.h, &face.rgba);
+            tex
         }
-        faces.push(compositor.create_texture(w, h, &rgba));
-        shades.push(compositor.create_texture(w, h, &sil));
-    }
-    let mut edges = Vec::with_capacity(2);
-    for png in [PROTO_EDGE_GBA, PROTO_EDGE_GB] {
-        let Some((rgba, w, h)) = slot_ui::decode_png_bytes(png) else {
-            return;
-        };
-        edges.push(compositor.create_texture(w, h, &rgba));
-    }
-    app.set_cart_back_faces([faces[0], faces[1], shades[0], shades[1], edges[0], edges[1]]);
+        None => compositor.create_texture(face.w, face.h, &face.rgba),
+    };
+    app.set_play_note(text, tex, face.w, face.h);
 }
 
 fn sync_about(app: &mut App, compositor: &mut Compositor, state: &mut AboutFace) {

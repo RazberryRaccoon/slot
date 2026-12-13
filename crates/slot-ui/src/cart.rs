@@ -320,6 +320,11 @@ pub fn gb_backing(board: &[u8], shell: GbShell) -> CartFace {
     }
 }
 
+/// Where the label sits on this cart's face: x, y, w, h in face pixels.
+pub fn label_box(cart: &Cart) -> (u32, u32, u32, u32) {
+    spec(shape_of(cart)).label
+}
+
 pub fn label_size(cart: &Cart) -> (u32, u32) {
     let (_, _, lw, lh) = spec(shape_of(cart)).label;
     (lw, lh)
