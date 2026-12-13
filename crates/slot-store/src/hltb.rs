@@ -1,0 +1,179 @@
+//! How long a game takes to beat: `Saves/hltb.txt`, made on a computer from
+//! HowLongToBeat.com's numbers (slot never goes online for them).
+//!
+//! ```text
+//! GBA/Advance Wars (USA) (Rev 1)<TAB>main=15.7<TAB>plus=21.2<TAB>all=33.8<TAB>polled=824<TAB>name=Advance Wars
+//! ```
+//!
+//! Hours: `main` the story, `plus` story and extras, `all` everything (100%).
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use crate::Platform;
+
+pub const HLTB_FILE: &str = "hltb.txt";
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Hltb {
+    pub main: f32,
+    pub plus: Option<f32>,
+    pub all: Option<f32>,
+    /// How many players' times the numbers come from.
+    pub polled: Option<u32>,
+    pub name: Option<String>,
+}
+
+impl Hltb {
+    /// The finish line for a player: the story, until they've played past it.
+    pub fn goal(&self, played_hours: f32) -> f32 {
+        let mut goal = self.main;
+        for next in [self.plus, self.all].into_iter().flatten() {
+            if played_hours >= goal && next > goal {
+                goal = next;
+            }
+        }
+        goal
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct HltbTable {
+    games: HashMap<String, Hltb>,
+}
+
+pub fn hltb_path(root: &Path) -> PathBuf {
+    root.join("Saves").join(HLTB_FILE)
+}
+
+impl HltbTable {
+    pub fn get(&self, platform: Platform, stem: &str) -> Option<&Hltb> {
+        self.games
+            .get(&format!("{}/{stem}", platform.hardware().dir_name()))
+    }
+
+    pub fn len(&self) -> usize {
+        self.games.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.games.is_empty()
+    }
+
+    pub fn parse(text: &str) -> HltbTable {
+        let mut games = HashMap::new();
+        for line in text.lines().filter(|l| !l.starts_with('#')) {
+            let mut fields = line.split('\t');
+            let Some(name) = fields.next().filter(|n| n.contains('/')) else {
+                continue;
+            };
+            let mut h = Hltb::default();
+            for field in fields {
+                let Some((k, v)) = field.split_once('=') else {
+                    continue;
+                };
+                let hours = v.parse::<f32>().ok().filter(|n| n.is_finite() && *n > 0.0);
+                match k {
+                    "main" => h.main = hours.unwrap_or(0.0),
+                    "plus" => h.plus = hours,
+                    "all" => h.all = hours,
+                    "polled" => h.polled = v.parse().ok(),
+                    "name" => h.name = Some(v.to_string()),
+                    _ => {}
+                }
+            }
+            if h.main > 0.0 {
+                games.insert(name.to_string(), h);
+            }
+        }
+        HltbTable { games }
+    }
+}
+
+/// The card's table; empty when there's no file.
+pub fn read_hltb(root: &Path) -> HltbTable {
+    std::fs::read_to_string(hltb_path(root))
+        .map(|t| HltbTable::parse(&t))
+        .unwrap_or_default()
+}
+
+/// "About 3 hours of story left", "About 40 minutes left for the extras": a light line for
+/// the in-game menu.
+pub fn time_left_text(h: &Hltb, played_secs: u64) -> String {
+    let played = played_secs as f32 / 3600.0;
+    let goal = h.goal(played);
+    let left = goal - played;
+    let what = match goal {
+        g if g == h.main => "of story left",
+        g if Some(g) == h.plus => "left for the extras",
+        _ => "left to 100%",
+    };
+    if left <= 0.0 {
+        return "You've played past everything people time".to_string();
+    }
+    match left {
+        l if l < 0.75 => format!("About {} minutes {what}", round_to(l * 60.0, 5.0)),
+        l if l < 1.5 => format!("About an hour {what}"),
+        l if l < 10.0 => format!("About {:.0} hours {what}", l),
+        l => format!("About {} hours {what}", round_to(l, 5.0)),
+    }
+}
+
+fn round_to(n: f32, step: f32) -> u32 {
+    ((n / step).round() * step).max(step) as u32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TEXT: &str = "# comment\nGBA/Golden Sun (USA)\tmain=23\tplus=28.5\tall=40\tpolled=900\tname=Golden Sun\nGB/Bad\tmain=x\n";
+
+    #[test]
+    fn a_line_reads_into_hours() {
+        let t = HltbTable::parse(TEXT);
+        let h = t.get(Platform::Gba, "Golden Sun (USA)").unwrap();
+        assert_eq!((h.main, h.plus, h.all), (23.0, Some(28.5), Some(40.0)));
+        assert_eq!(h.polled, Some(900));
+        assert_eq!(t.len(), 1, "a line without story hours is skipped");
+    }
+
+    #[test]
+    fn gba_video_finds_gba_hours() {
+        let t = HltbTable::parse(TEXT);
+        assert!(t.get(Platform::Gbav, "Golden Sun (USA)").is_some());
+    }
+
+    #[test]
+    fn the_goal_moves_on_once_the_story_is_done() {
+        let h = HltbTable::parse(TEXT)
+            .get(Platform::Gba, "Golden Sun (USA)")
+            .cloned()
+            .unwrap();
+        assert_eq!(h.goal(5.0), 23.0);
+        assert_eq!(h.goal(24.0), 28.5);
+        assert_eq!(h.goal(30.0), 40.0);
+    }
+
+    #[test]
+    fn time_left_reads_like_a_person_said_it() {
+        let h = HltbTable::parse(TEXT)
+            .get(Platform::Gba, "Golden Sun (USA)")
+            .cloned()
+            .unwrap();
+        assert_eq!(time_left_text(&h, 0), "About 25 hours of story left");
+        assert_eq!(time_left_text(&h, 20 * 3600), "About 3 hours of story left");
+        assert_eq!(
+            time_left_text(&h, 22 * 3600 + 30 * 60),
+            "About 30 minutes of story left"
+        );
+        assert_eq!(
+            time_left_text(&h, 24 * 3600),
+            "About 4 hours left for the extras"
+        );
+        assert_eq!(
+            time_left_text(&h, 50 * 3600),
+            "You've played past everything people time"
+        );
+    }
+}

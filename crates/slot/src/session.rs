@@ -421,6 +421,8 @@ impl Session {
             launch("first frame shown");
         }
         self.app.set_game_ready(ready);
+        let playing = ready && self.playing();
+        self.app.tick_play(dt, playing);
         self.sync_speed();
         self.sync_rewind_hud();
         self.sync_ff_hud();

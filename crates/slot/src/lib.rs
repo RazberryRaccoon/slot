@@ -23,6 +23,7 @@ pub mod core;
 pub mod core_picker;
 #[cfg(unix)]
 pub mod crash;
+pub mod play_time;
 #[cfg(not(unix))]
 pub mod crash {
     pub fn install() {}

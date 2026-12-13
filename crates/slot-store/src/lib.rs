@@ -16,11 +16,13 @@ mod gb_palette;
 mod gba;
 mod guides;
 pub mod header_index;
+mod hltb;
 pub mod ini;
 #[cfg(feature = "nds")]
 mod nds_header;
 pub mod overlay;
 mod platform;
+mod play_log;
 mod ring;
 mod scan;
 mod shots;
@@ -49,10 +51,15 @@ pub use guides::{
     decode_guide, find_guide, read_guide, read_guide_spot, write_guide_spot, GuideSpot, GUIDES_DIR,
     GUIDE_SPOTS_FILE,
 };
+pub use hltb::{hltb_path, read_hltb, time_left_text, Hltb, HltbTable, HLTB_FILE};
 #[cfg(feature = "nds")]
 pub use nds_header::{read_banner, NdsBanner};
 pub use overlay::{overlay_entries, OverlayEntry, OverlayPart};
 pub use platform::Platform;
+pub use play_log::{
+    month_key, play_log_path, play_time_text, read_play_log, write_play_log, PlayLog, PlayRecord,
+    PLAY_LOG_FILE,
+};
 pub use ring::{is_stamp, StateEntry, StateRing, RING_MAX};
 pub use scan::{
     clean_label, initial, is_hidden, label_tags, listing, scan, scan_platform, sort_key, Cart,

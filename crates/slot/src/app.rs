@@ -640,6 +640,10 @@ pub struct App {
     cart_turn: Option<crate::cart_turn::CartTurn>,
     /// B can't turn a cart over until then: the presses that back out of a menu shouldn't.
     cart_turn_guard: Millis,
+    /// How long each game has been played (`Saves/play_log.txt`).
+    play_log: slot_store::PlayLog,
+    /// The game being played now and seconds not yet written to the log.
+    play_clock: Option<(Platform, String, f64)>,
     /// Prototype cart backs: GBA back, Game Boy back, their silhouettes, their sides.
     cart_back_faces: Option<[TexId; 6]>,
     edit: Option<crate::editing::Edit>,
@@ -1179,6 +1183,8 @@ impl App {
             core_picker: None,
             cart_turn: None,
             cart_turn_guard: 0,
+            play_log: slot_store::PlayLog::default(),
+            play_clock: None,
             cart_back_faces: None,
             edit: None,
             picking_faces: None,
@@ -1386,6 +1392,7 @@ impl App {
         app.root = Some(root.to_path_buf());
         app.loading = loading;
         app.state = read_slot_state(root);
+        app.play_log = slot_store::read_play_log(root);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
@@ -7456,6 +7463,9 @@ impl App {
                 Phase::Playing { cart } => Some(cart.clone()),
                 _ => None,
             };
+            if let (Some(stem), Some(platform)) = (&seated, self.seated_platform) {
+                self.play_log.add_session(platform, stem);
+            }
             if seated.is_none() {
                 self.link_loaded = None;
             }
@@ -10454,6 +10464,63 @@ impl App {
 
     pub fn cart_turned(&self) -> bool {
         self.cart_turn.is_some()
+    }
+
+    /// Count play time. Called every frame; `playing` is true only while the game runs with
+    /// nothing over it (not loading, paused, in a menu, dozing or shutting down).
+    pub fn tick_play(&mut self, dt: f32, playing: bool) {
+        let now = match playing {
+            true => self
+                .seated_cart()
+                .map(|c| (c.platform.hardware(), c.stem.clone())),
+            false => None,
+        };
+        let same = match (&now, &self.play_clock) {
+            (Some((p, s)), Some((cp, cs, _))) => p == cp && s == cs,
+            _ => false,
+        };
+        if !same {
+            self.flush_play();
+            self.play_clock = now.map(|(p, s)| (p, s, 0.0));
+        }
+        if let Some((_, _, secs)) = &mut self.play_clock {
+            // A long frame is a stall or a sleep, not play.
+            if dt < 1.0 {
+                *secs += f64::from(dt);
+            }
+            if *secs >= crate::play_time::FLUSH_SECS {
+                self.flush_play();
+            }
+        }
+    }
+
+    /// Write the seconds counted so far to the play log.
+    pub fn flush_play(&mut self) {
+        let Some((platform, stem, secs)) = &mut self.play_clock else {
+            return;
+        };
+        let whole = secs.floor();
+        if whole < 1.0 {
+            return;
+        }
+        *secs -= whole;
+        let (platform, stem) = (*platform, stem.clone());
+        let unix = self.utc_secs().max(0) as u64;
+        let month = self
+            .state
+            .clock_set
+            .then(|| slot_store::month_key(self.wall_secs()));
+        self.play_log
+            .add_play(platform, &stem, whole as u64, unix, month.as_deref());
+        if let Some(root) = &self.root {
+            if let Err(e) = slot_store::write_play_log(root, &self.play_log) {
+                eprintln!("slot: play log: {e}");
+            }
+        }
+    }
+
+    pub fn play_record(&self, platform: Platform, stem: &str) -> slot_store::PlayRecord {
+        self.play_log.record(platform, stem)
     }
 
     /// The shelf with nothing open over it.
