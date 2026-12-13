@@ -34,7 +34,8 @@ git push origin HEAD
 
 export SLOT_VERSION=$VER
 task dist:device
-strings dist-device/System/slot | grep -qF "$VER" || {
+strings dist-device/System/slot > target/release-strings.txt
+grep -qF "$VER" target/release-strings.txt || {
   echo "the built slot doesn't carry version $VER" >&2
   exit 1
 }
