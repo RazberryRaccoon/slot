@@ -10795,6 +10795,10 @@ impl App {
         for event in events {
             match event {
                 slot_ra::Event::Unlocked(a) => {
+                    self.sfx = Some(match a.kind.is_story() {
+                        true => Sfx::Fanfare,
+                        false => Sfx::Unlock,
+                    });
                     let mark = match a.kind {
                         slot_ra::Kind::Win => "Story complete",
                         slot_ra::Kind::Progression => "Story milestone",
@@ -10803,6 +10807,7 @@ impl App {
                     self.say_achievement(format!("{mark}: {}", a.title));
                 }
                 slot_ra::Event::Mastered => {
+                    self.sfx = Some(Sfx::Fanfare);
                     self.say_achievement("Mastered: every achievement earned".to_string())
                 }
                 slot_ra::Event::LoggedIn { user } => {
@@ -11076,6 +11081,7 @@ impl App {
                 .state
                 .clock_set
                 .then(|| format!("Printed {}", self.clock_text(self.utc_secs()))),
+            achievements: self.ra_progress(cart).and_then(|p| report_achievements(&p)),
         }
     }
 
@@ -17107,4 +17113,60 @@ fn bios_of(bios: &[(Core, u32)], core: Core) -> u32 {
     bios.iter()
         .find(|(c, _)| *c == core)
         .map_or(0, |(_, crc)| *crc)
+}
+
+/// The receipt's checklist: every story milestone, the newest other unlocks, a count of the rest.
+/// Kept short: the receipt prints a row at a time.
+fn report_achievements(p: &slot_ra::GameProgress) -> Option<slot_ui::ReportAchievements> {
+    const STORY_MAX: usize = 40;
+    const EARNED_MAX: usize = 12;
+    if p.total == 0 {
+        return None;
+    }
+    let story: Vec<(String, bool)> = match p.story_total >= 3 {
+        true => p
+            .list
+            .iter()
+            .filter(|a| a.kind.is_story())
+            .take(STORY_MAX)
+            .map(|a| (a.title.clone(), a.got))
+            .collect(),
+        false => Vec::new(),
+    };
+    let mut others: Vec<&slot_ra::Listed> = p
+        .list
+        .iter()
+        .filter(|a| a.got && (story.is_empty() || !a.kind.is_story()))
+        .collect();
+    // newest first; unknown times keep the set's order after the dated ones
+    others.sort_by_key(|a| std::cmp::Reverse(a.when));
+    let earned: Vec<String> = others
+        .iter()
+        .take(EARNED_MAX)
+        .map(|a| a.title.clone())
+        .collect();
+    let mut notes = Vec::new();
+    if others.len() > EARNED_MAX {
+        notes.push(format!("And {} more earned", others.len() - EARNED_MAX));
+    }
+    let locked = p.total - p.unlocked;
+    let story_locked = story.iter().filter(|s| !s.1).count() as u32;
+    match locked.saturating_sub(story_locked) {
+        0 if p.unlocked == p.total => notes.push("Every achievement earned".to_string()),
+        0 => {}
+        1 => notes.push("1 more to find".to_string()),
+        n => notes.push(format!("{n} more to find")),
+    }
+    Some(slot_ui::ReportAchievements {
+        summary: format!("{} of {} earned", p.unlocked, p.total),
+        points: match p.points {
+            0 => String::new(),
+            all => format!("{} of {all} points", p.points_unlocked),
+        },
+        got: p.unlocked,
+        all: p.total,
+        story,
+        earned,
+        notes,
+    })
 }

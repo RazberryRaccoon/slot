@@ -6,6 +6,9 @@ const DS_INSERT: &[u8] = include_bytes!("../../assets/ds_insert.pcm");
 const DS_EJECT: &[u8] = include_bytes!("../../assets/ds_eject.pcm");
 const PRINT_BUZZ: &[u8] = include_bytes!("../../../../assets/server/buzz.pcm");
 const TEAR: &[u8] = include_bytes!("../../../../assets/server/tear.pcm");
+// tools/make_chimes.py
+const UNLOCK: &[u8] = include_bytes!("../../assets/unlock.pcm");
+const FANFARE: &[u8] = include_bytes!("../../assets/fanfare.pcm");
 const ASSET_HZ: f32 = 48_000.0;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -18,6 +21,10 @@ pub enum Sfx {
     DsEject,
     PrintBuzz,
     Tear,
+    /// An achievement unlocked.
+    Unlock,
+    /// A story milestone, the story beaten, or every achievement earned.
+    Fanfare,
 }
 
 impl Sfx {
@@ -29,7 +36,7 @@ impl Sfx {
             Sfx::DsInsert => 0.541,
             #[cfg(feature = "nds")]
             Sfx::DsEject => 0.011,
-            Sfx::PrintBuzz | Sfx::Tear => 0.0,
+            Sfx::PrintBuzz | Sfx::Tear | Sfx::Unlock | Sfx::Fanfare => 0.0,
         }
     }
 
@@ -43,6 +50,8 @@ impl Sfx {
             Sfx::DsEject => DS_EJECT,
             Sfx::PrintBuzz => PRINT_BUZZ,
             Sfx::Tear => TEAR,
+            Sfx::Unlock => UNLOCK,
+            Sfx::Fanfare => FANFARE,
         }
     }
 
@@ -53,6 +62,7 @@ impl Sfx {
             Sfx::DsInsert | Sfx::DsEject => 1.0,
             Sfx::PrintBuzz => 0.40,
             Sfx::Tear => 0.45,
+            Sfx::Unlock | Sfx::Fanfare => 0.8,
         }
     }
 

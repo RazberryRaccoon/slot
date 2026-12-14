@@ -18,6 +18,17 @@ pub struct GameProgress {
     pub beaten: bool,
     /// Your unlocks, newest first when times are known: (title, unix time or 0).
     pub recent: Vec<(String, i64)>,
+    /// Every achievement in the set's own order.
+    pub list: Vec<Listed>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Listed {
+    pub title: String,
+    pub kind: Kind,
+    pub got: bool,
+    /// When it was unlocked on this slot (unix), 0 if unknown or locked.
+    pub when: i64,
 }
 
 impl GameProgress {
@@ -63,6 +74,14 @@ pub fn game_progress(store: &Store, hash: &str) -> Option<GameProgress> {
         let points = a["Points"].as_u64().unwrap_or(0) as u32;
         let kind = Kind::from_name(a["Type"].as_str().unwrap_or(""));
         let got = unlocked.contains(&id);
+        let title = a["Title"].as_str().unwrap_or_default().to_string();
+        let when = times.get(&id).copied().filter(|_| got).unwrap_or(0);
+        p.list.push(Listed {
+            title: title.clone(),
+            kind,
+            got,
+            when,
+        });
         p.total += 1;
         p.points += points;
         if kind.is_story() {
@@ -77,8 +96,7 @@ pub fn game_progress(store: &Store, hash: &str) -> Option<GameProgress> {
             if kind == Kind::Win {
                 p.beaten = true;
             }
-            let title = a["Title"].as_str().unwrap_or_default().to_string();
-            p.recent.push((title, times.get(&id).copied().unwrap_or(0)));
+            p.recent.push((title, when));
         }
     }
     p.recent.sort_by_key(|r| std::cmp::Reverse(r.1));

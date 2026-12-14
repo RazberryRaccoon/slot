@@ -31,6 +31,26 @@ pub struct PlayReport {
     pub month_note: Option<String>,
     /// "Printed Dec 13, 2026 22:49".
     pub printed: Option<String>,
+    /// RetroAchievements, when the game has a set.
+    pub achievements: Option<ReportAchievements>,
+}
+
+/// The receipt's achievement checklist.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ReportAchievements {
+    /// "12 of 35 earned".
+    pub summary: String,
+    /// "60 of 175 points".
+    pub points: String,
+    /// Earned of all, for the bar.
+    pub got: u32,
+    pub all: u32,
+    /// The story milestones in the game's order: (title, reached).
+    pub story: Vec<(String, bool)>,
+    /// Other unlocks, newest first.
+    pub earned: Vec<String>,
+    /// "And 3 more earned", "23 more to find".
+    pub notes: Vec<String>,
 }
 
 /// How Long to Beat, as the trail draws it. Hours.
@@ -309,6 +329,83 @@ impl Pen<'_> {
     }
 }
 
+/// A tick box: an outline, ticked when `got`.
+fn tick_box(p: &mut Pen, x: f32, top: f32, got: bool) {
+    let s = 9.0 * p.k;
+    let layer = if got { &mut p.dark } else { &mut p.faint };
+    layer.rect(x, top, x + s, top + 1.0);
+    layer.rect(x, top + s - 1.0, x + s, top + s);
+    layer.rect(x, top, x + 1.0, top + s);
+    layer.rect(x + s - 1.0, top, x + s, top + s);
+    if got {
+        let k = p.k;
+        // a check: down-right then up-right, 1.6 px thick
+        let seg = |px: f32, py: f32, (ax, ay): (f32, f32), (bx, by): (f32, f32)| {
+            let (dx, dy) = (bx - ax, by - ay);
+            let t = (((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+            (px - ax - t * dx).hypot(py - ay - t * dy) <= 0.8 * k
+        };
+        let a = (x + 0.22 * s, top + 0.52 * s);
+        let b = (x + 0.42 * s, top + 0.74 * s);
+        let c = (x + 0.80 * s, top + 0.24 * s);
+        p.dark.fill(x, top, x + s, top + s, |px, py| {
+            seg(px, py, a, b) || seg(px, py, b, c)
+        });
+    }
+}
+
+/// One checklist line: box, then the title (up to two lines).
+fn tick_line(p: &mut Pen, title: &str, got: bool) {
+    let px = 10.0 * p.k;
+    let tr = 0.06 * p.tight();
+    let indent = 15.0 * p.k;
+    let title = title.to_uppercase();
+    let lines = wrap(p.font, &title, px, tr, R - L - indent, 2);
+    tick_box(p, L, p.y + 1.0 * p.k, got);
+    for line in lines {
+        let px = fit(p.font, &line, px, px * 0.75, tr, R - L - indent);
+        let layer = if got { &mut p.dark } else { &mut p.faint };
+        layer.text(p.font, &line, px, tr, (L + indent, p.y), Align::Left);
+        p.y += 13.0 * p.k;
+    }
+    p.y += 3.0 * p.k;
+}
+
+fn achievements(p: &mut Pen, a: &ReportAchievements) {
+    p.centred("Achievements", 12.0, 0.15, false, 20.0);
+    p.centred(&a.summary, 16.0, 0.05, false, 22.0);
+    if !a.points.is_empty() {
+        p.centred(&a.points, 10.0, 0.12, true, 18.0);
+    }
+    // the bar: earned of all, like the trail's walked line
+    let (x0, x1) = (L + 6.0, R - 6.0);
+    let base = p.y + 2.0;
+    p.faint.rect(x0, base - 1.0, x1, base + 1.0);
+    let done = x0 + (x1 - x0) * a.got as f32 / a.all.max(1) as f32;
+    p.dark.rect(x0, base - 2.0, done, base + 2.0);
+    p.y += 16.0 * p.k;
+    if !a.story.is_empty() {
+        p.centred("Story milestones", 10.0, 0.15, true, 18.0);
+        for (title, got) in &a.story {
+            tick_line(p, title, *got);
+        }
+        p.y += 6.0 * p.k;
+    }
+    if !a.earned.is_empty() {
+        p.centred("Also earned", 10.0, 0.15, true, 18.0);
+        for title in &a.earned {
+            tick_line(p, title, true);
+        }
+    }
+    if !a.notes.is_empty() {
+        p.y += 4.0 * p.k;
+        for note in &a.notes {
+            p.centred(note, 10.0, 0.1, true, 16.0);
+        }
+    }
+    p.y += 6.0 * p.k;
+}
+
 fn hours(h: f32) -> String {
     match h {
         h if h < 1.0 => format!("{}M", ((h * 60.0 / 5.0).round() as u32 * 5).max(5)),
@@ -507,6 +604,10 @@ fn play_report_face_with(report: &PlayReport, ink: ReportInk) -> UndoFace {
         }
         p.y += 6.0 * ink.scale;
     }
+    if let Some(a) = &report.achievements {
+        p.rule(0.0, 16.0);
+        achievements(&mut p, a);
+    }
     if report.months.iter().any(|m| m.1 > 0) {
         p.rule(0.0, 16.0);
         p.centred("On this slot, by month", 12.0, 0.12, false, 24.0);
@@ -559,7 +660,29 @@ mod tests {
             months: vec![("Nov".into(), 0), ("Dec".into(), 60)],
             month_note: Some("December 1m".into()),
             printed: Some("Printed Dec 13, 2026 22:49".into()),
+            achievements: None,
         }
+    }
+
+    #[test]
+    fn the_checklist_lengthens_the_receipt_with_ticks_and_faint_boxes() {
+        let plain = play_report_face(&minish());
+        let mut r = minish();
+        r.achievements = Some(ReportAchievements {
+            summary: "3 of 5 earned".into(),
+            points: "15 of 40 points".into(),
+            got: 3,
+            all: 5,
+            story: vec![
+                ("A New Quest".into(), true),
+                ("Blade Upgrade".into(), false),
+            ],
+            earned: vec!["Bovine Locksmith".into(), "Hyrule Book Club I".into()],
+            notes: vec!["1 more to find".into()],
+        });
+        let listed = play_report_face(&r);
+        assert_eq!(listed.w, plain.w);
+        assert!(listed.h > plain.h + 100, "{} vs {}", listed.h, plain.h);
     }
 
     #[test]

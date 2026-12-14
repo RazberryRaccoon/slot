@@ -7,7 +7,7 @@ mod progress;
 mod store;
 
 pub use client::{Achievement, CoreMemory, Event, Kind, MemoryDescriptor, Ra, Summary, Transport};
-pub use progress::{game_progress, GameProgress};
+pub use progress::{game_progress, GameProgress, Listed};
 pub use store::{LocalUnlock, Store, DIR};
 
 /// RetroAchievements' console ids for slot's systems.

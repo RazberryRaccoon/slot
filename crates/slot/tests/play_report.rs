@@ -140,6 +140,13 @@ fn story_milestones_show_on_the_receipt_and_the_cart_back() {
     assert_eq!(t.story, Some((8, 25)));
     assert_eq!(t.progress, "8 of 25 story milestones");
     assert_eq!(t.left, "10 hrs of story left");
+    let list = r.achievements.unwrap();
+    assert_eq!(list.summary, "12 of 35 earned");
+    assert_eq!(list.points, "60 of 175 points");
+    assert_eq!(list.story.len(), 25);
+    assert_eq!(list.story.iter().filter(|s| s.1).count(), 8);
+    assert_eq!(list.earned, ["A26", "A27", "A28", "A29"]);
+    assert_eq!(list.notes, ["6 more to find"]);
     let back = a.back_info(&cart);
     assert_eq!(back.achievements, Some((12, 35)));
     assert_eq!(back.note, "10 hrs of story left");
