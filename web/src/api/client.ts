@@ -203,6 +203,36 @@ export async function downloadGameRomFile(tag: string, id: number, path: string,
   await downloadFile(`${gameBase(tag, id)}/rom?file=${encodeURIComponent(path)}`, filename)
 }
 
+export interface AchievementsAccount {
+  user: string | null
+  waiting: number
+}
+
+export async function getAchievements(): Promise<AchievementsAccount> {
+  const res = await request('/api/achievements')
+  if (!res.ok) throw new Error(`getAchievements ${res.status}`)
+  return res.json()
+}
+
+export async function signInAchievements(user: string, password: string): Promise<AchievementsAccount> {
+  const res = await request('/api/achievements', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user, password }),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? `signInAchievements ${res.status}`)
+  }
+  return res.json()
+}
+
+export async function signOutAchievements(): Promise<AchievementsAccount> {
+  const res = await request('/api/achievements', { method: 'DELETE' })
+  if (!res.ok) throw new Error(`signOutAchievements ${res.status}`)
+  return res.json()
+}
+
 export async function deleteGame(tag: string, id: number, rom: string, purge: boolean): Promise<void> {
   const query = `?rom=${encodeURIComponent(rom)}${purge ? '&purge=true' : ''}`
   const res = await request(`${gameBase(tag, id)}${query}`, { method: 'DELETE' })

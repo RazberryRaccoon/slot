@@ -28,10 +28,11 @@ pub enum Icon {
     Shift,
     Space,
     Kid,
+    Trophy,
 }
 
 impl Icon {
-    pub const ALL: [Icon; 19] = [
+    pub const ALL: [Icon; 20] = [
         Icon::Volume,
         Icon::VolumeZero,
         Icon::VolumeMuted,
@@ -51,6 +52,7 @@ impl Icon {
         Icon::Shift,
         Icon::Space,
         Icon::Kid,
+        Icon::Trophy,
     ];
 
     pub fn index(self) -> usize {
@@ -78,6 +80,7 @@ impl Icon {
             Icon::Shift => '\u{f0636}',
             Icon::Space => '\u{f1050}',
             Icon::Kid => '\u{f18fb}',
+            Icon::Trophy => '\u{f091}',
         }
     }
 }

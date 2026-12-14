@@ -15,6 +15,7 @@ const router = createRouter({
     { path: '/', name: 'login', component: LoginView },
     { path: '/dashboard/:tab?', name: 'dashboard', component: DashboardView, props: true },
     { path: '/tools/files', name: 'tools-files', component: FileManagerView },
+    { path: '/tools/achievements', name: 'tools-achievements', component: () => import('@/views/AchievementsView.vue') },
     { path: '/tools/boot-logo', name: 'boot-logo', component: () => import('@/views/BootLogoView.vue') },
     { path: '/platform/GBAV', redirect: '/platform/GBA/video' },
     { path: '/platform/:tag', name: 'platform', component: PlatformView, props: true },

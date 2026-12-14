@@ -1,0 +1,207 @@
+//! RetroAchievements glue: how slot talks to the server, which console a cart is, and each
+//! ROM's hash (kept in `Saves/RetroAchievements/hashes.txt` so a ROM is read once).
+//!
+//! `hashes.txt` lines: `SYS/stem<TAB>hash<TAB>size`. A size of `-` pins the hash: for a patched
+//! ROM (a translation), put the original ROM's hash there and it earns the original's
+//! achievements.
+use std::collections::HashMap;
+use std::path::Path;
+use std::time::Duration;
+
+use slot_store::Platform;
+
+pub const HASHES: &str = "Saves/RetroAchievements/hashes.txt";
+
+/// RetroAchievements' console for a cart's system.
+pub fn console(platform: Platform) -> Option<u32> {
+    match platform.hardware() {
+        Platform::Gba => Some(slot_ra::GAME_BOY_ADVANCE),
+        Platform::Gb => Some(slot_ra::GAME_BOY),
+        Platform::Gbc => Some(slot_ra::GAME_BOY_COLOR),
+        #[allow(unreachable_patterns)]
+        _ => None,
+    }
+}
+
+fn key(platform: Platform, stem: &str) -> String {
+    format!("{}/{stem}", platform.dir_name())
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Known {
+    hash: String,
+    /// None = pinned by hand.
+    size: Option<u64>,
+}
+
+fn read_table(root: &Path) -> HashMap<String, Known> {
+    std::fs::read_to_string(root.join(HASHES))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| {
+            let mut f = l.split('\t');
+            let (k, hash, size) = (f.next()?, f.next()?, f.next().unwrap_or("-"));
+            (hash.len() == 32).then(|| {
+                (
+                    k.to_string(),
+                    Known {
+                        hash: hash.to_ascii_lowercase(),
+                        size: size.parse().ok(),
+                    },
+                )
+            })
+        })
+        .collect()
+}
+
+fn write_table(root: &Path, table: &HashMap<String, Known>) {
+    let mut keys: Vec<&String> = table.keys().collect();
+    keys.sort();
+    let text: String = keys
+        .into_iter()
+        .map(|k| {
+            let v = &table[k];
+            let size = v.size.map_or("-".to_string(), |s| s.to_string());
+            format!("{k}\t{}\t{size}\n", v.hash)
+        })
+        .collect();
+    let path = root.join(HASHES);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let tmp = path.with_extension("tmp");
+    if std::fs::write(&tmp, text).is_ok() {
+        let _ = std::fs::rename(&tmp, &path);
+    }
+}
+
+/// The hash already known for a cart (no ROM reading).
+pub fn known_hash(root: &Path, platform: Platform, stem: &str) -> Option<String> {
+    read_table(root)
+        .remove(&key(platform, stem))
+        .map(|k| k.hash)
+}
+
+/// A cart's hash, reading the ROM only when it's new or changed size.
+pub fn rom_hash(root: &Path, platform: Platform, stem: &str, rom: &Path) -> Option<String> {
+    let mut table = read_table(root);
+    let k = key(platform, stem);
+    let size = std::fs::metadata(rom).ok()?.len();
+    if let Some(known) = table.get(&k) {
+        if known.size.is_none_or(|s| s == size) {
+            return Some(known.hash.clone());
+        }
+    }
+    let bytes = std::fs::read(rom).ok()?;
+    let hash = slot_ra::rom_hash(&bytes);
+    table.insert(
+        k,
+        Known {
+            hash: hash.clone(),
+            size: Some(size),
+        },
+    );
+    write_table(root, &table);
+    Some(hash)
+}
+
+static ACCOUNT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Gamebit signed in or out: the app picks the new account up on its next frame.
+pub fn account_changed() {
+    ACCOUNT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+}
+
+pub fn account_generation() -> u64 {
+    ACCOUNT.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// The account on the card, without starting anything.
+pub fn signed_in(root: &Path) -> bool {
+    slot_ra::Store::on_card(root).account().is_some()
+}
+
+/// slot's web client for rc_client.
+pub struct Web {
+    agent: ureq::Agent,
+}
+
+impl Default for Web {
+    fn default() -> Web {
+        Web {
+            agent: crate::update::agent(Duration::from_secs(20)),
+        }
+    }
+}
+
+impl slot_ra::Transport for Web {
+    fn send(
+        &self,
+        url: &str,
+        post: Option<&str>,
+        content_type: Option<&str>,
+        user_agent: &str,
+    ) -> Result<(u16, Vec<u8>), String> {
+        let read = |r: Result<ureq::http::Response<ureq::Body>, ureq::Error>| match r {
+            Ok(mut res) => {
+                let status = res.status().as_u16();
+                let body = res
+                    .body_mut()
+                    .with_config()
+                    .limit(16 << 20)
+                    .read_to_vec()
+                    .map_err(|e| e.to_string())?;
+                Ok((status, body))
+            }
+            Err(ureq::Error::StatusCode(code)) => Ok((code, Vec::new())),
+            // never log the error: the URL can carry the token
+            Err(_) => Err("no answer".to_string()),
+        };
+        match post {
+            Some(body) => read(
+                self.agent
+                    .post(url)
+                    .header("User-Agent", user_agent)
+                    .header(
+                        "Content-Type",
+                        content_type.unwrap_or("application/x-www-form-urlencoded"),
+                    )
+                    .send(body),
+            ),
+            None => read(self.agent.get(url).header("User-Agent", user_agent).call()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rom_is_hashed_once_and_a_pinned_hash_wins() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let rom = root.join("Games/GBA/Game.gba");
+        std::fs::create_dir_all(rom.parent().unwrap()).unwrap();
+        std::fs::write(&rom, b"abc").unwrap();
+        let h = rom_hash(root, Platform::Gba, "Game", &rom).unwrap();
+        assert_eq!(h, "900150983cd24fb0d6963f7d28e17f72");
+        assert_eq!(
+            known_hash(root, Platform::Gba, "Game").as_deref(),
+            Some(h.as_str())
+        );
+        // the ROM changes: hashed again
+        std::fs::write(&rom, b"abcd").unwrap();
+        assert_ne!(rom_hash(root, Platform::Gba, "Game", &rom).unwrap(), h);
+        // a patched ROM pinned to its original's hash
+        std::fs::write(
+            root.join(HASHES),
+            "GBA/Game\tC5780D2CD4873E19434E54595722ED5D\t-\n",
+        )
+        .unwrap();
+        assert_eq!(
+            rom_hash(root, Platform::Gba, "Game", &rom).as_deref(),
+            Some("c5780d2cd4873e19434e54595722ed5d")
+        );
+    }
+}

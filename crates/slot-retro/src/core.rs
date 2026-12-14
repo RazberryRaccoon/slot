@@ -112,6 +112,15 @@ pub trait RetroCore: Send {
     fn net(&self) -> Link {
         Link::default()
     }
+    /// The core's address space as it announced it (libretro `SET_MEMORY_MAPS`), for
+    /// achievements; empty when it didn't.
+    fn memory_map(&self) -> Vec<crate::MemoryDescriptor> {
+        Vec::new()
+    }
+    /// `retro_get_memory_data` and size for a memory id (0 save RAM, 2 system RAM).
+    fn memory_region(&mut self, _id: u32) -> Option<(*mut u8, usize)> {
+        None
+    }
     fn start_link(&mut self, _client_id: u16) {}
     fn pump_link(&mut self) {}
     fn stop_link(&mut self) {}

@@ -642,6 +642,10 @@ impl Session {
                 launch("core opened");
                 let sav = persist::read_sav(&root, platform, &stem);
                 launch("save read");
+                let ra_hash = (player.is_none() && crate::achievements::signed_in(&root))
+                    .then(|| crate::achievements::rom_hash(&root, platform, &stem, &rom))
+                    .flatten();
+                launch("achievements hash");
                 Loaded {
                     opened,
                     rom,
@@ -651,6 +655,7 @@ impl Session {
                     sav,
                     resume,
                     switched,
+                    ra_hash,
                 }
             })
             .ok();
@@ -675,6 +680,10 @@ impl Session {
         let sav = self.app.card_read("save", loaded.sav);
         let resume = self.app.card_read("resume", loaded.resume);
         let (sav_unread, resume_unread) = (sav.is_none(), resume.is_none());
+        let watch = loaded
+            .ra_hash
+            .zip(crate::achievements::console(loaded.platform))
+            .zip(self.app.achievements());
         let (core, rom, sav, resume) = (
             loaded.opened.core,
             loaded.rom,
@@ -685,6 +694,9 @@ impl Session {
             Some(p) => EmuHandle::spawn_linked(core, rom, ring, sav, resume, p),
             None => EmuHandle::spawn(core, rom, ring, sav, resume),
         };
+        if let Some(((hash, console), ra)) = watch {
+            emu.watch_achievements(ra, console, hash);
+        }
         if sav_unread {
             emu.refuse_save_ram();
         }
@@ -744,6 +756,8 @@ struct Loaded {
     sav: std::io::Result<Option<Vec<u8>>>,
     resume: std::io::Result<Option<Vec<u8>>>,
     switched: bool,
+    /// The ROM's RetroAchievements hash, when signed in.
+    ra_hash: Option<String>,
 }
 
 struct Opening {

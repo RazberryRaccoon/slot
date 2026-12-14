@@ -665,6 +665,19 @@ pub struct App {
     game_info: slot_store::GameInfoTable,
     /// A play report being printed from the back of a cart.
     report: Option<crate::report_print::ReportPrint>,
+    /// RetroAchievements (casual mode only).
+    ra: Option<std::sync::Arc<slot_ra::Ra>>,
+    /// Signed in as; the last sign-in problem.
+    ra_user: Option<String>,
+    ra_error: Option<String>,
+    /// The unlock notice's words, with a generation so its face is redrawn.
+    ra_said: Option<(u64, String)>,
+    /// This boot's background hash + fetch for every cart has started.
+    ra_prefetched: bool,
+    /// Gamebit's sign-in changes seen so far.
+    ra_account: u64,
+    /// RetroAchievements progress per cart, read from the card's cache; cleared on unlocks.
+    ra_progress: std::cell::RefCell<HashMap<(Platform, String), Option<slot_ra::GameProgress>>>,
     /// The in-game menu's line about the game being played: its text and picture.
     play_note: Option<(String, TexId, u32, u32)>,
     edit: Option<crate::editing::Edit>,
@@ -1210,6 +1223,13 @@ impl App {
             hltb: slot_store::HltbTable::default(),
             game_info: slot_store::GameInfoTable::default(),
             report: None,
+            ra: None,
+            ra_user: None,
+            ra_error: None,
+            ra_said: None,
+            ra_prefetched: false,
+            ra_account: 0,
+            ra_progress: Default::default(),
             play_note: None,
             edit: None,
             picking_faces: None,
@@ -1420,6 +1440,13 @@ impl App {
         app.play_log = slot_store::read_play_log(root);
         app.hltb = slot_store::read_hltb(root);
         app.game_info = slot_store::read_game_info(root);
+        let ra = std::sync::Arc::new(slot_ra::Ra::new(
+            slot_ra::Store::on_card(root),
+            std::sync::Arc::new(crate::achievements::Web::default()),
+            &format!("slot/{}", crate::build_info::Build::current().version),
+        ));
+        ra.resume();
+        app.ra = Some(ra);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
@@ -7744,6 +7771,7 @@ impl App {
     fn timers(&mut self) {
         self.step_server();
         self.step_report();
+        self.step_achievements();
         self.take_art_events();
         self.take_romm_events();
         self.romm_tick(self.now());
@@ -10531,9 +10559,13 @@ impl App {
         let r = self.play_log.record(cart.platform, &cart.stem);
         let secs = r.total();
         let hltb = self.hltb.get(cart.platform, &cart.stem);
+        let progress = self.ra_progress(cart);
+        let story = progress.as_ref().and_then(|p| p.story());
         let note = match (hltb, secs) {
-            (Some(h), 0) => format!("{} to beat", slot_store::short_hours(h.main)),
-            (Some(h), s) => slot_store::time_left_short(h, s, None),
+            (Some(h), 0) if story.is_none_or(|s| s.0 == 0) => {
+                format!("{} to beat", slot_store::short_hours(h.main))
+            }
+            (Some(h), s) => slot_store::time_left_short(h, s, story),
             (None, _) => String::new(),
         };
         let since = r
@@ -10554,7 +10586,9 @@ impl App {
                 all: h.all,
                 played: secs as f32 / 3600.0,
             }),
-            achievements: None,
+            achievements: progress
+                .filter(|p| p.total > 0)
+                .map(|p| (p.unlocked, p.total)),
         }
     }
 
@@ -10572,10 +10606,25 @@ impl App {
             0..60 => "Just started".to_string(),
             s => format!("{} played", slot_store::play_time_text(s)),
         };
-        Some(match self.hltb.get(cart.platform, &cart.stem) {
-            Some(h) => format!("{played} · {}", slot_store::time_left_text(h, secs, None)),
-            None => played,
-        })
+        let story = self.story(cart);
+        let milestones = story.map(|(r, t)| match r >= t {
+            true => "Story beaten".to_string(),
+            false => format!("{r} of {t} milestones"),
+        });
+        Some(
+            match (self.hltb.get(cart.platform, &cart.stem), milestones) {
+                // short enough for one line: "5h 01m played · 8 of 25 milestones · 10 hrs left"
+                (Some(h), Some(m)) => format!(
+                    "{played} · {m} · {}",
+                    slot_store::time_left_short(h, secs, story).replace(" of story left", " left")
+                ),
+                (Some(h), None) => {
+                    format!("{played} · {}", slot_store::time_left_text(h, secs, None))
+                }
+                (None, Some(m)) => format!("{played} · {m}"),
+                (None, None) => played,
+            },
+        )
     }
 
     /// The in-game menu's play line needs (re)drawing: the text it should say.
@@ -10716,6 +10765,144 @@ impl App {
         }
     }
 
+    /// RetroAchievements' running jobs: answers from the server, unlock notices, and once per
+    /// boot with Wi-Fi up, hashing every cart and fetching its achievements for the card.
+    fn step_achievements(&mut self) {
+        let Some(ra) = self.ra.clone() else {
+            return;
+        };
+        let account = crate::achievements::account_generation();
+        if account != self.ra_account {
+            self.ra_account = account;
+            match ra.store().account() {
+                Some(_) => {
+                    ra.resume();
+                }
+                None => {
+                    ra.logout();
+                    self.ra_user = None;
+                }
+            }
+        }
+        let running = matches!(self.phase, Phase::Playing { .. }) && self.in_game_menu.is_none();
+        if !running {
+            ra.idle();
+        }
+        let events = ra.pump();
+        if !events.is_empty() {
+            self.ra_progress.borrow_mut().clear();
+        }
+        for event in events {
+            match event {
+                slot_ra::Event::Unlocked(a) => {
+                    let mark = match a.kind {
+                        slot_ra::Kind::Win => "Story complete",
+                        slot_ra::Kind::Progression => "Story milestone",
+                        _ => "Achievement",
+                    };
+                    self.say_achievement(format!("{mark}: {}", a.title));
+                }
+                slot_ra::Event::Mastered => {
+                    self.say_achievement("Mastered: every achievement earned".to_string())
+                }
+                slot_ra::Event::LoggedIn { user } => {
+                    eprintln!("slot: achievements: signed in");
+                    self.ra_user = Some(user);
+                    self.ra_error = None;
+                }
+                slot_ra::Event::LoginFailed { message } => {
+                    eprintln!("slot: achievements: sign-in failed: {message}");
+                    self.ra_error = Some(message);
+                }
+                slot_ra::Event::GameLoaded { game, .. } => {
+                    eprintln!("slot: achievements: game {game} loaded");
+                }
+                slot_ra::Event::GameFailed { message } => {
+                    eprintln!("slot: achievements: no set for this game ({message})");
+                }
+                slot_ra::Event::ServerError(m) => eprintln!("slot: achievements: server: {m}"),
+                slot_ra::Event::Synced(n) => eprintln!("slot: achievements: {n} sent late"),
+            }
+        }
+        if !self.ra_prefetched && self.ra_user.is_some() && self.wifi_up() {
+            self.ra_prefetched = true;
+            let Some(root) = self.root.clone() else {
+                return;
+            };
+            let carts: Vec<(Platform, String, std::path::PathBuf)> = self
+                .carts()
+                .filter(|c| crate::achievements::console(c.platform).is_some())
+                .map(|c| (c.platform, c.stem.clone(), c.rom.clone()))
+                .collect();
+            let _ = std::thread::Builder::new()
+                .name("ra-prefetch".into())
+                .spawn(move || {
+                    for (platform, stem, rom) in carts {
+                        if let Some(h) = crate::achievements::rom_hash(&root, platform, &stem, &rom)
+                        {
+                            ra.prefetch([h]);
+                        }
+                    }
+                });
+        }
+    }
+
+    /// A cart's achievements so far, from the card (no network).
+    fn ra_progress(&self, cart: &Cart) -> Option<slot_ra::GameProgress> {
+        let key = (cart.platform, cart.stem.clone());
+        if let Some(p) = self.ra_progress.borrow().get(&key) {
+            return p.clone();
+        }
+        let p = self.root.as_ref().and_then(|root| {
+            let hash = crate::achievements::known_hash(root, cart.platform, &cart.stem)?;
+            slot_ra::game_progress(&slot_ra::Store::on_card(root), &hash)
+        });
+        self.ra_progress.borrow_mut().insert(key, p.clone());
+        p
+    }
+
+    /// RetroAchievements' story milestones for a cart: (reached, of).
+    fn story(&self, cart: &Cart) -> Option<(u32, u32)> {
+        self.ra_progress(cart).and_then(|p| p.story())
+    }
+
+    fn say_achievement(&mut self, text: String) {
+        let generation = self.ra_said.as_ref().map_or(0, |(g, _)| *g) + 1;
+        let now = self.now();
+        self.hud.toast_saying(Toast::Achievement, &text, now);
+        self.ra_said = Some((generation, text));
+    }
+
+    pub fn achievement_said(&self) -> Option<(u64, &str)> {
+        self.ra_said.as_ref().map(|(g, t)| (*g, t.as_str()))
+    }
+
+    /// The RetroAchievements client, for the emulator and Gamebit.
+    pub fn achievements(&self) -> Option<std::sync::Arc<slot_ra::Ra>> {
+        self.ra.clone()
+    }
+
+    /// Signed in as, and the last sign-in problem.
+    pub fn achievements_account(&self) -> (Option<&str>, Option<&str>) {
+        (self.ra_user.as_deref(), self.ra_error.as_deref())
+    }
+
+    /// Sign in from Gamebit: only the token comes back to the card.
+    pub fn achievements_sign_in(&mut self, user: &str, password: &str) {
+        if let Some(ra) = &self.ra {
+            self.ra_error = None;
+            ra.login(user, password);
+        }
+    }
+
+    pub fn achievements_sign_out(&mut self) {
+        if let Some(ra) = &self.ra {
+            ra.logout();
+        }
+        self.ra_user = None;
+        self.ra_error = None;
+    }
+
     fn step_report(&mut self) {
         let now = self.now();
         let Some(report) = &mut self.report else {
@@ -10832,15 +11019,19 @@ impl App {
             }
         }
         let played = total as f32 / 3600.0;
+        let story = self.story(cart);
         let trail = hltb.map(|h| slot_ui::ReportTrail {
             main: h.main,
             plus: h.plus,
             all: h.all,
             played,
             mood: slot_store::length_mood(h.main).to_string(),
-            left: slot_store::time_left_short(h, total, None),
-            progress: slot_store::progress_phrase(h, played).to_string(),
-            story: None,
+            left: slot_store::time_left_short(h, total, story),
+            progress: match story {
+                Some(s) => slot_store::milestones_text(s),
+                None => slot_store::progress_phrase(h, played).to_string(),
+            },
+            story,
         });
         // the last six months, ending with this one (or the latest played, with no clock)
         let latest = match self.state.clock_set {

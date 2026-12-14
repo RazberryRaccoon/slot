@@ -1,6 +1,6 @@
 mod common;
 
-use common::{app_booting_at, tmp_root_with_carts, CLOCK_IS_SET};
+use common::{app_booting_at, app_playing_in, tmp_root_with_carts, CLOCK_IS_SET};
 use slot::app::{App, Phase};
 use slot_input::{Action, Btn};
 use slot_store::{write_slot_state, SlotState};
@@ -98,4 +98,59 @@ fn a_on_the_back_prints_and_b_puts_it_away() {
         a.cart_turned(),
         "putting the receipt away leaves the cart turned over"
     );
+}
+
+/// Minish Cap's set as the card caches it: 24 progression + 1 win, plus 10 others; 8 reached.
+fn with_achievements(root: &std::path::Path) {
+    let hash = "0123456789abcdef0123456789abcdef";
+    std::fs::create_dir_all(root.join("Saves/RetroAchievements")).unwrap();
+    std::fs::write(
+        root.join(slot::achievements::HASHES),
+        format!("GBA/Minish\t{hash}\t-\n"),
+    )
+    .unwrap();
+    let mut list = Vec::new();
+    for id in 1..=35u32 {
+        let kind = match id {
+            1..=24 => "progression",
+            25 => "win_condition",
+            _ => "",
+        };
+        list.push(
+            serde_json::json!({"ID": id, "Flags": 3, "Points": 5, "Type": kind,
+            "Title": format!("A{id}"), "Description": ""}),
+        );
+    }
+    let sets = serde_json::json!({"GameId": 1835, "Title": "Minish Cap",
+        "Sets": [{"Type": "core", "Achievements": list}]});
+    let store = slot_ra::Store::on_card(root);
+    store.cache(&format!("sets_{hash}"), sets.to_string().as_bytes());
+    // 8 milestones and 4 other achievements
+    store.set_server_unlocks(1835, &[1, 2, 3, 4, 5, 6, 7, 8, 26, 27, 28, 29]);
+}
+
+#[test]
+fn story_milestones_show_on_the_receipt_and_the_cart_back() {
+    let (d, _) = on_shelf();
+    with_achievements(d.path());
+    let (a, _clock) = app_booting_at(d.path(), CLOCK_IS_SET);
+    let cart = a.selected_cart().unwrap().clone();
+    let r = a.play_report(&cart);
+    let t = r.trail.unwrap();
+    assert_eq!(t.story, Some((8, 25)));
+    assert_eq!(t.progress, "8 of 25 story milestones");
+    assert_eq!(t.left, "10 hrs of story left");
+    let back = a.back_info(&cart);
+    assert_eq!(back.achievements, Some((12, 35)));
+    assert_eq!(back.note, "10 hrs of story left");
+}
+
+#[test]
+fn the_in_game_menu_counts_milestones_too() {
+    let (d, _) = on_shelf();
+    with_achievements(d.path());
+    let mut a = app_playing_in(d.path(), "Minish");
+    a.apply(slot_input::Action::QuickMenu);
+    let line = a.play_note_text().unwrap();
+    assert_eq!(line, "5h 01m played · 8 of 25 milestones · 10 hrs left");
 }

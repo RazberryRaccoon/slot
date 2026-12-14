@@ -1,3 +1,4 @@
+mod achievements;
 mod carts;
 mod files;
 mod games;
@@ -32,6 +33,7 @@ pub fn route(root: &Path, req: Request) -> Reply {
     }
     match req.path.get(1).map(String::as_str) {
         Some("fs") => files::fs(root, req),
+        Some("achievements") => achievements::achievements(root, req),
         Some("tags") => games::tags(req),
         Some("games") => games::games(root, req),
         Some(name) if files::folder(name).is_some() => files::resource(root, req),

@@ -86,6 +86,8 @@ enum Cmd {
     SetOption(String, String),
     Refresh,
     Reset,
+    /// Watch this game for RetroAchievements: (client, RA console id, ROM hash).
+    Achievements(Arc<slot_ra::Ra>, u32, String),
 }
 
 struct Shared {
@@ -117,6 +119,8 @@ struct Shared {
     requested: AtomicBool,
     clock: Mutex<Clock>,
     clocked: Condvar,
+    /// RetroAchievements, once the game is being watched.
+    ra: Mutex<Option<Arc<slot_ra::Ra>>>,
 }
 
 #[derive(Default)]
@@ -172,6 +176,12 @@ impl EmuHandle {
         Self::spawn_as(core, rom, ring, sav, resume, Some(player))
     }
 
+    /// Watch the game for RetroAchievements (casual). The emulator thread points rc_client at
+    /// the core's memory, loads the game's achievements and checks them every frame.
+    pub fn watch_achievements(&self, ra: Arc<slot_ra::Ra>, console: u32, hash: String) {
+        let _ = self.cmds.send(Cmd::Achievements(ra, console, hash));
+    }
+
     pub fn refuse_save_ram(&self) {
         self.shared.sav_refused.store(true, Ordering::Release);
     }
@@ -221,6 +231,7 @@ impl EmuHandle {
             requested: AtomicBool::new(false),
             clock: Mutex::new(Clock::default()),
             clocked: Condvar::new(),
+            ra: Mutex::new(None),
         });
         let (tx, rx) = channel();
         let worker = Worker {
@@ -729,6 +740,7 @@ impl Worker {
                 rate.restart(deadline, self.current_tick());
                 self.shared.clocked.notify_all();
             }
+            let ra = self.shared.ra.lock().ok().and_then(|r| r.clone());
             let input = ButtonMask(self.shared.input.load(Ordering::Relaxed));
             core.set_touch(unpack_touch(self.shared.touch.load(Ordering::Relaxed)));
             core.set_lid(self.shared.lid.load(Ordering::Relaxed));
@@ -752,6 +764,10 @@ impl Worker {
                 if let Some(state) = rewind.pop() {
                     if let Err(e) = core.unserialize(&state) {
                         eprintln!("slot: rewind: {e}");
+                    }
+                    if let Some(ra) = &ra {
+                        // time went backwards: half-met achievement conditions start over
+                        ra.restore_progress(&[]);
                     }
                     core.set_frame_skip(false);
                     core.run_frame(ButtonMask(0));
@@ -826,6 +842,9 @@ impl Worker {
                         None => core.run_frame(input),
                     }
                     let took = frame_began.elapsed();
+                    if let Some(ra) = &ra {
+                        ra.do_frame();
+                    }
                     if last {
                         drawn = took;
                     } else {
@@ -978,6 +997,10 @@ impl Worker {
         for cmd in self.cmds.try_iter() {
             self.apply(cmd, core.as_mut(), &mut transport, &mut cable, &link);
         }
+        // before the core (and the memory rc_client reads) goes away
+        if let Some(ra) = self.shared.ra.lock().ok().and_then(|mut r| r.take()) {
+            ra.unload_game();
+        }
         ring.set_muted(false);
         ring.set_idle(false);
         let (dropped, starved, xruns) = (ring.overruns(), ring.underruns(), ring.xruns());
@@ -1004,6 +1027,9 @@ impl Worker {
             Cmd::Load(state) => {
                 if let Err(e) = core.unserialize(&self.for_core(state)) {
                     eprintln!("slot: {e}");
+                }
+                if let Some(ra) = self.shared.ra.lock().ok().and_then(|r| r.clone()) {
+                    ra.restore_progress(&[]);
                 }
                 self.shared.cuts.fetch_add(1, Ordering::Relaxed);
             }
@@ -1061,7 +1087,41 @@ impl Worker {
             Cmd::SetOption(key, value) => {
                 core.set_option(&key, &value);
             }
+            Cmd::Achievements(ra, console, hash) => {
+                let map: Vec<slot_ra::MemoryDescriptor> = core
+                    .memory_map()
+                    .into_iter()
+                    .map(|d| slot_ra::MemoryDescriptor {
+                        flags: d.flags,
+                        ptr: d.ptr,
+                        offset: d.offset,
+                        start: d.start,
+                        select: d.select,
+                        disconnect: d.disconnect,
+                        len: d.len,
+                        addrspace: std::ptr::null(),
+                    })
+                    .collect();
+                let mem = slot_ra::CoreMemory {
+                    map: &map,
+                    system_ram: core.memory_region(2),
+                    save_ram: core.memory_region(0),
+                };
+                match ra.attach_memory(&mem, console) {
+                    true => {
+                        eprintln!("slot: achievements: watching ({} map entries)", map.len());
+                        ra.load_game(&hash);
+                        if let Ok(mut r) = self.shared.ra.lock() {
+                            *r = Some(ra);
+                        }
+                    }
+                    false => eprintln!("slot: achievements: the core showed no memory"),
+                }
+            }
             Cmd::Reset => {
+                if let Some(ra) = self.shared.ra.lock().ok().and_then(|r| r.clone()) {
+                    ra.reset();
+                }
                 core.reset();
                 self.shared.cuts.fetch_add(1, Ordering::Relaxed);
             }

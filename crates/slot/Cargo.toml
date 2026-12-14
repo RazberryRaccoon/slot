@@ -16,6 +16,7 @@ nds = ["slot-store/nds", "slot-ui/nds"]
 slot-gfx = { path = "../slot-gfx", default-features = false }
 slot-input = { path = "../slot-input" }
 slot-power = { path = "../slot-power" }
+slot-ra = { path = "../slot-ra" }
 slot-retro = { path = "../slot-retro" }
 slot-store = { path = "../slot-store" }
 slot-ui = { path = "../slot-ui" }

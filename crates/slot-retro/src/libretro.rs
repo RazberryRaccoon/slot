@@ -38,6 +38,8 @@ struct Host {
     options: std::collections::HashMap<String, std::ffi::CString>,
     options_dirty: bool,
     declared: std::collections::HashMap<String, Vec<String>>,
+    /// The memory map the core announced (`SET_MEMORY_MAPS`), for achievements.
+    mmap: Vec<MemoryDescriptor>,
 }
 
 thread_local! {
@@ -209,6 +211,24 @@ unsafe extern "C" fn environment(cmd: c_uint, data: *mut c_void) -> bool {
                 h.netpacket = Some(std::ptr::read(data as *const NetpacketCallback));
             })
             .is_some()
+        }
+        SET_MEMORY_MAPS => {
+            if data.is_null() {
+                return false;
+            }
+            let map = &*(data as *const MemoryMap);
+            let list: Vec<MemoryDescriptor> = match map.descriptors.is_null() {
+                true => Vec::new(),
+                false => std::slice::from_raw_parts(map.descriptors, map.num_descriptors as usize)
+                    .iter()
+                    // the address-space name points into the core; nothing here needs it
+                    .map(|d| MemoryDescriptor {
+                        addrspace: ptr::null(),
+                        ..*d
+                    })
+                    .collect(),
+            };
+            with_host(|h| h.mmap = list).is_some()
         }
         _ => false,
     }
@@ -502,6 +522,7 @@ impl LibretroCore {
                 .collect(),
             options_dirty: false,
             declared: std::collections::HashMap::new(),
+            mmap: Vec::new(),
         });
         unsafe {
             let _a = Active::bind(&mut host);
@@ -577,6 +598,14 @@ impl Drop for LibretroCore {
 }
 
 impl RetroCore for LibretroCore {
+    fn memory_map(&self) -> Vec<MemoryDescriptor> {
+        self.host.mmap.clone()
+    }
+
+    fn memory_region(&mut self, id: u32) -> Option<(*mut u8, usize)> {
+        self.memory_mut(id).map(|m| (m.as_mut_ptr(), m.len()))
+    }
+
     fn set_option(&mut self, key: &str, value: &str) {
         LibretroCore::set_option(self, key, value);
     }
@@ -763,6 +792,7 @@ mod tests {
             options,
             options_dirty,
             declared: HashMap::new(),
+            mmap: Vec::new(),
         })
     }
 

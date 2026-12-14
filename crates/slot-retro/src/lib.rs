@@ -17,8 +17,8 @@ mod rumble;
 pub use core::{mask_for, AvInfo, ButtonMask, CoreError, RetroCore, GBA_H, GBA_W};
 pub use dsperate::{ds_buttons, DsperateCore, DS_H, DS_W};
 pub use ffi::{
-    NETPACKET_BROADCAST, NETPACKET_FLUSH_HINT, NETPACKET_RELIABLE, NETPACKET_UNRELIABLE,
-    NETPACKET_UNSEQUENCED,
+    MemoryDescriptor, NETPACKET_BROADCAST, NETPACKET_FLUSH_HINT, NETPACKET_RELIABLE,
+    NETPACKET_UNRELIABLE, NETPACKET_UNSEQUENCED,
 };
 pub use libretro::LibretroCore;
 pub use link::{Link, LinkChannel, LoopbackLink};
