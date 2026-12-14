@@ -156,7 +156,8 @@ impl Sheet {
             lift,
             fold: FLAT,
             tear: WHOLE_CUT,
-            bow: true,
+            // A long receipt lies flat: the bow's slight stretch blurs small type.
+            bow: self.len <= SLIP_LEN,
             len: self.len,
         }
     }

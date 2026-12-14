@@ -12,7 +12,6 @@ const PW: usize = 226;
 const L: f32 = 14.0;
 const R: f32 = 212.0;
 const C: f32 = PW as f32 / 2.0;
-const FAINT: f32 = 0.5;
 
 /// Everything the receipt says, already worded (the app knows dates and time zones).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -176,13 +175,17 @@ impl Layer {
 
     /// Thermal printing: half the ink from the smooth shapes, half from a blocky half-resolution
     /// pass, like the pairing slip's type.
-    fn thermal(&self, rows: usize) -> Vec<f32> {
+    fn thermal(&self, rows: usize, blocky: bool) -> Vec<f32> {
         let mut out = vec![0.0f32; PW * rows];
         let at = |x: usize, y: usize| self.cov.get(y * PW + x).copied().unwrap_or(0.0);
+        let smooth = if blocky { 0.5 } else { 1.0 };
         for y in 0..rows {
             for x in 0..PW {
-                out[y * PW + x] = at(x, y) * 0.5;
+                out[y * PW + x] = at(x, y) * smooth;
             }
+        }
+        if !blocky {
+            return out;
         }
         for ly in 0..rows / 2 {
             for lx in 0..PW / 2 {
@@ -213,6 +216,8 @@ struct Pen<'a> {
     /// Paper-coloured marks over dark ink (the "You" tag's words).
     knock: Layer,
     y: f32,
+    /// Text size and spacing multiplier.
+    k: f32,
 }
 
 fn width(font: &Font, line: &str, px: f32, track: f32) -> f32 {
@@ -250,7 +255,13 @@ fn wrap(font: &Font, line: &str, px: f32, track: f32, max_w: f32, max: usize) ->
 }
 
 impl Pen<'_> {
+    /// Bigger text spaces its letters tighter so lines still fit the paper.
+    fn tight(&self) -> f32 {
+        1.0 / (1.0 + 3.0 * (self.k - 1.0).max(0.0))
+    }
+
     fn centred(&mut self, line: &str, px: f32, track: f32, faint: bool, gap: f32) {
+        let (px, gap, track) = (px * self.k, gap * self.k, track * self.tight());
         let line = line.to_uppercase();
         let px = fit(self.font, &line, px, px * 0.7, track, R - L);
         let layer = if faint {
@@ -263,6 +274,7 @@ impl Pen<'_> {
     }
 
     fn rule(&mut self, before: f32, after: f32) {
+        let (before, after) = (before * self.k, after * self.k);
         self.y += before;
         let mut x = L;
         while x < R {
@@ -274,23 +286,23 @@ impl Pen<'_> {
 
     /// "LABEL ........ VALUE"; a value too long to sit beside its label drops to its own line.
     fn row(&mut self, label: &str, value: &str) {
-        const PX: f32 = 12.0;
-        const TR: f32 = 0.08;
+        let tr = 0.08 * self.tight();
+        let px_row = 12.0 * self.k;
         let (label, value) = (label.to_uppercase(), value.to_uppercase());
-        let lw = width(self.font, &label, PX, TR);
+        let lw = width(self.font, &label, px_row, tr);
         self.dark
-            .text(self.font, &label, PX, TR, (L, self.y), Align::Left);
+            .text(self.font, &label, px_row, tr, (L, self.y), Align::Left);
         let room = R - L - lw - 12.0;
-        if width(self.font, &value, PX, TR) > room {
-            self.y += 17.0;
-            let px = fit(self.font, &value, PX, 8.0, TR, R - L);
+        if width(self.font, &value, px_row, tr) > room {
+            self.y += 17.0 * self.k;
+            let px = fit(self.font, &value, px_row, 8.0, tr, R - L);
             self.dark
-                .text(self.font, &value, px, TR, (R, self.y), Align::Right);
+                .text(self.font, &value, px, tr, (R, self.y), Align::Right);
         } else {
             self.dark
-                .text(self.font, &value, PX, TR, (R, self.y), Align::Right);
+                .text(self.font, &value, px_row, tr, (R, self.y), Align::Right);
         }
-        self.y += 20.0;
+        self.y += 20.0 * self.k;
     }
 }
 
@@ -338,25 +350,26 @@ fn trail(p: &mut Pen, t: &ReportTrail) {
             false => p.dark.ring(fx, base, 4.5, 2.0),
         }
         let cx = fx.clamp(L + 22.0, R - 22.0);
-        let row = usize::from(cx - last_x[0] < 48.0);
-        let row = if row == 1 && cx - last_x[1] < 48.0 {
+        let row = usize::from(cx - last_x[0] < 48.0 * p.k);
+        let row = if row == 1 && cx - last_x[1] < 48.0 * p.k {
             0
         } else {
             row
         };
         last_x[row] = cx;
-        let ly = base + 12.0 + row as f32 * 26.0;
+        let k = p.k;
+        let ly = base + 12.0 * k + row as f32 * 26.0 * k;
         if row == 1 {
             p.faint.rect(fx - 0.5, base + 6.0, fx + 0.5, ly - 2.0);
         }
         p.faint
-            .text(p.font, name, 9.0, 0.1, (cx, ly), Align::Centre);
+            .text(p.font, name, 9.0 * k, 0.1, (cx, ly), Align::Centre);
         p.dark.text(
             p.font,
             &hours(v),
-            11.0,
+            11.0 * k,
             0.05,
-            (cx, ly + 11.0),
+            (cx, ly + 11.0 * k),
             Align::Centre,
         );
     }
@@ -365,9 +378,11 @@ fn trail(p: &mut Pen, t: &ReportTrail) {
         p.dark.disc(walked, base, 6.0);
         p.knock.disc(walked, base, 3.0);
         let tag = format!("YOU {}", hours(t.played));
-        let tw = width(p.font, &tag, 10.0, 0.08);
+        let k = p.k;
+        let tw = width(p.font, &tag, 10.0 * k, 0.08);
         let bx = (walked - tw / 2.0 - 6.0).clamp(L - 4.0, R + 4.0 - tw - 12.0);
-        p.dark.rect(bx, base - 38.0, bx + tw + 12.0, base - 22.0);
+        p.dark
+            .rect(bx, base - 22.0 - 16.0 * k, bx + tw + 12.0, base - 22.0);
         p.dark.tri([
             (walked - 4.0, base - 22.5),
             (walked + 4.0, base - 22.5),
@@ -376,13 +391,13 @@ fn trail(p: &mut Pen, t: &ReportTrail) {
         p.knock.text(
             p.font,
             &tag,
-            10.0,
+            10.0 * k,
             0.08,
-            (bx + 6.0, base - 34.0),
+            (bx + 6.0, base - 22.0 - 12.0 * k),
             Align::Left,
         );
     }
-    p.y = base + 66.0;
+    p.y = base + 66.0 * p.k;
 }
 
 fn months(p: &mut Pen, months: &[(String, u64)]) {
@@ -405,17 +420,40 @@ fn months(p: &mut Pen, months: &[(String, u64)]) {
         p.faint.text(
             p.font,
             &name.to_uppercase(),
-            9.0,
+            9.0 * p.k,
             0.05,
             (bx + w / 2.0, top + bh + 6.0),
             Align::Centre,
         );
     }
-    p.y = top + bh + 28.0;
+    p.y = top + bh + 6.0 + 22.0 * p.k;
 }
+
+/// How the ink is laid down.
+#[derive(Clone, Copy, Debug)]
+struct ReportInk {
+    /// Half the ink from a blocky half-resolution pass, like the pairing slip (blurs small text).
+    blocky: bool,
+    /// How dark the grey lines print (0..1).
+    faint: f32,
+    /// Text size (and spacing) against the first version's.
+    scale: f32,
+}
+
+/// Sharp ink, grey lines dark enough to read, text 10% bigger than the first version: on the
+/// handheld's screen the blocky thermal look and smaller type blurred together.
+const INK: ReportInk = ReportInk {
+    blocky: false,
+    faint: 0.72,
+    scale: 1.1,
+};
 
 /// Lay the report out and print it on thermal paper.
 pub fn play_report_face(report: &PlayReport) -> UndoFace {
+    play_report_face_with(report, INK)
+}
+
+fn play_report_face_with(report: &PlayReport, ink: ReportInk) -> UndoFace {
     let Some(font) = text::label_font() else {
         return print_sheet(&vec![0.0; PW * 425], &vec![0.0; PW * 425], 425);
     };
@@ -425,20 +463,22 @@ pub fn play_report_face(report: &PlayReport) -> UndoFace {
         faint: Layer::new(),
         knock: Layer::new(),
         y: 30.0,
+        k: ink.scale,
     };
     p.centred("Play report", 10.0, 0.25, true, 20.0);
     let title = report.title.to_uppercase();
-    for line in wrap(font, &title, 14.5, 0.06, R - L, 3) {
+    let title_track = 0.06 / (1.0 + 3.0 * (ink.scale - 1.0).max(0.0));
+    for line in wrap(font, &title, 14.5 * ink.scale, title_track, R - L, 3) {
         p.centred(&line, 14.5, 0.06, false, 19.0);
     }
-    p.y += 1.0;
+    p.y += ink.scale;
     p.centred(&report.system, 10.0, 0.2, true, 24.0);
     if !report.details.is_empty() {
         p.rule(0.0, 14.0);
         for (k, v) in &report.details {
             p.row(k, v);
         }
-        p.y += 4.0;
+        p.y += 4.0 * ink.scale;
     }
     p.rule(0.0, 16.0);
     p.centred(&report.total, 34.0, 0.05, false, 44.0);
@@ -455,7 +495,7 @@ pub fn play_report_face(report: &PlayReport) -> UndoFace {
         if !t.progress.is_empty() {
             p.centred(&t.progress, 10.0, 0.1, true, 18.0);
         }
-        p.y += 6.0;
+        p.y += 6.0 * ink.scale;
     }
     if report.months.iter().any(|m| m.1 > 0) {
         p.rule(0.0, 16.0);
@@ -471,11 +511,11 @@ pub fn play_report_face(report: &PlayReport) -> UndoFace {
     }
     let rows = ((p.y + 12.0).ceil() as usize).max(425);
     let rows = rows + rows % 2;
-    let dark = p.dark.thermal(rows);
-    let faint = p.faint.thermal(rows);
-    let knock = p.knock.thermal(rows);
+    let dark = p.dark.thermal(rows, ink.blocky);
+    let faint = p.faint.thermal(rows, ink.blocky);
+    let knock = p.knock.thermal(rows, ink.blocky);
     let typed: Vec<f32> = (0..PW * rows)
-        .map(|i| (dark[i].max(faint[i] * FAINT) * (1.0 - knock[i]).max(0.0)).clamp(0.0, 1.0))
+        .map(|i| (dark[i].max(faint[i] * ink.faint) * (1.0 - knock[i]).max(0.0)).clamp(0.0, 1.0))
         .collect();
     print_sheet(&vec![0.0; PW * rows], &typed, rows)
 }
