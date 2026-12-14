@@ -11,6 +11,7 @@ pub mod cart_shell;
 mod collections;
 mod config;
 mod core;
+mod game_info;
 pub mod gb;
 mod gb_palette;
 mod gba;
@@ -45,6 +46,7 @@ pub use config::{move_config, CONFIG_DIR};
 pub use core::{
     core_for_platform, read_selected_cores, write_selected_core, Core, SELECTED_CORE_FILE,
 };
+pub use game_info::{game_info_path, read_game_info, GameInfo, GameInfoTable, GAME_INFO_FILE};
 pub use gb_palette::{GbColors, GbPalette};
 pub use gba::{header_clean, header_code, header_title, header_title_code};
 pub use guides::{
@@ -52,7 +54,8 @@ pub use guides::{
     GUIDE_SPOTS_FILE,
 };
 pub use hltb::{
-    hltb_path, read_hltb, short_hours, time_left_short, time_left_text, Hltb, HltbTable, HLTB_FILE,
+    hltb_path, length_mood, progress_phrase, read_hltb, short_hours, time_left_short,
+    time_left_text, Hltb, HltbTable, HLTB_FILE,
 };
 #[cfg(feature = "nds")]
 pub use nds_header::{read_banner, NdsBanner};

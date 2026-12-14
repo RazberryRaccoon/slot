@@ -184,15 +184,20 @@ fn stamp_stop(typed: &mut [f32]) {
     }
 }
 
-fn tooth_cut(x: usize, y: usize) -> bool {
+fn tooth_cut(x: usize, y: usize, ph: usize) -> bool {
     let t = (x % TOOTH_W) as f32 + 0.5;
     let depth = TOOTH_H * (1.0 - (t - 3.0).abs() / 3.0);
     let from_top = y as f32 + 0.5;
-    let from_bottom = PH as f32 - from_top;
+    let from_bottom = ph as f32 - from_top;
     from_top < depth || from_bottom < depth
 }
 
 fn print(ink: &[f32], type_ink: &[f32]) -> UndoFace {
+    print_sheet(ink, type_ink, PH)
+}
+
+/// Thermal paper of any length (`ph` rows): pressed ink, grain, the roll's curl, torn teeth.
+pub(crate) fn print_sheet(ink: &[f32], type_ink: &[f32], ph: usize) -> UndoFace {
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15 ^ 3);
     let head_noise = {
         let row = rng.field(PW);
@@ -201,17 +206,17 @@ fn print(ink: &[f32], type_ink: &[f32]) -> UndoFace {
         out
     };
     let phase = rng.next() * 3.0;
-    let mottle = blur(&rng.field(PW * PH), PW, PH, 0.8);
-    let grain = blur(&rng.field(PW * PH), PW, PH, 1.1);
-    let mut rgba = vec![0u8; PW * PH * 4];
-    for y in 0..PH {
-        let v = y as f32 / (PH - 1) as f32;
-        let curl =
-            1.0 - 0.09 * (-(v / 0.055).powi(2)).exp() - 0.05 * (-((1.0 - v) / 0.045).powi(2)).exp();
+    let mottle = blur(&rng.field(PW * ph), PW, ph, 0.8);
+    let grain = blur(&rng.field(PW * ph), PW, ph, 1.1);
+    let mut rgba = vec![0u8; PW * ph * 4];
+    for y in 0..ph {
+        // The roll's curl darkens the first and last ~20 px, whatever the length.
+        let (top, foot) = (y as f32 / 23.32, (ph - 1 - y) as f32 / 19.08);
+        let curl = 1.0 - 0.09 * (-top.powi(2)).exp() - 0.05 * (-foot.powi(2)).exp();
         let band = 0.97 + 0.03 * (y as f32 / 3.7 + phase).sin().signum();
         for (x, head_n) in head_noise.iter().enumerate() {
             let at = y * PW + x;
-            if tooth_cut(x, y) {
+            if tooth_cut(x, y, ph) {
                 continue;
             }
             let head = 0.95 + 0.05 * head_n * 2.2;
@@ -235,7 +240,7 @@ fn print(ink: &[f32], type_ink: &[f32]) -> UndoFace {
     UndoFace {
         rgba,
         w: PW as u32,
-        h: PH as u32,
+        h: ph as u32,
     }
 }
 

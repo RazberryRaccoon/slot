@@ -136,6 +136,40 @@ pub fn time_left_short(h: &Hltb, played_secs: u64) -> String {
     format!("{} {what}", short_hours(left))
 }
 
+/// A friendly line about how long the story is ("A weekend's worth"), as Library says it.
+pub fn length_mood(main: f32) -> &'static str {
+    match main {
+        m if m <= 0.0 => "",
+        m if m < 0.75 => "Shorter than a lunch break",
+        m if m < 2.0 => "One sitting, start to credits",
+        m if m < 4.0 => "An evening's adventure",
+        m if m < 8.0 => "A weekend's worth",
+        m if m < 15.0 => "About a week of evenings",
+        m if m < 30.0 => "A few weeks of evenings",
+        m if m < 60.0 => "A whole season of play",
+        _ => "Clear your calendar",
+    }
+}
+
+/// Where someone who has played this long probably is ("About halfway"); "" before they start.
+pub fn progress_phrase(h: &Hltb, played_hours: f32) -> &'static str {
+    if h.main <= 0.0 || played_hours <= 0.05 {
+        return "";
+    }
+    match played_hours / h.main {
+        f if f < 0.15 => "Just setting out",
+        f if f < 0.4 => "About a third of the way",
+        f if f < 0.62 => "About halfway through",
+        f if f < 0.85 => "Most of the way there",
+        f if f < 1.05 => "The credits can't be far off",
+        _ if h.plus.is_some_and(|p| p > h.main && played_hours < p) => {
+            "Past the story. Extras next?"
+        }
+        _ if h.all.is_some_and(|a| played_hours < a) => "Deep in completionist country",
+        _ => "Longer than most completionists",
+    }
+}
+
 /// "40 min", "1 hr", "6 hrs", "15 hrs": rounded like the in-game menu's line.
 pub fn short_hours(h: f32) -> String {
     match h {
@@ -152,6 +186,27 @@ fn round_to(n: f32, step: f32) -> u32 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_receipt_words_follow_library() {
+        let h = super::Hltb {
+            main: 15.5,
+            plus: Some(19.2),
+            all: Some(25.0),
+            ..Default::default()
+        };
+        assert_eq!(super::length_mood(h.main), "A few weeks of evenings");
+        assert_eq!(super::progress_phrase(&h, 5.0), "About a third of the way");
+        assert_eq!(super::progress_phrase(&h, 0.0), "");
+        assert_eq!(
+            super::progress_phrase(&h, 17.0),
+            "Past the story. Extras next?"
+        );
+        assert_eq!(
+            super::progress_phrase(&h, 40.0),
+            "Longer than most completionists"
+        );
+    }
+
     use super::*;
 
     const TEXT: &str = "# comment\nGBA/Golden Sun (USA)\tmain=23\tplus=28.5\tall=40\tpolled=900\tname=Golden Sun\nGB/Bad\tmain=x\n";

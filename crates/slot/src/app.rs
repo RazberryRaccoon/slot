@@ -661,6 +661,10 @@ pub struct App {
     cart_back: Option<CartBack>,
     /// How long games take to beat (`Saves/hltb.txt`).
     hltb: slot_store::HltbTable,
+    /// Who made each game and when (`Saves/gameinfo.txt`), for the play report.
+    game_info: slot_store::GameInfoTable,
+    /// A play report being printed from the back of a cart.
+    report: Option<crate::report_print::ReportPrint>,
     /// The in-game menu's line about the game being played: its text and picture.
     play_note: Option<(String, TexId, u32, u32)>,
     edit: Option<crate::editing::Edit>,
@@ -1204,6 +1208,8 @@ impl App {
             play_clock: None,
             cart_back: None,
             hltb: slot_store::HltbTable::default(),
+            game_info: slot_store::GameInfoTable::default(),
+            report: None,
             play_note: None,
             edit: None,
             picking_faces: None,
@@ -1413,6 +1419,7 @@ impl App {
         app.state = read_slot_state(root);
         app.play_log = slot_store::read_play_log(root);
         app.hltb = slot_store::read_hltb(root);
+        app.game_info = slot_store::read_game_info(root);
         let turbo_off = slot_store::legacy_turbo_off(root);
         app.give_wallpapers(root);
         tell_libc_the_zone(app.state.zone);
@@ -6137,7 +6144,7 @@ impl App {
         );
         let adjusts = self.fetch_art.is_some()
             || self.studio.is_some()
-            || (self.server.is_some() && server_adjusts);
+            || ((self.server.is_some() || self.report.is_some()) && server_adjusts);
         if adjusts && self.adjust(action) {
             return;
         }
@@ -6149,6 +6156,9 @@ impl App {
         }
         if self.server.is_some() {
             return self.server_input(action);
+        }
+        if self.report.is_some() {
+            return self.report_input(action);
         }
         if self.update.is_some() {
             return self.update_input(action);
@@ -7733,6 +7743,7 @@ impl App {
 
     fn timers(&mut self) {
         self.step_server();
+        self.step_report();
         self.take_art_events();
         self.take_romm_events();
         self.romm_tick(self.now());
@@ -10670,8 +10681,209 @@ impl App {
     }
 
     fn cart_turn_input(&mut self, action: Action, now: Millis) {
-        if let (Action::GbaDown(Btn::B | Btn::A), Some(turn)) = (action, &mut self.cart_turn) {
-            turn.close(now);
+        match (action, &mut self.cart_turn) {
+            (Action::GbaDown(Btn::A), Some(_)) => self.open_report(),
+            (Action::GbaDown(Btn::B), Some(turn)) => turn.close(now),
+            _ => {}
+        }
+    }
+
+    /// Print the turned cart's play report (A on its back).
+    fn open_report(&mut self) {
+        if self.report.is_some() || self.server.is_some() || self.root.is_none() {
+            return;
+        }
+        let Some(cart) = self.selected_cart().cloned() else {
+            return;
+        };
+        self.report = Some(crate::report_print::ReportPrint::open(
+            self.play_report(&cart),
+        ));
+    }
+
+    fn report_input(&mut self, action: Action) {
+        let now = self.now();
+        let Some(report) = &mut self.report else {
+            return;
+        };
+        match action {
+            Action::GbaDown(Btn::B) => report.stop(now),
+            Action::GbaDown(Btn::A) => report.skip(now),
+            Action::GbaDown(Btn::Up) => report.hold_scroll(now, -1),
+            Action::GbaDown(Btn::Down) => report.hold_scroll(now, 1),
+            Action::GbaUp(Btn::Up | Btn::Down) => report.hold_scroll(now, 0),
+            _ => {}
+        }
+    }
+
+    fn step_report(&mut self) {
+        let now = self.now();
+        let Some(report) = &mut self.report else {
+            return;
+        };
+        report.poll(now);
+        self.print_cues.extend(report.cues(now));
+        if report.finished(now) {
+            if report.failed() {
+                eprintln!("slot: play report: the receipt couldn't be drawn");
+            }
+            self.report = None;
+        }
+    }
+
+    pub fn take_report_art(&mut self) -> PrintArtState {
+        match &mut self.report {
+            Some(report) => report.take_art(),
+            None => PrintArtState::Pending,
+        }
+    }
+
+    pub fn set_report_tex(&mut self, tex: PrintTextures) {
+        if let Some(report) = &mut self.report {
+            report.set_tex(tex);
+        }
+    }
+
+    pub fn report_paper_up(&mut self, len: f32) {
+        if let Some(report) = &mut self.report {
+            report.paper_up(len);
+        }
+    }
+
+    pub fn report_art_failed(&mut self) {
+        if let Some(report) = &mut self.report {
+            report.fail();
+        }
+    }
+
+    pub fn report_open(&self) -> bool {
+        self.report.is_some()
+    }
+
+    /// "Dec 13, 2026 22:49" style local time for a Unix time.
+    fn clock_text(&self, utc: i64) -> String {
+        let local = self.state.zone.local(utc).rem_euclid(86_400);
+        let (h, m) = (local / 3600, local % 3600 / 60);
+        match self.state.clock_24h {
+            true => format!("{} {h:02}:{m:02}", self.date_text(utc)),
+            false => {
+                let half = if h < 12 { "AM" } else { "PM" };
+                format!(
+                    "{} {}:{m:02} {half}",
+                    self.date_text(utc),
+                    (h + 11) % 12 + 1
+                )
+            }
+        }
+    }
+
+    /// Everything a cart's play report says.
+    pub fn play_report(&self, cart: &Cart) -> slot_ui::PlayReport {
+        const MONTHS: [&str; 12] = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ];
+        let r = self.play_log.record(cart.platform, &cart.stem);
+        let total = r.total();
+        let hltb = self.hltb.get(cart.platform, &cart.stem);
+        let info = self.game_info.get(cart.platform, &cart.stem);
+        let mut details = Vec::new();
+        if let Some(info) = info {
+            let pairs = [
+                ("Developer", info.developer.clone()),
+                ("Publisher", info.publisher.clone()),
+                ("Released", info.released_text()),
+                ("Genre", info.genre.clone()),
+            ];
+            for (k, v) in pairs {
+                if let Some(v) = v {
+                    details.push((k.to_string(), v));
+                }
+            }
+        }
+        let time = |secs: u64| match secs {
+            0..60 => "Under a minute".to_string(),
+            s => slot_store::play_time_text(s),
+        };
+        let mut rows = Vec::new();
+        if r.elsewhere > 0 {
+            rows.push(("On this slot".to_string(), time(r.seconds)));
+            rows.push(("Before slot".to_string(), time(r.elsewhere)));
+        }
+        if r.sessions > 0 {
+            rows.push(("Sessions".to_string(), r.sessions.to_string()));
+        }
+        if self.state.clock_set {
+            if let Some(first) = r.first {
+                rows.push(("Started".to_string(), self.date_text(first as i64)));
+            }
+            if let Some(last) = r.last {
+                rows.push(("Last played".to_string(), self.date_text(last as i64)));
+            }
+        }
+        let played = total as f32 / 3600.0;
+        let trail = hltb.map(|h| slot_ui::ReportTrail {
+            main: h.main,
+            plus: h.plus,
+            all: h.all,
+            played,
+            mood: slot_store::length_mood(h.main).to_string(),
+            left: slot_store::time_left_short(h, total),
+            progress: slot_store::progress_phrase(h, played).to_string(),
+        });
+        // the last six months, ending with this one (or the latest played, with no clock)
+        let latest = match self.state.clock_set {
+            true => Some(slot_store::month_key(self.wall_secs())),
+            false => r.months.keys().next_back().cloned(),
+        };
+        let mut months = Vec::new();
+        let mut month_note = None;
+        if let Some((y, m)) = latest.as_deref().and_then(|k| {
+            let (y, m) = k.split_once('-')?;
+            Some((y.parse::<i32>().ok()?, m.parse::<i32>().ok()?))
+        }) {
+            for back in (0..6).rev() {
+                let n = y * 12 + (m - 1) - back;
+                let (yy, mm) = (n.div_euclid(12), n.rem_euclid(12) + 1);
+                let secs = r
+                    .months
+                    .get(&format!("{yy:04}-{mm:02}"))
+                    .copied()
+                    .unwrap_or(0);
+                months.push((MONTHS[(mm - 1) as usize][..3].to_string(), secs));
+            }
+            if let Some(&(_, secs)) = months.last().filter(|(_, s)| *s > 0) {
+                month_note = Some(format!("{}  {}", MONTHS[(m - 1) as usize], time(secs)));
+            }
+        }
+        slot_ui::PlayReport {
+            title: hltb
+                .and_then(|h| h.name.clone())
+                .unwrap_or_else(|| slot_ui::label_text(cart)),
+            system: cart.platform.name().to_string(),
+            details,
+            total: match total {
+                0 => "Not played yet".to_string(),
+                s => time(s),
+            },
+            rows,
+            trail,
+            months,
+            month_note,
+            printed: self
+                .state
+                .clock_set
+                .then(|| format!("Printed {}", self.clock_text(self.utc_secs()))),
         }
     }
 
@@ -13869,7 +14081,10 @@ impl App {
     fn server_frame(&self) -> Option<(PrintFrame, PrintTextures)> {
         match self.shutting_down() {
             true => None,
-            false => self.server.as_ref()?.frame(self.now()),
+            false => match &self.server {
+                Some(server) => server.frame(self.now()),
+                None => self.report.as_ref()?.frame(self.now()),
+            },
         }
     }
 

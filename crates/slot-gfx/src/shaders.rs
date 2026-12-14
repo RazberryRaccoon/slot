@@ -196,11 +196,11 @@ precision mediump float;
 #endif
 uniform sampler2D u_tex;
 uniform vec2 pv;
-uniform float sc, lift, tear, fold, mode, bow;
+uniform float sc, lift, tear, fold, mode, bow, len;
 varying vec2 P;
-const vec2 SZ = vec2(226.0, 425.0);
+#define SZ vec2(226.0, len)
 const vec2 D = vec2(-0.62, -0.78);
-const float CUTY = 407.0;
+#define CUTY (len - 18.0)
 const float TH = 0.42;
 const float SQ = 1.5;
 const float R = 24.0;

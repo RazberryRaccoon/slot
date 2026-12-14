@@ -2,7 +2,9 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::thread;
 
 use crate::app::shift_down;
-use slot_gfx::{paper_flap_shows, Canvas, Compositor, Draw, GfxError, TexId, OUT_H, OUT_W};
+use slot_gfx::{
+    paper_flap_shows, Canvas, Compositor, Draw, GfxError, TexId, OUT_H, OUT_W, SLIP_LEN,
+};
 use slot_input::Millis;
 use slot_ui::{
     cover_bytes, default_background, ease, receipt_blank, receipt_face, ReceiptText, UndoFace,
@@ -12,6 +14,8 @@ const SLIDE: Millis = 260;
 const RISE: Millis = 640;
 const LAMP: Millis = 260;
 const PRINT: Millis = 3200;
+/// Extra print time for each pixel a sheet runs past the pairing slip's length.
+const PRINT_PER_PX: f32 = 4.0;
 const HOLD: Millis = 350;
 const RIP: Millis = 960;
 const CARRY: Millis = 340;
@@ -21,26 +25,17 @@ const CLEAR: Millis = 380;
 const DARK: Millis = 60;
 const DROP: Millis = 480;
 const TEAR_INTO_RIP: Millis = 710;
-
-const RISE_AT: Millis = SLIDE;
-const LAMP_AT: Millis = RISE_AT + RISE;
-const PRINT_AT: Millis = LAMP_AT + LAMP;
-const HOLD_AT: Millis = PRINT_AT + PRINT;
-const RIP_AT: Millis = HOLD_AT + HOLD;
-const CARRY_AT: Millis = RIP_AT + RIP;
-const GAP_AT: Millis = CARRY_AT + CARRY;
-const RETURN_AT: Millis = GAP_AT + GAP;
-const REST_AT: Millis = RETURN_AT + RETURN;
+const SCROLL: Millis = 300;
 
 const STEPS: f32 = 62.0;
 const OFF_Y: f32 = 490.0;
 const SHEET_W: f32 = 226.0;
-const SHEET_H: f32 = 425.0;
-const CUT: f32 = 407.0;
 const FEED_X: f32 = 105.0 + SHEET_W;
 const FEED_Y: f32 = 302.0;
 const REST_X: f32 = 442.0 + SHEET_W;
-const REST_Y: f32 = 37.0 + SHEET_H;
+const REST_TOP: f32 = 37.0;
+/// How close a scrolled receipt's foot comes to the bottom of the screen.
+const REST_FOOT: f32 = 20.0;
 const BELOW: f32 = 960.0;
 const CARRY_DX: f32 = 170.0;
 const CARRY_DY: f32 = 640.0;
@@ -53,6 +48,8 @@ const NO_CUT: f32 = -1.0;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cue {
     Buzz,
+    /// The buzz for a sheet longer than the pairing slip: this many ms longer.
+    LongBuzz(Millis),
     Tear,
     BuzzOff,
 }
@@ -65,6 +62,8 @@ pub struct Paper {
     pub fold: f32,
     pub tear: f32,
     pub bow: bool,
+    /// The sheet's length.
+    pub len: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -76,6 +75,236 @@ pub struct PrintFrame {
     pub paper_in_front: bool,
 }
 
+/// When each part of a print happens, for a sheet of a given length.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Sheet {
+    len: f32,
+    print: Millis,
+    rise_at: Millis,
+    lamp_at: Millis,
+    print_at: Millis,
+    hold_at: Millis,
+    rip_at: Millis,
+    carry_at: Millis,
+    gap_at: Millis,
+    return_at: Millis,
+    rest_at: Millis,
+}
+
+impl Sheet {
+    fn of(len: f32) -> Sheet {
+        let print = PRINT + ((len - SLIP_LEN).max(0.0) * PRINT_PER_PX) as Millis;
+        let rise_at = SLIDE;
+        let lamp_at = rise_at + RISE;
+        let print_at = lamp_at + LAMP;
+        let hold_at = print_at + print;
+        let rip_at = hold_at + HOLD;
+        let carry_at = rip_at + RIP;
+        let gap_at = carry_at + CARRY;
+        let return_at = gap_at + GAP;
+        Sheet {
+            len,
+            print,
+            rise_at,
+            lamp_at,
+            print_at,
+            hold_at,
+            rip_at,
+            carry_at,
+            gap_at,
+            return_at,
+            rest_at: return_at + RETURN,
+        }
+    }
+
+    fn extra(&self) -> f32 {
+        (self.len - SLIP_LEN).max(0.0)
+    }
+
+    fn cut(&self) -> f32 {
+        self.len - 18.0
+    }
+
+    fn below(&self) -> f32 {
+        BELOW + self.extra()
+    }
+
+    fn rest_y(&self, scroll: f32) -> f32 {
+        REST_TOP + self.len - scroll
+    }
+
+    fn max_scroll(&self) -> f32 {
+        (REST_TOP + self.len - (OUT_H as f32 - REST_FOOT)).max(0.0)
+    }
+
+    fn held(&self, y: f32, lift: f32, fold: f32, tear: f32) -> Paper {
+        Paper {
+            pivot: (FEED_X, y),
+            scale: 1.0,
+            lift,
+            fold,
+            tear,
+            bow: false,
+            len: self.len,
+        }
+    }
+
+    fn resting(&self, y: f32, lift: f32) -> Paper {
+        Paper {
+            pivot: (REST_X, y),
+            scale: 1.0,
+            lift,
+            fold: FLAT,
+            tear: WHOLE_CUT,
+            bow: true,
+            len: self.len,
+        }
+    }
+
+    fn fold_to(&self) -> f32 {
+        FOLD_TO + 0.78 * self.extra()
+    }
+
+    fn ripping(&self, a: Millis) -> Paper {
+        let p = ratio(a, RIP);
+        let fold = lerp(FOLD_FROM, self.fold_to(), p * p * (1.6 - 0.6 * p));
+        let tear = ((fold - 0.78 * self.cut()) / 0.62).max(NO_CUT);
+        self.held(FEED_Y, lerp(4.0, 10.0, p), fold, tear)
+    }
+
+    fn carried(&self, a: Millis) -> Paper {
+        let e = ratio(a, CARRY);
+        let m = e * (0.55 + 0.45 * e);
+        Paper {
+            pivot: (
+                FEED_X + CARRY_DX * m,
+                FEED_Y + (CARRY_DY + self.extra()) * m,
+            ),
+            scale: 1.0 + 0.06 * e,
+            lift: 10.0 + 6.0 * e,
+            fold: self.fold_to(),
+            tear: WHOLE_CUT,
+            bow: false,
+            len: self.len,
+        }
+    }
+
+    fn opening(&self, t: Millis, scroll: f32) -> PrintFrame {
+        let up = PrintFrame {
+            slide: 0.0,
+            printer_y: 0.0,
+            lamp_on: true,
+            paper: None,
+            paper_in_front: false,
+        };
+        let front = |paper| PrintFrame {
+            paper: Some(paper),
+            paper_in_front: true,
+            ..up
+        };
+        let back = |paper| PrintFrame {
+            paper: Some(paper),
+            ..up
+        };
+        let steps = (STEPS * self.len / SLIP_LEN).round();
+        match t {
+            t if t < self.rise_at => PrintFrame {
+                slide: 1.0 - ease(ratio(t, SLIDE)),
+                printer_y: OFF_Y,
+                lamp_on: false,
+                ..up
+            },
+            t if t < self.lamp_at => PrintFrame {
+                printer_y: OFF_Y * (1.0 - eout(ratio(t - self.rise_at, RISE))),
+                lamp_on: false,
+                ..up
+            },
+            t if t < self.print_at => PrintFrame {
+                lamp_on: ratio(t - self.lamp_at, LAMP) > 0.45,
+                ..up
+            },
+            t if t < self.hold_at => {
+                let step = (ratio(t - self.print_at, self.print) * steps).floor();
+                back(self.held(
+                    FEED_Y + self.len - self.len * step / steps,
+                    4.0,
+                    FLAT,
+                    NO_CUT,
+                ))
+            }
+            t if t < self.rip_at => back(self.held(FEED_Y, 4.0, FLAT, NO_CUT)),
+            t if t < self.carry_at => back(self.ripping(t - self.rip_at)),
+            t if t < self.gap_at => front(self.carried(t - self.carry_at)),
+            t if t < self.return_at => PrintFrame {
+                paper_in_front: true,
+                ..up
+            },
+            t if t < self.rest_at => {
+                let e = eout(ratio(t - self.return_at, RETURN));
+                front(self.resting(lerp(self.below(), self.rest_y(0.0), e), lerp(16.0, 9.0, e)))
+            }
+            _ => front(self.resting(self.rest_y(scroll), 9.0)),
+        }
+    }
+
+    fn cleared(&self, base: &PrintFrame, paper: Paper, a: f32) -> Paper {
+        let y = paper.pivot.1;
+        let to = match base.paper_in_front {
+            true => self.below() + (self.len - (y - REST_TOP)).max(0.0),
+            false => y + BELOW - (REST_TOP + SLIP_LEN),
+        };
+        Paper {
+            pivot: (paper.pivot.0, lerp(y, to, ein(a))),
+            ..paper
+        }
+    }
+
+    fn closing(&self, base: &PrintFrame, a: Millis) -> PrintFrame {
+        if base.slide > 0.0 {
+            return PrintFrame {
+                slide: (base.slide + ratio(a, SLIDE)).min(1.0),
+                ..*base
+            };
+        }
+        let clear = clearing(base);
+        if clear > 0 && a < CLEAR {
+            let p = ratio(a, CLEAR);
+            return PrintFrame {
+                paper: base.paper.map(|paper| self.cleared(base, paper, p)),
+                ..*base
+            };
+        }
+        let gone = PrintFrame {
+            lamp_on: false,
+            paper: None,
+            ..*base
+        };
+        if a < clear {
+            return gone;
+        }
+        let a = a - clear;
+        if a < DROP {
+            let y = base.printer_y;
+            return PrintFrame {
+                printer_y: lerp(y, OFF_Y, ein(ratio(a, DROP))),
+                ..gone
+            };
+        }
+        PrintFrame {
+            slide: ease(ratio(a - DROP, SLIDE).min(1.0)),
+            printer_y: OFF_Y,
+            ..gone
+        }
+    }
+
+    fn closes_from(&self, stop: Millis) -> Millis {
+        match (self.rip_at..self.gap_at).contains(&stop) {
+            true => self.gap_at,
+            false => stop,
+        }
+    }
+}
+
 pub struct PrintScene {
     start: Millis,
     stop: Option<Millis>,
@@ -84,6 +313,9 @@ pub struct PrintScene {
     hushed: bool,
     skipped: bool,
     ahead: Millis,
+    sheet: Sheet,
+    /// A long receipt's scroll: eased from `from` to `to`, starting at `at`.
+    scroll: (f32, f32, Millis),
 }
 
 fn lerp(a: f32, b: f32, t: f32) -> f32 {
@@ -102,105 +334,6 @@ fn ratio(a: Millis, b: Millis) -> f32 {
     a as f32 / b as f32
 }
 
-fn held(y: f32, lift: f32, fold: f32, tear: f32) -> Paper {
-    Paper {
-        pivot: (FEED_X, y),
-        scale: 1.0,
-        lift,
-        fold,
-        tear,
-        bow: false,
-    }
-}
-
-fn resting(y: f32, lift: f32) -> Paper {
-    Paper {
-        pivot: (REST_X, y),
-        scale: 1.0,
-        lift,
-        fold: FLAT,
-        tear: WHOLE_CUT,
-        bow: true,
-    }
-}
-
-fn ripping(a: Millis) -> Paper {
-    let p = ratio(a, RIP);
-    let fold = lerp(FOLD_FROM, FOLD_TO, p * p * (1.6 - 0.6 * p));
-    let tear = ((fold - 0.78 * CUT) / 0.62).max(NO_CUT);
-    held(FEED_Y, lerp(4.0, 10.0, p), fold, tear)
-}
-
-fn carried(a: Millis) -> Paper {
-    let e = ratio(a, CARRY);
-    let m = e * (0.55 + 0.45 * e);
-    Paper {
-        pivot: (FEED_X + CARRY_DX * m, FEED_Y + CARRY_DY * m),
-        scale: 1.0 + 0.06 * e,
-        lift: 10.0 + 6.0 * e,
-        fold: FOLD_TO,
-        tear: WHOLE_CUT,
-        bow: false,
-    }
-}
-
-fn opening(t: Millis) -> PrintFrame {
-    let up = PrintFrame {
-        slide: 0.0,
-        printer_y: 0.0,
-        lamp_on: true,
-        paper: None,
-        paper_in_front: false,
-    };
-    let front = |paper| PrintFrame {
-        paper: Some(paper),
-        paper_in_front: true,
-        ..up
-    };
-    let back = |paper| PrintFrame {
-        paper: Some(paper),
-        ..up
-    };
-    match t {
-        t if t < RISE_AT => PrintFrame {
-            slide: 1.0 - ease(ratio(t, SLIDE)),
-            printer_y: OFF_Y,
-            lamp_on: false,
-            ..up
-        },
-        t if t < LAMP_AT => PrintFrame {
-            printer_y: OFF_Y * (1.0 - eout(ratio(t - RISE_AT, RISE))),
-            lamp_on: false,
-            ..up
-        },
-        t if t < PRINT_AT => PrintFrame {
-            lamp_on: ratio(t - LAMP_AT, LAMP) > 0.45,
-            ..up
-        },
-        t if t < HOLD_AT => {
-            let step = (ratio(t - PRINT_AT, PRINT) * STEPS).floor();
-            back(held(
-                FEED_Y + SHEET_H - SHEET_H * step / STEPS,
-                4.0,
-                FLAT,
-                NO_CUT,
-            ))
-        }
-        t if t < RIP_AT => back(held(FEED_Y, 4.0, FLAT, NO_CUT)),
-        t if t < CARRY_AT => back(ripping(t - RIP_AT)),
-        t if t < GAP_AT => front(carried(t - CARRY_AT)),
-        t if t < RETURN_AT => PrintFrame {
-            paper_in_front: true,
-            ..up
-        },
-        t if t < REST_AT => {
-            let e = eout(ratio(t - RETURN_AT, RETURN));
-            front(resting(lerp(BELOW, REST_Y, e), lerp(16.0, 9.0, e)))
-        }
-        _ => front(resting(REST_Y, 9.0)),
-    }
-}
-
 fn clearing(base: &PrintFrame) -> Millis {
     match base.paper.is_some() || base.lamp_on {
         true => CLEAR + DARK,
@@ -215,65 +348,14 @@ fn closing_time(base: &PrintFrame) -> Millis {
     clearing(base) + DROP + SLIDE
 }
 
-fn cleared(base: &PrintFrame, paper: Paper, a: f32) -> Paper {
-    let y = paper.pivot.1;
-    let to = match base.paper_in_front {
-        true => BELOW,
-        false => y + BELOW - REST_Y,
-    };
-    Paper {
-        pivot: (paper.pivot.0, lerp(y, to, ein(a))),
-        ..paper
-    }
-}
-
-fn closing(base: &PrintFrame, a: Millis) -> PrintFrame {
-    if base.slide > 0.0 {
-        return PrintFrame {
-            slide: (base.slide + ratio(a, SLIDE)).min(1.0),
-            ..*base
-        };
-    }
-    let clear = clearing(base);
-    if clear > 0 && a < CLEAR {
-        let p = ratio(a, CLEAR);
-        return PrintFrame {
-            paper: base.paper.map(|paper| cleared(base, paper, p)),
-            ..*base
-        };
-    }
-    let gone = PrintFrame {
-        lamp_on: false,
-        paper: None,
-        ..*base
-    };
-    if a < clear {
-        return gone;
-    }
-    let a = a - clear;
-    if a < DROP {
-        let y = base.printer_y;
-        return PrintFrame {
-            printer_y: lerp(y, OFF_Y, ein(ratio(a, DROP))),
-            ..gone
-        };
-    }
-    PrintFrame {
-        slide: ease(ratio(a - DROP, SLIDE).min(1.0)),
-        printer_y: OFF_Y,
-        ..gone
-    }
-}
-
-fn closes_from(stop: Millis) -> Millis {
-    match (RIP_AT..GAP_AT).contains(&stop) {
-        true => GAP_AT,
-        false => stop,
-    }
-}
-
 impl PrintScene {
+    /// The pairing slip.
     pub fn new(now: Millis) -> PrintScene {
+        PrintScene::sheet(now, SLIP_LEN)
+    }
+
+    /// A sheet of any length (a play report runs long; it scrolls once it's down).
+    pub fn sheet(now: Millis, len: f32) -> PrintScene {
         PrintScene {
             start: now,
             stop: None,
@@ -282,6 +364,8 @@ impl PrintScene {
             hushed: false,
             skipped: false,
             ahead: 0,
+            sheet: Sheet::of(len.max(SLIP_LEN)),
+            scroll: (0.0, 0.0, 0),
         }
     }
 
@@ -289,12 +373,39 @@ impl PrintScene {
         now.saturating_sub(self.start) + self.ahead
     }
 
+    /// Whether the sheet is down on the desk (and can scroll).
+    pub fn resting(&self, now: Millis) -> bool {
+        self.stop.is_none() && self.elapsed(now) >= self.sheet.rest_at
+    }
+
+    fn scroll_at(&self, now: Millis) -> f32 {
+        let (from, to, at) = self.scroll;
+        lerp(
+            from,
+            to,
+            eout(ratio(now.saturating_sub(at).min(SCROLL), SCROLL)),
+        )
+    }
+
+    /// Move a resting receipt up (+) or down (−) the desk; false when it's already at that end.
+    pub fn scroll_by(&mut self, now: Millis, by: f32) -> bool {
+        if !self.resting(now) {
+            return false;
+        }
+        let to = (self.scroll.1 + by).clamp(0.0, self.sheet.max_scroll());
+        if to == self.scroll.1 {
+            return false;
+        }
+        self.scroll = (self.scroll_at(now), to, now);
+        true
+    }
+
     pub fn skip(&mut self, now: Millis) {
         let t = self.elapsed(now);
-        if self.stop.is_some() || t >= REST_AT {
+        if self.stop.is_some() || t >= self.sheet.rest_at {
             return;
         }
-        self.ahead += REST_AT - t;
+        self.ahead += self.sheet.rest_at - t;
         self.skipped = true;
         self.torn = true;
         if !self.buzzed {
@@ -305,40 +416,49 @@ impl PrintScene {
 
     pub fn stop(&mut self, now: Millis) {
         if self.stop.is_none() {
+            let held = self.scroll_at(now);
+            self.scroll = (held, held, now);
             self.stop = Some(self.elapsed(now));
         }
     }
 
     pub fn hold_print(&mut self, now: Millis) {
-        if self.stop.is_none() && self.elapsed(now) >= PRINT_AT {
-            self.start = now - (PRINT_AT - 1);
+        if self.stop.is_none() && self.elapsed(now) >= self.sheet.print_at {
+            self.start = now - (self.sheet.print_at - 1);
         }
     }
 
     pub fn frame(&self, now: Millis) -> PrintFrame {
         let t = self.elapsed(now);
-        match self.stop.map(closes_from) {
-            Some(from) if t >= from => closing(&opening(from), t - from),
-            _ => opening(t),
+        let scroll = self.scroll_at(now);
+        match self.stop.map(|s| self.sheet.closes_from(s)) {
+            Some(from) if t >= from => self
+                .sheet
+                .closing(&self.sheet.opening(from, scroll), t - from),
+            _ => self.sheet.opening(t, scroll),
         }
     }
 
     pub fn done(&self, now: Millis) -> bool {
         let t = self.elapsed(now);
+        let scroll = self.scroll_at(now);
         self.stop
-            .map(closes_from)
-            .is_some_and(|from| t >= from + closing_time(&opening(from)))
+            .map(|s| self.sheet.closes_from(s))
+            .is_some_and(|from| t >= from + closing_time(&self.sheet.opening(from, scroll)))
     }
 
     pub fn cues(&mut self, now: Millis) -> Vec<Cue> {
         let t = self.elapsed(now);
         let mut out = Vec::new();
-        if !self.buzzed && self.stop.is_none() && t >= PRINT_AT {
+        if !self.buzzed && self.stop.is_none() && t >= self.sheet.print_at {
             self.buzzed = true;
-            out.push(Cue::Buzz);
+            out.push(match self.sheet.print - PRINT {
+                0 => Cue::Buzz,
+                extra => Cue::LongBuzz(extra),
+            });
         }
-        let ripped = self.stop.is_none_or(|s| s >= RIP_AT);
-        if !self.torn && ripped && t >= RIP_AT + TEAR_INTO_RIP {
+        let ripped = self.stop.is_none_or(|s| s >= self.sheet.rip_at);
+        if !self.torn && ripped && t >= self.sheet.rip_at + TEAR_INTO_RIP {
             self.torn = true;
             out.push(Cue::Tear);
         }
@@ -367,12 +487,21 @@ pub struct PrintArt {
     paper: UndoFace,
 }
 
+impl PrintArt {
+    /// The sheet's length in pixels.
+    pub fn len(&self) -> f32 {
+        self.paper.h as f32
+    }
+}
+
 pub enum PaperJob {
     Code {
         modules: Vec<Vec<bool>>,
         text: ReceiptText,
     },
     Blank(Vec<String>),
+    /// A game's play report (a long receipt).
+    Report(Box<slot_ui::PlayReport>),
 }
 
 fn lamp_disc() -> UndoFace {
@@ -401,6 +530,7 @@ pub fn print_art(job: PaperJob) -> Option<PrintArt> {
             let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
             receipt_blank(&lines)
         }
+        PaperJob::Report(report) => slot_ui::play_report_face(&report),
     };
     Some(PrintArt { paper })
 }
@@ -501,6 +631,7 @@ fn paper_draw(tex: TexId, p: &Paper, shift: f32, flap: bool) -> Draw {
         tear: p.tear,
         bow: p.bow,
         flap,
+        len: p.len,
     }
 }
 

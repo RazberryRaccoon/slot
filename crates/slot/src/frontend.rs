@@ -369,6 +369,27 @@ fn sync_server(
     }
 }
 
+fn sync_report(
+    app: &mut App,
+    compositor: &mut Compositor,
+    tex: Option<crate::print_scene::PrintTextures>,
+) {
+    use crate::print_scene::PrintArtState;
+    // The printer's pictures load when the shelf first shows; wait for them.
+    let Some(have) = tex.filter(|_| app.report_open()) else {
+        return;
+    };
+    app.set_report_tex(have);
+    match app.take_report_art() {
+        PrintArtState::Pending => {}
+        PrintArtState::Failed => app.report_art_failed(),
+        PrintArtState::Ready(art) => {
+            have.set_paper(compositor, &art);
+            app.report_paper_up(art.len());
+        }
+    }
+}
+
 fn sync_fetch_art(app: &mut App, compositor: &mut Compositor, st: &mut FetchSync) {
     use crate::fetch_art::FetchTex;
     use crate::fetch_faces::{FaceDone, FaceJob};
@@ -1295,6 +1316,7 @@ impl Frontend {
         sync_studio(self.session.app_mut(), compositor, &mut self.studio_sync);
         self.step_print_stage(compositor);
         sync_server(self.session.app_mut(), compositor, self.print_tex);
+        sync_report(self.session.app_mut(), compositor, self.print_tex);
         self.gift_boxes.sync(self.session.app_mut(), compositor);
         let stale = self.session.app_mut().take_stale_labels();
         if !stale.is_empty() {

@@ -32,7 +32,7 @@ mod shaders;
 mod surface;
 
 pub use bezel::{bezel_column, framed, game_rect, hole_on_top, lifted_rect, screen_rect};
-pub use draw::{paper_bounds, paper_flap_shows, Draw, TexId};
+pub use draw::{paper_bounds, paper_flap_shows, Draw, TexId, SLIP_LEN};
 pub use ds::{
     ds_rect, ds_rect_powered, fps_text, DsOverlay, DsPass, DsScreen, DS_SCREEN_H, DS_SCREEN_W,
 };

@@ -60,6 +60,7 @@ pub mod panel_turn;
 pub mod persist;
 pub mod prefetch;
 pub mod print_scene;
+pub mod report_print;
 pub mod resample;
 pub mod rewind;
 pub mod romm;

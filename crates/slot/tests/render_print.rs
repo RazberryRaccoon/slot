@@ -5,7 +5,7 @@ use slot::print_scene::{
     PrintScene, PrintTextures,
 };
 use slot::server::qr_modules;
-use slot_gfx::{paper_bounds, Canvas, Compositor, Draw, HeadlessSurface, OUT_H, OUT_W};
+use slot_gfx::{paper_bounds, Canvas, Compositor, Draw, HeadlessSurface, OUT_H, OUT_W, SLIP_LEN};
 use slot_ui::{receipt_face, ReceiptText};
 
 const PRINT_AT: u64 = 1160;
@@ -195,6 +195,7 @@ fn fold_line_matches_the_mockup_offset() {
             tear: -1.0,
             bow: false,
             flap: false,
+            len: SLIP_LEN,
         },
     ];
     r.c.begin_frame();
@@ -354,6 +355,7 @@ fn serrated_edge_has_no_dark_fringe() {
             tear: -1.0,
             bow: false,
             flap: false,
+            len: SLIP_LEN,
         },
     ];
     r.c.begin_frame();
@@ -397,12 +399,13 @@ fn flap_never_reaches_the_edge_of_its_bounds() {
                 tear: 400.0,
                 bow: false,
                 flap: true,
+                len: SLIP_LEN,
             },
         ];
         r.c.begin_frame();
         r.c.draw_list(&d);
         let px = r.c.read_frame();
-        let [x, y, w, h] = paper_bounds(pivot, scale, lift, fold, true);
+        let [x, y, w, h] = paper_bounds(pivot, scale, lift, fold, true, SLIP_LEN);
         let left = x.max(0.0) as usize;
         let right = ((x + w) as usize).min(W) - 1;
         let top = y.max(0.0) as usize;

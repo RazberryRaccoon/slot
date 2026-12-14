@@ -25,6 +25,7 @@ mod keyboard;
 mod link_art;
 mod network_menu;
 mod plate;
+mod play_report;
 mod polaroids;
 mod power_menu;
 mod quick_menu;
@@ -123,6 +124,7 @@ pub use plate::{
     title_line_face, word_face, word_ink, word_width, Hint, UndoFace, ARROW_GAP, CAP, CAP_GAP,
     HINT_EDGE, HINT_GAP, HINT_H, TITLE_H, TITLE_LINE_H, TITLE_W,
 };
+pub use play_report::{play_report_face, PlayReport, ReportTrail};
 pub use polaroids::{
     draw_album_chrome, photo_face, AlbumChrome, PhotoFace, Polaroids, DOT, LEGEND, PHOTO_H, PHOTO_W,
 };

@@ -62,6 +62,8 @@ pub enum Draw {
         tear: f32,
         bow: bool,
         flap: bool,
+        /// The sheet's length: 425 for the pairing slip, longer for a play report.
+        len: f32,
     },
     Game,
     Shot {
@@ -70,7 +72,9 @@ pub enum Draw {
     Capture,
 }
 
-const SHEET: [f32; 2] = [226.0, 425.0];
+/// The paper's width; slips are 425 long unless a draw says otherwise.
+const SHEET_W: f32 = 226.0;
+pub const SLIP_LEN: f32 = 425.0;
 const FOLD_DIR: [f32; 2] = [-0.62, -0.78];
 const FOLD_R: f32 = 24.0;
 const FLAP_SQUASH: f32 = 1.5;
@@ -90,18 +94,26 @@ fn flap_point(q: [f32; 2], fold: f32) -> [f32; 2] {
     [q[0] + FOLD_DIR[0] * (d - s), q[1] + FOLD_DIR[1] * (d - s)]
 }
 
-pub fn paper_bounds(pivot: [f32; 2], scale: f32, lift: f32, fold: f32, flap: bool) -> [f32; 4] {
-    let (mut lo, mut hi) = ([0.0f32, 0.0], SHEET);
+pub fn paper_bounds(
+    pivot: [f32; 2],
+    scale: f32,
+    lift: f32,
+    fold: f32,
+    flap: bool,
+    len: f32,
+) -> [f32; 4] {
+    let sheet = [SHEET_W, len];
+    let (mut lo, mut hi) = ([0.0f32, 0.0], sheet);
     if flap {
-        for q in [[0.0, 0.0], [SHEET[0], 0.0], [0.0, SHEET[1]], SHEET] {
+        for q in [[0.0, 0.0], [sheet[0], 0.0], [0.0, sheet[1]], sheet] {
             let p = flap_point(q, fold);
             lo = [lo[0].min(p[0]), lo[1].min(p[1])];
             hi = [hi[0].max(p[0]), hi[1].max(p[1])];
         }
     }
     let pad = 1.2 * lift + BOW_SPREAD + FOLD_R;
-    let x = pivot[0] + (lo[0] - SHEET[0]) * scale - pad;
-    let y = pivot[1] + (lo[1] - SHEET[1]) * scale - pad;
+    let x = pivot[0] + (lo[0] - sheet[0]) * scale - pad;
+    let y = pivot[1] + (lo[1] - sheet[1]) * scale - pad;
     let w = (hi[0] - lo[0]) * scale + 2.0 * pad;
     let h = (hi[1] - lo[1]) * scale + 2.0 * pad;
     [x, y, w, h]
@@ -118,6 +130,7 @@ struct PaperPass {
     u_fold: gl::types::GLint,
     u_mode: gl::types::GLint,
     u_bow: gl::types::GLint,
+    u_len: gl::types::GLint,
 }
 
 impl PaperPass {
@@ -139,6 +152,7 @@ impl PaperPass {
             u_fold: at("fold"),
             u_mode: at("mode"),
             u_bow: at("bow"),
+            u_len: at("len"),
         })
     }
 }
@@ -366,6 +380,7 @@ impl Sprites {
             tear,
             bow,
             flap,
+            len,
         } = *item
         else {
             return;
@@ -373,7 +388,7 @@ impl Sprites {
         let (Some(pass), Some(tex)) = (&self.paper, self.textures.get(tex.0)) else {
             return;
         };
-        let [x, y, w, h] = paper_bounds(pivot, scale, lift, fold, flap);
+        let [x, y, w, h] = paper_bounds(pivot, scale, lift, fold, flap, len);
         let (left, top) = (x.max(0.0), y.max(0.0));
         let (right, bottom) = ((x + w).min(self.target.w), (y + h).min(self.target.h));
         if right <= left || bottom <= top {
@@ -392,6 +407,7 @@ impl Sprites {
             gl::Uniform1f(pass.u_fold, fold);
             gl::Uniform1f(pass.u_mode, if flap { 1.0 } else { 0.0 });
             gl::Uniform1f(pass.u_bow, if bow { 1.0 } else { 0.0 });
+            gl::Uniform1f(pass.u_len, len);
         }
         quad.draw();
         unsafe {

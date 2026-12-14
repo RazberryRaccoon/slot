@@ -100,6 +100,17 @@ impl Session {
                 let left = Duration::from_secs_f32(Sfx::PrintBuzz.tail());
                 self.buzz_ends = Some(Instant::now() + left);
             }
+            Cue::LongBuzz(extra) => {
+                let extra = extra as f32 / 1000.0;
+                let ring = self.sink.ring();
+                if ring.sample_rate() > 0 {
+                    let mut samples = Sfx::PrintBuzz.render_longer(ring.sample_rate(), extra);
+                    crate::audio::volume::apply(&mut samples, self.app.output_volume());
+                    ring.mix(&samples);
+                }
+                let left = Duration::from_secs_f32(Sfx::PrintBuzz.tail() + extra);
+                self.buzz_ends = Some(Instant::now() + left);
+            }
             Cue::Tear => self.play_sfx(Sfx::Tear),
             Cue::BuzzOff => {
                 if self
