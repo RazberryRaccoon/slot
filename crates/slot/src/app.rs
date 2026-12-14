@@ -10533,7 +10533,7 @@ impl App {
         let hltb = self.hltb.get(cart.platform, &cart.stem);
         let note = match (hltb, secs) {
             (Some(h), 0) => format!("{} to beat", slot_store::short_hours(h.main)),
-            (Some(h), s) => slot_store::time_left_short(h, s),
+            (Some(h), s) => slot_store::time_left_short(h, s, None),
             (None, _) => String::new(),
         };
         let since = r
@@ -10573,7 +10573,7 @@ impl App {
             s => format!("{} played", slot_store::play_time_text(s)),
         };
         Some(match self.hltb.get(cart.platform, &cart.stem) {
-            Some(h) => format!("{played} · {}", slot_store::time_left_text(h, secs)),
+            Some(h) => format!("{played} · {}", slot_store::time_left_text(h, secs, None)),
             None => played,
         })
     }
@@ -10838,8 +10838,9 @@ impl App {
             all: h.all,
             played,
             mood: slot_store::length_mood(h.main).to_string(),
-            left: slot_store::time_left_short(h, total),
+            left: slot_store::time_left_short(h, total, None),
             progress: slot_store::progress_phrase(h, played).to_string(),
+            story: None,
         });
         // the last six months, ending with this one (or the latest played, with no clock)
         let latest = match self.state.clock_set {

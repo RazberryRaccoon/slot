@@ -97,16 +97,68 @@ pub fn read_hltb(root: &Path) -> HltbTable {
         .unwrap_or_default()
 }
 
-/// "About 3 hours of story left", "About 40 minutes left for the extras": a light line for
-/// the in-game menu.
-pub fn time_left_text(h: &Hltb, played_secs: u64) -> String {
+/// Hours of story left, judged by the story milestones you've reached (RetroAchievements'
+/// progression and win achievements) when they're known: at first mostly How Long to Beat's
+/// time, then more and more your own pace (hours per milestone so far), always blended with
+/// How Long to Beat's. `None` once the
+/// story is done or when nothing is known about it.
+pub fn story_left(h: &Hltb, played: f32, story: Option<(u32, u32)>) -> Option<f32> {
+    match story {
+        Some((reached, total)) if total > 0 && reached >= total => None,
+        Some((reached, total)) if total > 0 && reached > 0 => {
+            let f = reached as f32 / total as f32;
+            let typical = h.main * (1.0 - f);
+            let yours = played * (1.0 - f) / f;
+            // How Long to Beat always keeps a say (a quarter at most-trusted), since milestones
+            // aren't evenly spread through every game; your pace earns trust as you go.
+            let w = 0.75 * (f / 0.3).min(1.0);
+            Some(w * yours + (1.0 - w) * typical)
+        }
+        Some((_, total)) if total > 0 => Some((h.main - played).max(h.main * 0.05)),
+        _ => (h.main > played).then_some(h.main - played),
+    }
+}
+
+/// What's left and what of: story time (milestones first, then hours), else the extras / 100%.
+fn left_and_what(h: &Hltb, played_secs: u64, story: Option<(u32, u32)>) -> (f32, Goal) {
     let played = played_secs as f32 / 3600.0;
-    let goal = h.goal(played);
-    let left = goal - played;
+    if let Some(left) = story_left(h, played, story) {
+        return (left, Goal::Story);
+    }
+    let done = story.is_some_and(|(r, t)| t > 0 && r >= t);
+    let goal = match done {
+        // story beaten: aim for whatever comes after it, even if hours say otherwise
+        true => [h.plus, h.all]
+            .into_iter()
+            .flatten()
+            .find(|g| *g > played)
+            .or(h.all.or(h.plus))
+            .unwrap_or(h.main),
+        false => h.goal(played),
+    };
     let what = match goal {
-        g if g == h.main => "of story left",
-        g if Some(g) == h.plus => "left for the extras",
-        _ => "left to 100%",
+        g if g == h.main && !done => Goal::Story,
+        g if Some(g) == h.plus => Goal::Extras,
+        _ => Goal::All,
+    };
+    (goal - played, what)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Goal {
+    Story,
+    Extras,
+    All,
+}
+
+/// "About 3 hours of story left", "About 40 minutes left for the extras": a light line for
+/// the in-game menu. `story` = (milestones reached, milestones in all) when known.
+pub fn time_left_text(h: &Hltb, played_secs: u64, story: Option<(u32, u32)>) -> String {
+    let (left, goal) = left_and_what(h, played_secs, story);
+    let what = match goal {
+        Goal::Story => "of story left",
+        Goal::Extras => "left for the extras",
+        Goal::All => "left to 100%",
     };
     if left <= 0.0 {
         return "You've played past everything people time".to_string();
@@ -121,19 +173,26 @@ pub fn time_left_text(h: &Hltb, played_secs: u64) -> String {
 
 /// The same, short enough for one line under the barcode on the back of a cart:
 /// "15 hrs of story left", "40 min left for the extras", "past everything".
-pub fn time_left_short(h: &Hltb, played_secs: u64) -> String {
-    let played = played_secs as f32 / 3600.0;
-    let goal = h.goal(played);
-    let left = goal - played;
+pub fn time_left_short(h: &Hltb, played_secs: u64, story: Option<(u32, u32)>) -> String {
+    let (left, goal) = left_and_what(h, played_secs, story);
     if left <= 0.0 {
         return "Played past it all".to_string();
     }
     let what = match goal {
-        g if g == h.main => "of story left",
-        g if Some(g) == h.plus => "left for extras",
-        _ => "left to 100%",
+        Goal::Story => "of story left",
+        Goal::Extras => "left for extras",
+        Goal::All => "left to 100%",
     };
     format!("{} {what}", short_hours(left))
+}
+
+/// "8 of 25 story milestones", "Story beaten": RetroAchievements' word on how far in you are.
+pub fn milestones_text(story: (u32, u32)) -> String {
+    let (reached, total) = story;
+    match reached >= total {
+        true => "Story beaten".to_string(),
+        false => format!("{reached} of {total} story milestones"),
+    }
 }
 
 /// A friendly line about how long the story is ("A weekend's worth"), as Library says it.
@@ -238,23 +297,64 @@ mod tests {
     }
 
     #[test]
+    fn milestones_steer_the_time_left() {
+        let h = Hltb {
+            main: 15.5,
+            plus: Some(19.2),
+            all: Some(25.0),
+            ..Default::default()
+        };
+        let five = 5 * 3600;
+        // on a typical pace, milestones agree with How Long to Beat
+        assert_eq!(
+            time_left_short(&h, five, Some((8, 25))),
+            "10 hrs of story left"
+        );
+        // slower than most: more left than hours alone would say
+        assert_eq!(
+            time_left_short(&h, five, Some((3, 25))),
+            "20 hrs of story left"
+        );
+        // quicker: less
+        assert_eq!(
+            time_left_short(&h, five, Some((15, 25))),
+            "5 hrs of story left"
+        );
+        // no milestones yet: How Long to Beat's time
+        assert_eq!(
+            time_left_short(&h, five, Some((0, 25))),
+            "10 hrs of story left"
+        );
+        // story beaten: on to the extras, whatever the hours say
+        assert_eq!(
+            time_left_short(&h, five, Some((25, 25))),
+            "14 hrs left for extras"
+        );
+        assert_eq!(milestones_text((8, 25)), "8 of 25 story milestones");
+        assert_eq!(milestones_text((25, 25)), "Story beaten");
+    }
+
+    #[test]
     fn time_left_reads_like_a_person_said_it() {
         let h = HltbTable::parse(TEXT)
             .get(Platform::Gba, "Golden Sun (USA)")
             .cloned()
             .unwrap();
-        assert_eq!(time_left_text(&h, 0), "About 25 hours of story left");
-        assert_eq!(time_left_text(&h, 20 * 3600), "About 3 hours of story left");
+        assert_eq!(time_left_text(&h, 0, None), "About 25 hours of story left");
         assert_eq!(
-            time_left_text(&h, 22 * 3600 + 30 * 60),
+            time_left_text(&h, 20 * 3600, None),
+            "About 3 hours of story left"
+        );
+        assert_eq!(
+            time_left_text(&h, 22 * 3600 + 30 * 60, None),
             "About 30 minutes of story left"
         );
         assert_eq!(
-            time_left_text(&h, 24 * 3600),
+            time_left_text(&h, 24 * 3600, None),
             "About 4 hours left for the extras"
         );
         assert_eq!(
-            time_left_text(&h, 50 * 3600),
+            time_left_text(&h, 50 * 3600, None),
             "You've played past everything people time"
         );
     }
@@ -265,14 +365,17 @@ mod tests {
             .get(Platform::Gba, "Golden Sun (USA)")
             .unwrap()
             .clone();
-        assert_eq!(time_left_short(&h, 0), "25 hrs of story left");
-        assert_eq!(time_left_short(&h, 20 * 3600), "3 hrs of story left");
+        assert_eq!(time_left_short(&h, 0, None), "25 hrs of story left");
+        assert_eq!(time_left_short(&h, 20 * 3600, None), "3 hrs of story left");
         assert_eq!(
-            time_left_short(&h, 22 * 3600 + 1800),
+            time_left_short(&h, 22 * 3600 + 1800, None),
             "30 min of story left"
         );
-        assert_eq!(time_left_short(&h, 24 * 3600), "4 hrs left for extras");
-        assert_eq!(time_left_short(&h, 50 * 3600), "Played past it all");
+        assert_eq!(
+            time_left_short(&h, 24 * 3600, None),
+            "4 hrs left for extras"
+        );
+        assert_eq!(time_left_short(&h, 50 * 3600, None), "Played past it all");
         assert_eq!(short_hours(1.0), "1 hr");
     }
 }

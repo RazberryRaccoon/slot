@@ -46,6 +46,9 @@ pub struct ReportTrail {
     pub left: String,
     /// "About a third of the way" ("" for none).
     pub progress: String,
+    /// Story milestones from RetroAchievements: (reached, total). When known, "you" stands on
+    /// the trail where your milestones put you instead of guessing from hours.
+    pub story: Option<(u32, u32)>,
 }
 
 /// Ink coverage for one tone, the paper's width and growing as things are drawn.
@@ -323,9 +326,16 @@ fn trail(p: &mut Pen, t: &ReportTrail) {
     let span = goal.max(t.played) * 1.06;
     let pos = |h: f32| x0 + (x1 - x0) * (h / span).clamp(0.0, 1.0);
     let base = p.y + 22.0;
+    // how far along the story you are: your milestones if known, else your hours
+    let along = match t.story {
+        // story done: the extras and 100% flags still go by hours
+        Some((reached, total)) if total > 0 && reached >= total => t.played.max(t.main),
+        Some((reached, total)) if total > 0 => t.main * reached as f32 / total as f32,
+        _ => t.played,
+    };
     // the trail, and the part walked so far
     p.faint.rect(x0, base - 1.0, x1, base + 1.0);
-    let walked = pos(t.played);
+    let walked = pos(along);
     p.dark.rect(x0, base - 2.0, walked, base + 2.0);
     p.dark.disc(x0, base, 4.0);
     let mut flags = vec![("STORY", t.main)];
@@ -345,7 +355,7 @@ fn trail(p: &mut Pen, t: &ReportTrail) {
             (fx + 13.0, base - 19.0),
             (fx + 1.0, base - 14.0),
         ]);
-        match t.played >= v {
+        match along >= v - 0.001 {
             true => p.dark.disc(fx, base, 4.0),
             false => p.dark.ring(fx, base, 4.5, 2.0),
         }
@@ -524,7 +534,7 @@ fn play_report_face_with(report: &PlayReport, ink: ReportInk) -> UndoFace {
 mod tests {
     use super::*;
 
-    fn minish() -> PlayReport {
+    pub(super) fn minish() -> PlayReport {
         PlayReport {
             title: "The Legend of Zelda: The Minish Cap".into(),
             system: "Game Boy Advance".into(),
@@ -544,6 +554,7 @@ mod tests {
                 mood: "A few weeks of evenings".into(),
                 left: "10 hrs of story left".into(),
                 progress: "About a third of the way".into(),
+                story: None,
             }),
             months: vec![("Nov".into(), 0), ("Dec".into(), 60)],
             month_note: Some("December 1m".into()),
