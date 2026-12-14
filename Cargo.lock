@@ -2334,6 +2334,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "slot-ra"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "slot-retro"
 version = "0.1.0"
 dependencies = [

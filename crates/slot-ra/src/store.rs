@@ -1,0 +1,220 @@
+//! What RetroAchievements keeps on the card, in `Saves/RetroAchievements/`:
+//! - `account.txt`: `username<TAB>token` (the login token, never the password).
+//! - `cache/`: the server's last word on each game (achievement sets by ROM hash, your unlocks
+//!   by game id) so games load and the receipt counts milestones with no network.
+//! - `unlocks.txt`: every unlock earned here, written the moment it happens, with whether the
+//!   server has it yet: `game<TAB>achievement<TAB>unix time<TAB>rom hash<TAB>0|1`.
+use std::collections::BTreeSet;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+pub const DIR: &str = "Saves/RetroAchievements";
+
+#[derive(Clone, Debug)]
+pub struct Store {
+    dir: PathBuf,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LocalUnlock {
+    pub game: u32,
+    pub achievement: u32,
+    pub when: i64,
+    pub hash: String,
+    pub synced: bool,
+}
+
+impl LocalUnlock {
+    fn line(&self) -> String {
+        format!(
+            "{}\t{}\t{}\t{}\t{}\n",
+            self.game,
+            self.achievement,
+            self.when,
+            self.hash,
+            u8::from(self.synced)
+        )
+    }
+
+    fn parse(line: &str) -> Option<LocalUnlock> {
+        let mut f = line.split('\t');
+        Some(LocalUnlock {
+            game: f.next()?.parse().ok()?,
+            achievement: f.next()?.parse().ok()?,
+            when: f.next()?.parse().ok()?,
+            hash: f.next()?.to_string(),
+            synced: f.next()? == "1",
+        })
+    }
+}
+
+impl Store {
+    /// The store under a card's root.
+    pub fn on_card(root: &Path) -> Store {
+        Store {
+            dir: root.join(DIR),
+        }
+    }
+
+    pub fn at(dir: PathBuf) -> Store {
+        Store { dir }
+    }
+
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    fn write_atomic(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let tmp = path.with_extension("tmp");
+        {
+            let mut f = std::fs::File::create(&tmp)?;
+            f.write_all(bytes)?;
+            f.sync_all()?;
+        }
+        std::fs::rename(&tmp, path)
+    }
+
+    pub fn account(&self) -> Option<(String, String)> {
+        let text = std::fs::read_to_string(self.dir.join("account.txt")).ok()?;
+        let (user, token) = text.trim().split_once('\t')?;
+        (!user.is_empty() && !token.is_empty()).then(|| (user.to_string(), token.to_string()))
+    }
+
+    pub fn set_account(&self, user: &str, token: &str) -> std::io::Result<()> {
+        self.write_atomic(
+            &self.dir.join("account.txt"),
+            format!("{user}\t{token}\n").as_bytes(),
+        )
+    }
+
+    pub fn forget_account(&self) {
+        let _ = std::fs::remove_file(self.dir.join("account.txt"));
+    }
+
+    fn cache_path(&self, key: &str) -> PathBuf {
+        let safe: String = key
+            .chars()
+            .map(
+                |c| match c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                    true => c,
+                    false => '_',
+                },
+            )
+            .collect();
+        self.dir.join("cache").join(format!("{safe}.json"))
+    }
+
+    pub fn cached(&self, key: &str) -> Option<Vec<u8>> {
+        std::fs::read(self.cache_path(key)).ok()
+    }
+
+    pub fn cache(&self, key: &str, body: &[u8]) {
+        let _ = self.write_atomic(&self.cache_path(key), body);
+    }
+
+    pub fn local_unlocks(&self) -> Vec<LocalUnlock> {
+        std::fs::read_to_string(self.dir.join("unlocks.txt"))
+            .map(|t| t.lines().filter_map(LocalUnlock::parse).collect())
+            .unwrap_or_default()
+    }
+
+    /// Note an unlock at once (fsynced): it must survive a dead battery.
+    pub fn record_unlock(&self, u: &LocalUnlock) -> std::io::Result<()> {
+        let have = self.local_unlocks();
+        if have
+            .iter()
+            .any(|h| h.game == u.game && h.achievement == u.achievement)
+        {
+            return Ok(());
+        }
+        std::fs::create_dir_all(&self.dir)?;
+        let mut f = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(self.dir.join("unlocks.txt"))?;
+        f.write_all(u.line().as_bytes())?;
+        f.sync_all()
+    }
+
+    /// The server has this unlock now.
+    pub fn mark_synced(&self, achievement: u32) {
+        let mut all = self.local_unlocks();
+        let mut changed = false;
+        for u in all
+            .iter_mut()
+            .filter(|u| u.achievement == achievement && !u.synced)
+        {
+            u.synced = true;
+            changed = true;
+        }
+        if changed {
+            let text: String = all.iter().map(LocalUnlock::line).collect();
+            let _ = self.write_atomic(&self.dir.join("unlocks.txt"), text.as_bytes());
+        }
+    }
+
+    /// Unlocked achievement ids for a game: the server's list (cached) plus everything earned here.
+    pub fn unlocked(&self, game: u32) -> BTreeSet<u32> {
+        let mut ids: BTreeSet<u32> = self
+            .cached(&format!("unlocks_{game}"))
+            .and_then(|b| serde_json::from_slice::<Vec<u32>>(&b).ok())
+            .unwrap_or_default()
+            .into_iter()
+            .collect();
+        ids.extend(
+            self.local_unlocks()
+                .into_iter()
+                .filter(|u| u.game == game)
+                .map(|u| u.achievement),
+        );
+        ids
+    }
+
+    pub fn set_server_unlocks(&self, game: u32, ids: &[u32]) {
+        if let Ok(body) = serde_json::to_vec(ids) {
+            self.cache(&format!("unlocks_{game}"), &body);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unlocks_are_kept_once_and_marked_when_the_server_has_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = Store::at(dir.path().to_path_buf());
+        let u = LocalUnlock {
+            game: 7,
+            achievement: 42,
+            when: 1_800_000_000,
+            hash: "abc".into(),
+            synced: false,
+        };
+        s.record_unlock(&u).unwrap();
+        s.record_unlock(&u).unwrap();
+        assert_eq!(s.local_unlocks(), vec![u.clone()]);
+        s.set_server_unlocks(7, &[1, 2]);
+        assert_eq!(
+            s.unlocked(7).into_iter().collect::<Vec<_>>(),
+            vec![1, 2, 42]
+        );
+        s.mark_synced(42);
+        assert!(s.local_unlocks()[0].synced);
+    }
+
+    #[test]
+    fn the_account_is_username_and_token() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = Store::at(dir.path().to_path_buf());
+        assert_eq!(s.account(), None);
+        s.set_account("will", "tok").unwrap();
+        assert_eq!(s.account(), Some(("will".into(), "tok".into())));
+        s.forget_account();
+        assert_eq!(s.account(), None);
+    }
+}
