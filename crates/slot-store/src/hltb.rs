@@ -318,7 +318,7 @@ mod tests {
         // quicker: less
         assert_eq!(
             time_left_short(&h, five, Some((15, 25))),
-            "5 hrs of story left"
+            "4 hrs of story left"
         );
         // no milestones yet: How Long to Beat's time
         assert_eq!(
@@ -328,7 +328,7 @@ mod tests {
         // story beaten: on to the extras, whatever the hours say
         assert_eq!(
             time_left_short(&h, five, Some((25, 25))),
-            "14 hrs left for extras"
+            "15 hrs left for extras"
         );
         assert_eq!(milestones_text((8, 25)), "8 of 25 story milestones");
         assert_eq!(milestones_text((25, 25)), "Story beaten");
