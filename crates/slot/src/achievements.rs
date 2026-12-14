@@ -1,9 +1,10 @@
 //! RetroAchievements glue: how slot talks to the server, which console a cart is, and each
 //! ROM's hash (kept in `Saves/RetroAchievements/hashes.txt` so a ROM is read once).
 //!
-//! `hashes.txt` lines: `SYS/stem<TAB>hash<TAB>size`. A size of `-` pins the hash: for a patched
-//! ROM (a translation), put the original ROM's hash there and it earns the original's
-//! achievements.
+//! `hashes.txt` lines: `SYS/stem<TAB>hash<TAB>size:mtime`. A stamp of `-` pins the hash: for a
+//! patched ROM (a translation), put the original ROM's hash there and it earns the original's
+//! achievements. Any change to the file's size or modified time means it's hashed again (an RA
+//! patch usually keeps the size).
 use std::collections::HashMap;
 use std::path::Path;
 use std::time::Duration;
@@ -30,8 +31,8 @@ fn key(platform: Platform, stem: &str) -> String {
 #[derive(Clone, Debug, PartialEq)]
 struct Known {
     hash: String,
-    /// None = pinned by hand.
-    size: Option<u64>,
+    /// "size:mtime" when hashed; None = pinned by hand.
+    stamp: Option<String>,
 }
 
 fn read_table(root: &Path) -> HashMap<String, Known> {
@@ -40,13 +41,13 @@ fn read_table(root: &Path) -> HashMap<String, Known> {
         .lines()
         .filter_map(|l| {
             let mut f = l.split('\t');
-            let (k, hash, size) = (f.next()?, f.next()?, f.next().unwrap_or("-"));
+            let (k, hash, stamp) = (f.next()?, f.next()?, f.next().unwrap_or("-"));
             (hash.len() == 32).then(|| {
                 (
                     k.to_string(),
                     Known {
                         hash: hash.to_ascii_lowercase(),
-                        size: size.parse().ok(),
+                        stamp: (stamp != "-").then(|| stamp.to_string()),
                     },
                 )
             })
@@ -61,8 +62,8 @@ fn write_table(root: &Path, table: &HashMap<String, Known>) {
         .into_iter()
         .map(|k| {
             let v = &table[k];
-            let size = v.size.map_or("-".to_string(), |s| s.to_string());
-            format!("{k}\t{}\t{size}\n", v.hash)
+            let stamp = v.stamp.as_deref().unwrap_or("-");
+            format!("{k}\t{}\t{stamp}\n", v.hash)
         })
         .collect();
     let path = root.join(HASHES);
@@ -82,13 +83,23 @@ pub fn known_hash(root: &Path, platform: Platform, stem: &str) -> Option<String>
         .map(|k| k.hash)
 }
 
-/// A cart's hash, reading the ROM only when it's new or changed size.
+fn stamp(rom: &Path) -> Option<String> {
+    let meta = std::fs::metadata(rom).ok()?;
+    let mtime = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_secs());
+    Some(format!("{}:{mtime}", meta.len()))
+}
+
+/// A cart's hash, reading the ROM only when it's new or has changed.
 pub fn rom_hash(root: &Path, platform: Platform, stem: &str, rom: &Path) -> Option<String> {
     let mut table = read_table(root);
     let k = key(platform, stem);
-    let size = std::fs::metadata(rom).ok()?.len();
+    let now = stamp(rom)?;
     if let Some(known) = table.get(&k) {
-        if known.size.is_none_or(|s| s == size) {
+        if known.stamp.as_ref().is_none_or(|s| *s == now) {
             return Some(known.hash.clone());
         }
     }
@@ -98,7 +109,7 @@ pub fn rom_hash(root: &Path, platform: Platform, stem: &str, rom: &Path) -> Opti
         k,
         Known {
             hash: hash.clone(),
-            size: Some(size),
+            stamp: Some(now),
         },
     );
     write_table(root, &table);
@@ -192,7 +203,20 @@ mod tests {
         );
         // the ROM changes: hashed again
         std::fs::write(&rom, b"abcd").unwrap();
-        assert_ne!(rom_hash(root, Platform::Gba, "Game", &rom).unwrap(), h);
+        let h2 = rom_hash(root, Platform::Gba, "Game", &rom).unwrap();
+        assert_ne!(h2, h);
+        // patched in place, same size, newer date (an RA patch): hashed again
+        std::fs::write(&rom, b"wxyz").unwrap();
+        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
+        std::fs::File::options()
+            .write(true)
+            .open(&rom)
+            .unwrap()
+            .set_modified(later)
+            .unwrap();
+        let h3 = rom_hash(root, Platform::Gba, "Game", &rom).unwrap();
+        assert_ne!(h3, h2);
+        assert_eq!(h3, slot_ra::rom_hash(b"wxyz"));
         // a patched ROM pinned to its original's hash
         std::fs::write(
             root.join(HASHES),
