@@ -5,11 +5,11 @@
 //! your unlocks (the server's last list plus everything earned here), and for an unlock a
 //! "yes" after writing it to `unlocks.txt`, which `pump` later sends with its real time.
 //! Answers are handed back to rc_client on the thread that calls `pump`.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::ptr::{self, NonNull};
 use std::sync::atomic::{AtomicBool, AtomicPtr, Ordering};
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::ffi;
@@ -203,7 +203,23 @@ struct Shared {
     /// The game rc_client has loaded: (game id, hash).
     game: Mutex<Option<(u32, String)>>,
     awarding: AtomicBool,
+    /// Badge pictures waiting to be downloaded, for the badge threads.
+    badges: Mutex<BadgeQueue>,
+    badges_ready: Condvar,
 }
+
+/// Badges to download: the game being looked at first, then the rest in the order their
+/// lists arrived. Each name is queued once per run.
+#[derive(Default)]
+struct BadgeQueue {
+    first: VecDeque<String>,
+    rest: VecDeque<String>,
+    queued: HashSet<String>,
+    stop: bool,
+}
+
+/// How many badges download at once: small pictures, so the wait is mostly round trips.
+const BADGE_THREADS: usize = 4;
 
 impl Shared {
     fn event(&self, e: Event) {
@@ -382,28 +398,32 @@ impl Shared {
 impl Shared {
     /// Every badge of a set, onto the card (once each), for the in-game Achievements page.
     fn fetch_badges(&self, sets: &serde_json::Value) {
-        let names = sets["Sets"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .flat_map(|s| s["Achievements"].as_array().into_iter().flatten())
-            .filter_map(|a| a["BadgeName"].as_str());
+        self.queue_badges(badge_names(sets), false);
+    }
+
+    /// Queue badges that aren't on the card yet; `first` puts them ahead of everything waiting.
+    fn queue_badges(&self, names: Vec<String>, first: bool) {
+        let mut q = self.badges.lock().unwrap();
+        let mut added = Vec::new();
         for name in names {
-            let path = self.store.badge_path(name);
-            if path.exists() || name.is_empty() {
+            if name.is_empty() || self.store.badge_path(&name).exists() {
                 continue;
             }
-            let req = Request {
-                url: format!("{BADGE_URL}{name}.png"),
-                post: None,
-                content_type: None,
-            };
-            match self.send(&req) {
-                Ok((200, png)) if png.starts_with(b"\x89PNG") => self.store.save_badge(name, &png),
-                Ok(_) => {}
-                Err(_) => return, // offline: try again next time
+            if first {
+                // move it to the front, even if it was already waiting further back
+                q.rest.retain(|n| *n != name);
+                q.first.retain(|n| *n != name);
+                q.queued.insert(name.clone());
+                added.push(name);
+            } else if q.queued.insert(name.clone()) {
+                q.rest.push_back(name);
             }
         }
+        for name in added.into_iter().rev() {
+            q.first.push_front(name);
+        }
+        drop(q);
+        self.badges_ready.notify_all();
     }
 }
 
@@ -434,6 +454,58 @@ fn build(f: impl FnOnce(*mut *mut c_char, *mut *mut c_char) -> c_int) -> Option<
             content_type: Some("application/x-www-form-urlencoded".into()),
         }),
         false => None,
+    }
+}
+
+fn badge_names(sets: &serde_json::Value) -> Vec<String> {
+    sets["Sets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|s| s["Achievements"].as_array().into_iter().flatten())
+        .filter_map(|a| a["BadgeName"].as_str().map(str::to_string))
+        .collect()
+}
+
+/// One of the badge threads: download queued badges until told to stop. Offline, it drops the
+/// queue (the next prefetch with Wi-Fi on queues what's still missing).
+fn badge_worker(shared: Arc<Shared>) {
+    loop {
+        let name = {
+            let mut q = shared.badges.lock().unwrap();
+            loop {
+                if q.stop {
+                    return;
+                }
+                if let Some(n) = q.first.pop_front().or_else(|| q.rest.pop_front()) {
+                    break n;
+                }
+                q = shared.badges_ready.wait(q).unwrap();
+            }
+        };
+        if shared.store.badge_path(&name).exists() {
+            continue;
+        }
+        let req = Request {
+            url: format!("{BADGE_URL}{name}.png"),
+            post: None,
+            content_type: None,
+        };
+        // one retry: a single dropped request shouldn't stop the rest
+        let answer = shared.send(&req).or_else(|_| {
+            std::thread::sleep(Duration::from_secs(1));
+            shared.send(&req)
+        });
+        match answer {
+            Ok((200, png)) if png.starts_with(b"\x89PNG") => shared.store.save_badge(&name, &png),
+            Ok(_) => {}
+            Err(_) => {
+                let mut q = shared.badges.lock().unwrap();
+                q.first.clear();
+                q.rest.clear();
+                q.queued.clear();
+            }
+        }
     }
 }
 
@@ -643,6 +715,8 @@ impl Ra {
             account: Mutex::new(None),
             game: Mutex::new(None),
             awarding: AtomicBool::new(false),
+            badges: Mutex::new(BadgeQueue::default()),
+            badges_ready: Condvar::new(),
         });
         let client = unsafe { ffi::rc_client_create(read_memory, server_call) };
         let client = NonNull::new(client).expect("rc_client_create");
@@ -657,6 +731,12 @@ impl Ra {
                 let clause = cstr(clause.as_ptr());
                 *shared.user_agent.lock().unwrap() = format!("{app} {clause}");
             }
+        }
+        for i in 0..BADGE_THREADS {
+            let b = shared.clone();
+            let _ = std::thread::Builder::new()
+                .name(format!("ra-badges-{i}"))
+                .spawn(move || badge_worker(b));
         }
         let w = shared.clone();
         let worker = std::thread::Builder::new()
@@ -874,6 +954,25 @@ impl Ra {
         }
     }
 
+    /// Download this ROM's badges before any others still waiting (the game being looked at).
+    /// False (and nothing queued) until its achievement list is on the card.
+    pub fn badges_first(&self, hash: &str) -> bool {
+        let Some(body) = self.shared.store.cached(&format!("sets_{hash}")) else {
+            return false;
+        };
+        let Ok(v) = serde_json::from_slice::<serde_json::Value>(&body) else {
+            return false;
+        };
+        self.shared.queue_badges(badge_names(&v), true);
+        true
+    }
+
+    /// Badges still waiting to download.
+    pub fn badges_waiting(&self) -> usize {
+        let q = self.shared.badges.lock().unwrap();
+        q.first.len() + q.rest.len()
+    }
+
     /// Hand server answers to rc_client and send one waiting offline unlock now and then.
     /// Call often from the app thread. Returns what happened.
     pub fn pump(&self) -> Vec<Event> {
@@ -954,6 +1053,8 @@ impl Ra {
 impl Drop for Ra {
     fn drop(&mut self) {
         let _ = self.shared.jobs.lock().unwrap().send(Job::Stop);
+        self.shared.badges.lock().unwrap().stop = true;
+        self.shared.badges_ready.notify_all();
         if let Some(w) = self.worker.take() {
             let _ = w.join();
         }
@@ -1048,6 +1149,78 @@ mod tests {
             std::thread::sleep(Duration::from_millis(5));
         }
         out
+    }
+
+    /// Serves badge pictures slowly and notes the order they were asked for.
+    #[derive(Default)]
+    struct Badges {
+        asked: Mutex<Vec<String>>,
+    }
+
+    impl Transport for Badges {
+        fn send(
+            &self,
+            url: &str,
+            _post: Option<&str>,
+            _ct: Option<&str>,
+            _ua: &str,
+        ) -> Result<(u16, Vec<u8>), String> {
+            let name = url.trim_start_matches(BADGE_URL).trim_end_matches(".png");
+            self.asked.lock().unwrap().push(name.to_string());
+            std::thread::sleep(Duration::from_millis(15));
+            Ok((200, b"\x89PNG fake".to_vec()))
+        }
+    }
+
+    fn set_of(names: &[String]) -> serde_json::Value {
+        let ach: Vec<_> = names
+            .iter()
+            .map(|n| serde_json::json!({"ID": 1, "BadgeName": n}))
+            .collect();
+        serde_json::json!({"Success": true, "Sets": [{"Achievements": ach}]})
+    }
+
+    #[test]
+    fn the_browsed_games_badges_jump_the_queue_and_several_download_at_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let server = Arc::new(Badges::default());
+        let ra = Ra::new(Store::at(dir.path().into()), server.clone(), "slot/test");
+        let early: Vec<String> = (0..80).map(|i| format!("a{i:03}")).collect();
+        let wanted: Vec<String> = (0..10).map(|i| format!("b{i:03}")).collect();
+        // one badge is already on the card: it isn't fetched again
+        ra.store().save_badge("b000", b"\x89PNG already");
+        ra.store()
+            .cache("sets_bbbb", set_of(&wanted).to_string().as_bytes());
+        let started = Instant::now();
+        ra.shared.fetch_badges(&set_of(&early));
+        std::thread::sleep(Duration::from_millis(40));
+        assert!(ra.badges_first("bbbb"));
+        assert!(!ra.badges_first("nope"), "no list on the card yet");
+        while ra.badges_waiting() > 0 || server.asked.lock().unwrap().len() < 89 {
+            assert!(started.elapsed() < Duration::from_secs(10), "stalled");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+        let asked = server.asked.lock().unwrap().clone();
+        assert_eq!(
+            asked.len(),
+            89,
+            "each badge once, none already there: {asked:?}"
+        );
+        let last_b = asked.iter().rposition(|n| n.starts_with('b')).unwrap();
+        assert!(
+            last_b < 25,
+            "the browsed game's badges came late: {asked:?}"
+        );
+        // 89 downloads of 15 ms one at a time would take 1.3 s
+        assert!(
+            started.elapsed() < Duration::from_millis(900),
+            "{:?}",
+            started.elapsed()
+        );
+        for n in early.iter().chain(&wanted) {
+            assert!(ra.store().badge_path(n).exists(), "{n} missing");
+        }
     }
 
     #[test]

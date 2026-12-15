@@ -75,6 +75,18 @@ is one of:
 - Save states don't change achievements in casual mode.
 - The play report (Game Boy Printer receipt) lists the achievements earned and still locked.
 
+## Optional: download every achievement badge now
+The pause menu's Achievements page shows each achievement's badge. The device downloads them
+itself with Wi-Fi on at the shelf (the game under the cursor first), but a big library has
+thousands, so the first time takes a while. To have them all at once, with the card in the
+computer (after signing in on the device, so the achievement lists are on the card):
+
+    python3 -I setup/tools/ra_badges.py CARD
+
+It takes a few minutes and some room on the card (about 15 KB a badge: ~200 MB for 170 games).
+No account or key needed. Run it again after adding games; it skips badges already there. The
+badges are RetroAchievements' art: keep them on the card, never commit or share them.
+
 ## Afterwards: play-time stats and the Achievements page
 - Run `setup/tools/ra_times.py CARD` (guide 4) to give slot RetroAchievements' own play-time stats.
   The time-left estimate and the pause menu's Achievements page use them.

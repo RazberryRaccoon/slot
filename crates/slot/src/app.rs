@@ -676,6 +676,11 @@ pub struct App {
     ra_said: Option<(u64, String)>,
     /// This boot's background hash + fetch for every cart has started.
     ra_prefetched: bool,
+    /// ROM fingerprints the prefetch has worked out, so the shelf can ask for the browsed
+    /// game's badges first.
+    ra_hashes: std::sync::Arc<std::sync::Mutex<HashMap<(Platform, String), String>>>,
+    /// The cart whose badges were last moved to the front of the queue.
+    ra_badge_focus: Option<(Platform, String)>,
     /// Gamebit's sign-in changes seen so far.
     ra_account: u64,
     /// RetroAchievements progress per cart, read from the card's cache; cleared on unlocks.
@@ -1234,6 +1239,8 @@ impl App {
             ra_error: None,
             ra_said: None,
             ra_prefetched: false,
+            ra_hashes: Default::default(),
+            ra_badge_focus: None,
             ra_account: 0,
             ra_progress: Default::default(),
             play_note: None,
@@ -11120,21 +11127,52 @@ impl App {
             let Some(root) = self.root.clone() else {
                 return;
             };
-            let carts: Vec<(Platform, String, std::path::PathBuf)> = self
+            // most recently played first: their badges and unlocks are the likeliest wanted
+            let mut carts: Vec<(u64, Platform, String, std::path::PathBuf)> = self
                 .carts()
                 .filter(|c| crate::achievements::console(c.platform).is_some())
-                .map(|c| (c.platform, c.stem.clone(), c.rom.clone()))
+                .map(|c| {
+                    let last = self.play_log.record(c.platform, &c.stem).last.unwrap_or(0);
+                    (last, c.platform, c.stem.clone(), c.rom.clone())
+                })
                 .collect();
+            carts.sort_by_key(|c| std::cmp::Reverse(c.0));
+            let hashes = self.ra_hashes.clone();
+            let ra = ra.clone();
             let _ = std::thread::Builder::new()
                 .name("ra-prefetch".into())
                 .spawn(move || {
-                    for (platform, stem, rom) in carts {
+                    for (_, platform, stem, rom) in carts {
                         if let Some(h) = crate::achievements::rom_hash(&root, platform, &stem, &rom)
                         {
+                            hashes.lock().unwrap().insert((platform, stem), h.clone());
                             ra.prefetch([h]);
                         }
                     }
                 });
+        }
+        self.badges_for_browsed(&ra);
+    }
+
+    /// With Wi-Fi on at the shelf, the browsed game's badges download before the others.
+    fn badges_for_browsed(&mut self, ra: &slot_ra::Ra) {
+        if !self.ra_prefetched || !self.on_shelf() || !self.wifi_up() {
+            return;
+        }
+        let shelf = self.shelf();
+        let Some(key) = shelf
+            .carts
+            .get(shelf.index)
+            .map(|c| (c.platform, c.stem.clone()))
+        else {
+            return;
+        };
+        if self.ra_badge_focus.as_ref() == Some(&key) {
+            return;
+        }
+        let hash = self.ra_hashes.lock().unwrap().get(&key).cloned();
+        if hash.is_some_and(|h| ra.badges_first(&h)) {
+            self.ra_badge_focus = Some(key);
         }
     }
 

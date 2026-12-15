@@ -35,9 +35,19 @@ hardcore. Wi-Fi is meant to stay off during play.
 - **Offline first:** with Wi-Fi on at the shelf, slot fingerprints every game
   (`hashes.txt`: `SYS/stem<TAB>md5<TAB>size:mtime`, stamp `-` = pinned by hand) and downloads, per
   fingerprint, the achievement list (`cache/sets_<md5>.json`, includes each achievement's
-  `Rarity` = % of players who have it), your unlocks, and (new) every badge picture into
+  `Rarity` = % of players who have it), your unlocks, and every badge picture into
   `badges/<BadgeName>.png` (from media.retroachievements.org, public). In a game, unlocks are
   written to `unlocks.txt` at once (fsynced) and sent to RA next time Wi-Fi is on at the shelf.
+- **Badge downloads:** a whole library is a lot of pictures (the owner's 171 games have about
+  14,000, ~212 MB). Since 1.16.0.11 the device fetches them on 4 threads of their own
+  (`badge_worker` in `crates/slot-ra/src/client.rs`), games most recently played first (the
+  prefetch order), and whatever game the shelf cursor is on jumps the queue
+  (`App::badges_for_browsed` -> `Ra::badges_first`). Badges already on the card are never fetched
+  again. Offline, the queue is dropped; the next start with Wi-Fi on picks up what's missing.
+  Before 1.16.0.11 it was one at a time in shelf order, taking hours for a big library.
+  **Faster: `setup/tools/ra_badges.py CARD`** downloads every badge from a computer in a few
+  minutes (from the lists already in `cache/`, so sign in on the device first), skipping ones
+  already there. Offered as an optional step in guide 3.
 - **Story milestones:** achievements the set's authors typed `progression` or `win`. slot only uses
   them for the estimate when a set has at least 3. A set that tags none simply has no milestones.
 - **Count progress (new):** some achievements count ("collect 50 figurines") and rcheevos reports
