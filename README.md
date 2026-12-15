@@ -6,6 +6,8 @@
 
 ---
 
+> **This is a personal fork** (play time, How Long to Beat, RetroAchievements, collections and more). To set up an RG SP with it, see [`setup/`](setup/README.md): guides and scripts that Claude Code can follow step by step.
+
 # What is slot?
 
 A bespoke, Game Boy-centric frontend for the Anbernic RG SP.
