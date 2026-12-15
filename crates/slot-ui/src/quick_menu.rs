@@ -145,11 +145,12 @@ pub enum QuickRow {
     GbcOverlay,
     Overlay,
     BatteryDisplay,
+    StartShelf,
     System,
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 135 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 136 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -286,6 +287,7 @@ impl QuickRow {
         QuickRow::GbcOverlay,
         QuickRow::Overlay,
         QuickRow::BatteryDisplay,
+        QuickRow::StartShelf,
         QuickRow::System,
     ];
 
@@ -298,11 +300,12 @@ impl QuickRow {
         QuickRow::System,
     ];
 
-    pub const GENERAL: [QuickRow; 8] = [
+    pub const GENERAL: [QuickRow; 9] = [
         QuickRow::Theme,
         QuickRow::Wallpaper,
         QuickRow::WallpaperTint,
         QuickRow::ShelfMode,
+        QuickRow::StartShelf,
         QuickRow::Recents,
         QuickRow::ShowTitles,
         QuickRow::KidMode,
@@ -545,6 +548,7 @@ impl QuickRow {
             | QuickRow::Theme
             | QuickRow::Recents
             | QuickRow::ShelfMode
+            | QuickRow::StartShelf
             | QuickRow::ShowTitles
             | QuickRow::KidMode
             | QuickRow::KidShelf => &QuickRow::GENERAL,
@@ -714,6 +718,7 @@ impl QuickRow {
             QuickRow::Wallpaper => "Wallpaper",
             QuickRow::Recents => "Recents",
             QuickRow::ShelfMode => "Shelf Mode",
+            QuickRow::StartShelf => "Start Shelf",
             QuickRow::ShowTitles => "Game Titles",
             QuickRow::WallpaperTint => "Wallpaper Tint",
             QuickRow::Resume => "Resume",
@@ -998,10 +1003,16 @@ pub enum QuickValue {
     Both,
     Icon,
     Percentage,
+    LastUsed,
+    RecentsShelf,
+    FavoritesShelf,
+    GbaShelf,
+    GbcShelf,
+    GbShelf,
 }
 
 impl QuickValue {
-    pub const ALL: [QuickValue; 57] = [
+    pub const ALL: [QuickValue; 63] = [
         QuickValue::Speed1_5,
         QuickValue::Speed2,
         QuickValue::Speed3,
@@ -1059,6 +1070,12 @@ impl QuickValue {
         QuickValue::Both,
         QuickValue::Icon,
         QuickValue::Percentage,
+        QuickValue::LastUsed,
+        QuickValue::RecentsShelf,
+        QuickValue::FavoritesShelf,
+        QuickValue::GbaShelf,
+        QuickValue::GbcShelf,
+        QuickValue::GbShelf,
     ];
 
     pub const LEVELS: [QuickValue; 16] = [
@@ -1118,6 +1135,12 @@ impl QuickValue {
             QuickValue::Both => "Both",
             QuickValue::Icon => "Icon",
             QuickValue::Percentage => "Percentage",
+            QuickValue::LastUsed => "Last Used",
+            QuickValue::RecentsShelf => "Recents",
+            QuickValue::FavoritesShelf => "Favorites",
+            QuickValue::GbaShelf => "GBA",
+            QuickValue::GbcShelf => "GBC",
+            QuickValue::GbShelf => "GB",
             QuickValue::Low => "25%",
             QuickValue::Medium => "45%",
             QuickValue::High => "65%",

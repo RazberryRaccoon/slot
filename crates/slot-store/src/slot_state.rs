@@ -165,6 +165,55 @@ impl WallpaperTint {
     }
 }
 
+/// Which shelf is open when the handheld powers on.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+pub enum StartShelf {
+    /// Whatever shelf (and cart) you were last on.
+    #[default]
+    Last,
+    Recents,
+    Favorites,
+    Gba,
+    Gbc,
+    Gb,
+}
+
+impl StartShelf {
+    pub const ALL: [StartShelf; 6] = [
+        StartShelf::Last,
+        StartShelf::Recents,
+        StartShelf::Favorites,
+        StartShelf::Gba,
+        StartShelf::Gbc,
+        StartShelf::Gb,
+    ];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            StartShelf::Last => "last",
+            StartShelf::Recents => "recents",
+            StartShelf::Favorites => "favorites",
+            StartShelf::Gba => "gba",
+            StartShelf::Gbc => "gbc",
+            StartShelf::Gb => "gb",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<StartShelf> {
+        StartShelf::ALL.into_iter().find(|d| d.key() == value)
+    }
+
+    pub fn step(self, right: bool) -> StartShelf {
+        let n = StartShelf::ALL.len();
+        let at = StartShelf::ALL.iter().position(|d| *d == self).unwrap_or(0);
+        StartShelf::ALL[if right {
+            (at + 1) % n
+        } else {
+            (at + n - 1) % n
+        }]
+    }
+}
+
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
 pub enum BatteryDisplay {
     #[default]
@@ -494,6 +543,7 @@ pub struct SlotState {
     pub shelf: Option<String>,
     pub shelf_cart: Option<Recent>,
     pub shelf_mode: ShelfMode,
+    pub start_shelf: StartShelf,
     pub collection: Option<String>,
     pub gba_video: bool,
     pub kid_mode: KidMode,
@@ -683,6 +733,7 @@ impl Default for SlotState {
             shelf: None,
             shelf_cart: None,
             shelf_mode: ShelfMode::All,
+            start_shelf: StartShelf::Last,
             collection: None,
             gba_video: false,
             kid_mode: KidMode::Off,
@@ -837,6 +888,7 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
         ))
     ));
     text.push_str(&format!("shelf_mode={}\n", s.shelf_mode.key()));
+    text.push_str(&format!("start_shelf={}\n", s.start_shelf.key()));
     text.push_str(&format!("kid_mode={}\n", s.kid_mode.key()));
     text.push_str(&format!("kid_shelf={}\n", s.kid_shelf));
     text.push_str(&format!(
@@ -922,6 +974,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut shelf = None;
     let mut shelf_cart = None;
     let mut shelf_mode = None;
+    let mut start_shelf = None;
     let mut kid_mode = None;
     let mut kid_shelf = None;
     let mut collection = None;
@@ -992,6 +1045,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "shelf" => shelf = Some(value.to_string()).filter(|v| !v.is_empty()),
             "shelf_cart" => shelf_cart = recent_value(value),
             "shelf_mode" => shelf_mode = ShelfMode::parse(value),
+            "start_shelf" => start_shelf = StartShelf::parse(value),
             "kid_mode" => kid_mode = KidMode::parse(value),
             "kid_shelf" => kid_shelf = Some(value.to_string()).filter(|v| !v.is_empty()),
             "collection" => collection = Some(value.to_string()).filter(|v| !v.is_empty()),
@@ -1077,6 +1131,7 @@ fn parse(text: &str) -> Option<SlotState> {
         shelf,
         shelf_cart,
         shelf_mode: shelf_mode.unwrap_or(fallback.shelf_mode),
+        start_shelf: start_shelf.unwrap_or(fallback.start_shelf),
         kid_mode: kid_mode.unwrap_or(KidMode::Off),
         kid_shelf: kid_shelf.unwrap_or_else(|| KID_SHELF_ALL.to_string()),
         collection,

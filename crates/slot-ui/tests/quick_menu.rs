@@ -91,6 +91,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             "Wallpaper",
             "Wallpaper Tint",
             "Shelf Mode",
+            "Start Shelf",
             "Recents",
             "Game Titles",
             "Kid Mode",
@@ -324,6 +325,12 @@ fn the_values_read_as_the_menu_prints_them() {
             "Both",
             "Icon",
             "Percentage",
+            "Last Used",
+            "Recents",
+            "Favorites",
+            "GBA",
+            "GBC",
+            "GB",
         ]
     );
     assert_eq!(QuickValue::flag(true), QuickValue::On);

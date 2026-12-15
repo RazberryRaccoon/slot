@@ -9,9 +9,9 @@ use slot_retro::LinkChannel;
 use slot_store::{
     format_stamp, parse_stamp, read_slot_state, scan, write_slot_state, BatteryDisplay, BezelPick,
     Blending, Cart, Collection, Core, GbColors, KidMode, Platform, Recent, Scale, Shader,
-    ShelfMode, ShotDir, ShotEntry, SlotState, StateEntry, StateRing, Stretch, WallpaperPick,
-    WallpaperTint, BLUE_LIGHT_MAX, BRIGHTNESS_MAX, CONTRAST_MAX, DIM_MAX, FF_SPEEDS, RING_MAX,
-    SATURATION_MAX, SUNLIGHT_MAX, VOLUME_MAX,
+    ShelfMode, ShotDir, ShotEntry, SlotState, StartShelf, StateEntry, StateRing, Stretch,
+    WallpaperPick, WallpaperTint, BLUE_LIGHT_MAX, BRIGHTNESS_MAX, CONTRAST_MAX, DIM_MAX, FF_SPEEDS,
+    RING_MAX, SATURATION_MAX, SUNLIGHT_MAX, VOLUME_MAX,
 };
 use slot_ui::{
     board_from_shaped, draw_empty_slot, draw_footer, draw_ground, draw_sticker, ease, footer_ink,
@@ -1463,9 +1463,10 @@ impl App {
         app.restock_favorites();
         app.restock_all_games();
         app.restock_collections();
-        if let Some((at, i)) = app.remembered_seat() {
+        if let Some((at, i)) = app.start_seat().or_else(|| app.remembered_seat()) {
             app.shelf_at = at;
             app.shelves[at].1.select(i);
+            app.note_start_shelf();
         } else if !app.shelves[RECENTS_AT].1.carts.is_empty() {
             app.shelf_at = RECENTS_AT;
         }
@@ -2642,6 +2643,39 @@ impl App {
         Some((at, i))
     }
 
+    /// Where power-on opens, from the Start Shelf setting: the shelf you were last on, or a
+    /// chosen one (on the cart you were last on there, or Recents' newest). None when the
+    /// chosen shelf is empty, so the last shelf is used instead.
+    fn start_seat(&self) -> Option<(usize, usize)> {
+        let rack = match self.state.start_shelf {
+            StartShelf::Last => return self.remembered_seat(),
+            StartShelf::Recents => Rack::Recents,
+            StartShelf::Favorites => Rack::Favorites,
+            StartShelf::Gba => Rack::Of(Platform::Gba),
+            StartShelf::Gbc => Rack::Of(Platform::Gbc),
+            StartShelf::Gb => Rack::Of(Platform::Gb),
+        };
+        let at = self.rack_at(rack)?;
+        if self.shelves[at].1.carts.is_empty() {
+            return None;
+        }
+        let i = match self.remembered_seat() {
+            Some((was, i)) if was == at && rack != Rack::Recents => i,
+            _ => 0,
+        };
+        Some((at, i))
+    }
+
+    /// A chosen start shelf that sits in a stack (GBA with GBA Video, Favorites with the
+    /// collections) becomes that stack's face, so moving off it works as it always does.
+    fn note_start_shelf(&mut self) {
+        match self.shelves[self.shelf_at].0 {
+            Rack::Of(Platform::Gba) => self.state.gba_video = false,
+            Rack::Favorites => self.state.collection = None,
+            _ => {}
+        }
+    }
+
     fn note_shelf(&mut self) {
         self.note_collection();
         let Some(cart) = self.shelf().carts.get(self.shelf().index) else {
@@ -2992,6 +3026,14 @@ impl App {
                 KidMode::Off => QuickValue::Off,
                 KidMode::OneShelf => QuickValue::OneShelf,
                 KidMode::Shelves => QuickValue::Shelves,
+            }),
+            QuickRow::StartShelf => Some(match self.state.start_shelf {
+                StartShelf::Last => QuickValue::LastUsed,
+                StartShelf::Recents => QuickValue::RecentsShelf,
+                StartShelf::Favorites => QuickValue::FavoritesShelf,
+                StartShelf::Gba => QuickValue::GbaShelf,
+                StartShelf::Gbc => QuickValue::GbcShelf,
+                StartShelf::Gb => QuickValue::GbShelf,
             }),
             QuickRow::ShowTitles => Some(if self.state.show_titles {
                 QuickValue::Show
@@ -6697,6 +6739,7 @@ impl App {
             | QuickRow::Theme
             | QuickRow::Recents
             | QuickRow::ShelfMode
+            | QuickRow::StartShelf
             | QuickRow::ShowTitles
             | QuickRow::BatteryDisplay
             | QuickRow::KidMode
@@ -6993,6 +7036,7 @@ impl App {
             }
             QuickRow::Theme => s.appearance = s.appearance.toggle(),
             QuickRow::BatteryDisplay => s.battery_display = s.battery_display.step(right),
+            QuickRow::StartShelf => s.start_shelf = s.start_shelf.step(right),
             QuickRow::WallpaperTint => s.wallpaper_tint = s.wallpaper_tint.step(right),
             QuickRow::ScreenGeneral
             | QuickRow::Brightness
@@ -10821,6 +10865,13 @@ impl App {
                 }
                 slot_ra::Event::GameLoaded { game, .. } => {
                     eprintln!("slot: achievements: game {game} loaded");
+                    // A quiet notice that achievements are on for this game: the unlock
+                    // notice's look, without its sound.
+                    let progress = self
+                        .seated_cart()
+                        .cloned()
+                        .and_then(|c| self.ra_progress(&c));
+                    self.say_achievement(achievements_on_text(progress.as_ref()));
                 }
                 slot_ra::Event::GameFailed { message } => {
                     eprintln!("slot: achievements: no set for this game ({message})");
@@ -17169,4 +17220,54 @@ fn report_achievements(p: &slot_ra::GameProgress) -> Option<slot_ui::ReportAchie
         earned,
         notes,
     })
+}
+
+/// The notice when a game's achievements load: how many are earned so far, when the card
+/// knows the set.
+fn achievements_on_text(progress: Option<&slot_ra::GameProgress>) -> String {
+    match progress {
+        Some(p) if p.total > 0 && p.unlocked >= p.total => {
+            format!("Achievements on: all {} earned", p.total)
+        }
+        Some(p) if p.total > 0 => format!("Achievements on: {} of {} earned", p.unlocked, p.total),
+        _ => "Achievements on".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod achievements_on_tests {
+    use super::achievements_on_text;
+
+    fn progress(unlocked: u32, total: u32) -> slot_ra::GameProgress {
+        slot_ra::GameProgress {
+            game: 1,
+            title: "Test".into(),
+            total,
+            unlocked,
+            points: 0,
+            points_unlocked: 0,
+            story_total: 0,
+            story_reached: 0,
+            beaten: false,
+            recent: Vec::new(),
+            list: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn says_how_many_are_earned() {
+        assert_eq!(
+            achievements_on_text(Some(&progress(14, 66))),
+            "Achievements on: 14 of 66 earned"
+        );
+        assert_eq!(
+            achievements_on_text(Some(&progress(0, 20))),
+            "Achievements on: 0 of 20 earned"
+        );
+        assert_eq!(
+            achievements_on_text(Some(&progress(30, 30))),
+            "Achievements on: all 30 earned"
+        );
+        assert_eq!(achievements_on_text(None), "Achievements on");
+    }
 }
