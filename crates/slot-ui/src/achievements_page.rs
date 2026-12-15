@@ -347,7 +347,8 @@ fn trail(c: &mut Canvas, x0: f32, x1: f32, t: &AchTrail) {
             text::line_width(font, &tag.to_uppercase(), px, text::tracking_for(px)) as u32 + 14;
         let bx = (walked as u32)
             .saturating_sub(tw / 2)
-            .clamp(x0 as u32 - 6, x1 as u32 + 16 - tw);
+            .min((x1 as u32 + 16).saturating_sub(tw))
+            .max((x0 as u32).saturating_sub(6));
         let top = base as u32 - 44;
         c.rect(bx, top, tw, 17, MENU_INK, 255);
         c.tri_down(walked, top as f32 + 17.0, 5.0, 5.0, MENU_INK);

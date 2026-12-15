@@ -198,10 +198,13 @@ impl HltbTable {
             let polled = h.polled.unwrap_or(20);
             let main = (h.main > 0.0).then_some(h.main);
             h.main = blend(main, polled, beat, t.beat_n).unwrap_or(0.0);
-            h.all = blend(h.all, polled, complete, t.complete_n);
-            if let (Some(plus), Some(all)) = (h.plus, h.all) {
-                h.plus = Some(plus.clamp(h.main, all));
-            }
+            // blending can move the story past the other two: keep story <= extras <= 100%
+            // (never with clamp(): it panics when its bounds cross)
+            h.all = blend(h.all, polled, complete, t.complete_n).map(|a| a.max(h.main));
+            h.plus = h.plus.map(|p| {
+                let p = p.max(h.main);
+                h.all.map_or(p, |a| p.min(a))
+            });
             h.ra = Some(t);
         }
         // the rest of slot counts on story hours being there
@@ -291,7 +294,11 @@ pub fn estimate(h: &Hltb, played_secs: u64, story: Option<Story>) -> Estimate {
                 (l, (l + 1.5 / t).min(0.97))
             }
         };
-        let (last, next) = (last.clamp(0.0, 0.99), next.clamp(0.0, 0.99));
+        let unit = |v: f32| match v.is_finite() {
+            true => v.clamp(0.0, 0.99),
+            false => 0.0,
+        };
+        let (last, next) = (unit(last), unit(next));
         let next = next.max(last);
         let pace = match last > 0.0 {
             true => {
@@ -308,7 +315,8 @@ pub fn estimate(h: &Hltb, played_secs: u64, story: Option<Story>) -> Estimate {
             (true, Some(lp)) => start + (played - lp).max(0.0) / pace,
             (true, None) => start,
         }
-        .clamp(start, m * next);
+        .min(m * next)
+        .max(start);
         let left = ((m - along) * pace).max(m * 0.03);
         return Estimate {
             along,
@@ -499,6 +507,30 @@ mod tests {
         assert_eq!((h.main, h.plus, h.all), (23.0, Some(28.5), Some(40.0)));
         assert_eq!(h.polled, Some(900));
         assert_eq!(t.len(), 1, "a line without story hours is skipped");
+    }
+
+    #[test]
+    fn a_long_retroachievements_story_never_crosses_the_100_percent() {
+        // the card that crashed 1.16.0.9: RA's beat time pushed the story past HLTB's 100%
+        let mut t = HltbTable::parse("GBA/x\tmain=4\tplus=5\tall=5.46\tpolled=10\n");
+        let ra = RaTimes::parse_table("GBA/x\tgame=1\tbeat=9\tbeat_n=40\n");
+        t.blend_ra(ra);
+        let h = t.get(Platform::Gba, "x").unwrap();
+        assert!(h.main > 5.46, "story {}", h.main);
+        assert!(h.plus.unwrap() >= h.main && h.all.unwrap() >= h.plus.unwrap());
+        for played in [0, 3600, 36_000, 360_000] {
+            for reached in 0..4 {
+                let story = Story {
+                    reached,
+                    total: 3,
+                    last_share: Some(f32::NAN),
+                    next_share: Some(f32::INFINITY),
+                    ..Default::default()
+                };
+                let e = estimate(h, played, Some(story));
+                assert!(e.left.is_finite() && e.along.is_finite());
+            }
+        }
     }
 
     #[test]
