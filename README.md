@@ -29,7 +29,33 @@ It keeps everything slot does, and adds play time, How Long to Beat, RetroAchiev
 
 ## What's new in this fork
 
-### 🔄 Cart backs
+Everything below works together toward one thing: knowing **how far through a game you are and how
+long is left**, as accurately as the data allows. Each piece is useful on its own, and
+[Putting it all together](#-putting-it-all-together) explains how they combine.
+
+### ⏱️ Play time tracking
+slot measures how long you play each game, to the second. Pauses, menus and sleep don't count. It
+keeps this in `Saves/play_log.txt`, along with sessions, your first and latest play, and time per
+month. Time you played before (on another device) can be typed in as a separate *"Before slot"*
+figure, so the measured time stays honest.
+
+### 📏 How Long to Beat data
+Story / story + extras / 100% hours for every game, from [HowLongToBeat.com](https://howlongtobeat.com),
+with how many players' times they come from. They're read from a plain file on the card
+(`Saves/hltb.txt`), so slot never goes online for them. Make the file with
+[`setup/tools/hltb.py`](setup/tools/hltb.py) on a computer.
+
+### 🏆 RetroAchievements support
+[RetroAchievements](https://retroachievements.org) in casual mode, through
+[rcheevos](https://github.com/RetroAchievements/rcheevos), built to work offline:
+- **Sign in** from Gamebit with your RetroAchievements username and password. The card keeps only the login token, never your password.
+- **Sync** with Wi-Fi on at the shelf. Achievement lists, badges and your unlocks are cached on the card, so games load their achievements with Wi-Fi off.
+- **Unlocks** pop up with a chime and are written to the card the moment they happen. They sync to RetroAchievements next time you're online at the shelf.
+- **Starting a game** that has a set shows a quiet *"Achievements on: 14 of 66 earned"* notice.
+- **RetroAchievements' own play-time stats** (how long players take to beat and 100% each game, and when they usually unlock each achievement) can be fetched on a computer with [`setup/tools/ra_times.py`](setup/tools/ra_times.py) into `Saves/RetroAchievements/times.txt`.
+- **Translated games:** a patched ROM (a fan translation, say) can be pinned to the original's fingerprint, so it earns the original's achievements.
+
+### 🔄 Flip the cart over for a quick look
 Press **B** on the shelf to turn a cart over. Its back label shows:
 - How Long to Beat times (story, story + extras, 100%);
 - time played, sessions and when you started, with a barcode panel showing your total and how far through the story you are;
@@ -39,11 +65,11 @@ Press **B** again to turn it back.
 
 <p align="center"><img src=".github/resources/fork/back.webp" width="70%" alt="The back of a GBA cart: How Long to Beat times, sessions, start date, achievements, a barcode with total play time and 45% of the story"></p>
 
-### 🧾 Play report, printed by a Game Boy Printer
+### 🧾 Print a full report on the game
 On a turned cart, press **A**: a Game Boy Printer prints a long receipt about the game. It covers:
 - who made it, when it came out and its genre;
 - play time, both measured here and from before;
-- a How Long to Beat trail with Story / + Extras / 100% flags and a **You** marker at your hours;
+- the story trail: Story / + Extras / 100% flags and a **You** marker where you are;
 - story milestones and every achievement, ticked off as you earn them;
 - your play time month by month.
 
@@ -51,26 +77,38 @@ Scroll it with the d-pad. Press **B** to put it away.
 
 <p align="center"><img src=".github/resources/fork/receipt-pair.webp" width="100%" alt="The receipt's How Long to Beat trail with flags and a You marker, and its achievement checklist"></p>
 
-### ⏱️ Play time
-slot measures how long you play each game. Pauses, menus and sleep don't count. It keeps this in
-`Saves/play_log.txt`. The in-game menu shows a line like *"5h 01m played · 8 of 25 milestones · 10 hrs left"*. Time
-you played before (on another device) can be typed in as a separate *"Before slot"* figure, so the
-measured time stays honest.
+### 🧩 Putting it all together
+The progress bar and the *"time left"* line come from **one calculation**, used everywhere: the
+pause menu, the Achievements page, the back of the cart and the printed report. So they always agree.
 
-### 📏 How Long to Beat
-Story / extras / 100% hours for every game, from [HowLongToBeat.com](https://howlongtobeat.com). They're
-read from a plain file on the card (`Saves/hltb.txt`). slot never goes online for them. Make the file
-with [`setup/tools/hltb.py`](setup/tools/hltb.py) on a computer.
+1. **The finish line.** How Long to Beat's story hours, blended with RetroAchievements' median time
+   to beat, each weighed by how many players it comes from. A game How Long to Beat doesn't know
+   uses RetroAchievements' time alone. The 100% flag is blended the same way.
+2. **Where you are.** Not just how long you've played: your furthest **story milestone** (an
+   achievement the set marks as story progress) says where you are. RetroAchievements knows when
+   players usually reach each one ("about 14 hours in"), so that's where it puts you. Without those
+   stats, slot reads it from how rare the milestone is (players drop off as a game goes on, so
+   rarer milestones are further in). You're never placed past the next milestone you haven't reached.
+3. **Your pace.** slot notes your play time the moment you reach each milestone. Reaching one in
+   10 hours that usually takes 14 means you play about 30% faster than most. Your pace earns more
+   trust the further you get, while the typical time always keeps a say.
+4. **Time left** is the story still ahead of you, at your pace.
+5. **After the credits** the goal moves to the extras, then 100%. For 100%, your other achievements
+   say how far along you are, and counting ones ("collect 50 figurines") count by how far along
+   they are.
 
-### 🏆 RetroAchievements, offline first
-[RetroAchievements](https://retroachievements.org) in casual mode, through
-[rcheevos](https://github.com/RetroAchievements/rcheevos):
-- **Sign in** from Gamebit with your RetroAchievements username and password. The card keeps only the login token, never your password.
-- **Sync** with Wi-Fi on at the shelf. Achievement lists and your unlocks are cached on the card, so games load their achievements with Wi-Fi off.
-- **Unlocks** pop up with a chime and are written to the card the moment they happen. They sync to RetroAchievements next time you're online at the shelf.
-- **Starting a game** that has a set shows a quiet *"Achievements on: 14 of 66 earned"* notice.
-- **Story milestones** (an achievement set's progression achievements) steer the "time left" estimate.
-- **Translated games:** a patched ROM (a fan translation, say) can be pinned to the original's fingerprint, so it earns the original's achievements.
+With no achievements for a game, it falls back to How Long to Beat's hours minus your play time.
+
+### 🎖️ Achievements in the pause menu
+Press the menu button in a game and choose **Achievements**:
+- the game's timeline at the top: Story / + Extras / 100% flags, your place on it, and *"You've played 5h 01m · about 15 hours of story left"*;
+- RetroAchievements' own stats: *"Beaten by 10.9% in 18h 16m · 100% by 0.9% in 27h 37m"*;
+- every achievement with its badge (in colour once earned, grey until then), what it asks, its points and the share of players who have it;
+- earned ones first, then the rest, most commonly earned first, so the next easy one is near the top;
+- a progress bar under counting achievements;
+- locked story milestones stay hidden so they can't spoil the story. Press **Y** to peek at one.
+
+<p align="center"><img src=".github/resources/fork/achievements.webp" width="70%" alt="The pause menu's Achievements page: the story timeline with flags and a You marker, play time and time left, and a list of achievements with badges and player percentages"></p>
 
 ### 📚 Start Shelf
 Settings → Shelf → **Start Shelf** picks which shelf is open when the device turns on: Last Used,
@@ -115,7 +153,8 @@ Download this repository, open Claude Code in the `setup` folder and say *"Set u
 | `Saves/play_log.txt` | Play time per game (+ time typed in from before) | slot |
 | `Saves/hltb.txt` | How Long to Beat hours | [`setup/tools/hltb.py`](setup/tools/hltb.py) |
 | `Saves/gameinfo.txt` | Developer, publisher, release date, genre for the receipt | by hand ([guide](setup/guides/5-game-info.md)) |
-| `Saves/RetroAchievements/` | Login token, fingerprints, cached sets, unlocks | slot |
+| `Saves/RetroAchievements/` | Login token, fingerprints, cached sets, unlocks, badges, count progress | slot |
+| `Saves/RetroAchievements/times.txt` | RetroAchievements' typical play times per game and achievement | `setup/tools/ra_times.py` |
 
 All plain text, one line per game, so they're easy to read, edit and back up.
 
