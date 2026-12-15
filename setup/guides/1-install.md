@@ -20,9 +20,9 @@ BaseOS, one or two SD cards, and where things go. This fork only changes the `Sy
    number (e.g. 1.16.0.8). That number means the fork is running.
 
 ## Wi-Fi and updates
-- Join Wi-Fi from the menu on the shelf > Network. Wi-Fi is only needed for updates, RetroAchievements syncing
+- Join Wi-Fi in Settings > System > Wi-Fi. Wi-Fi is only needed for updates, RetroAchievements syncing
   (on the shelf) and Cart Studio label printing.
-- Settings > Check for Updates installs new releases of **this fork**. It reads
+- Settings > System > Check for Updates installs new releases of **this fork**. It reads
   `releases/latest/download/versions.json` from RazberryRaccoon/slot. Fork versions are upstream's
   version plus a fourth number.
 - The owner keeps Wi-Fi off while a game is running. Achievements earned offline are saved on the

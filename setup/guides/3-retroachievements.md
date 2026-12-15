@@ -6,8 +6,8 @@ achievements don't load, or RA says it's an unsupported version. This guide chec
 fixes the ones that don't match. The fork runs **casual mode only**: don't offer hardcore.
 
 ## Sign in (with the device and a phone or computer)
-1. Join Wi-Fi on the device: open the menu on the shelf, then Network.
-2. Open the menu on the shelf and pick Tools > Gamebit. The device prints a receipt with a QR code
+1. Join Wi-Fi on the device: Settings > System > Wi-Fi.
+2. Open the menu on the shelf and pick Network > Gamebit. The device prints a receipt with a QR code
    and a PIN. Scan the code, or open slot.local (or the IP shown) on a phone or computer on the same
    network and enter the PIN. Gamebit is upstream's web page for the card: `site/docs/guide/gamebit.md`.
 3. In Gamebit, open the **RetroAchievements** page and sign in with the RA username and password.
