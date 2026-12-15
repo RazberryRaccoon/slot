@@ -215,8 +215,28 @@ struct BadgeQueue {
     first: VecDeque<String>,
     rest: VecDeque<String>,
     queued: HashSet<String>,
+    /// The badges already on the card (file names), listed once by a badge thread: checking
+    /// thousands of files one by one is slow on the card.
+    have: Option<HashSet<String>>,
+    /// A badge thread is making that listing: the others wait for it, so nothing already on
+    /// the card gets downloaded again.
+    listing: bool,
+    /// A ROM hash whose badges should come first: the shelf leaves it here and returns at once;
+    /// a badge thread does the reading.
+    focus: Option<String>,
     stop: bool,
 }
+
+/// What a badge thread does next.
+enum BadgeJob {
+    List,
+    Focus(String),
+    Get(String),
+}
+
+/// How long a game's achievement list (and the unlocks fetched with it) stays on the card before
+/// slot asks for it again.
+const LIST_FRESH: Duration = Duration::from_secs(7 * 24 * 3600);
 
 /// How many badges download at once: small pictures, so the wait is mostly round trips.
 const BADGE_THREADS: usize = 4;
@@ -353,6 +373,15 @@ impl Shared {
         let Some((user, token)) = self.account.lock().unwrap().clone() else {
             return;
         };
+        // a list on the card that's under a week old is good enough: Wi-Fi stays quiet and the
+        // card isn't rewritten for every game each time slot starts
+        if self
+            .store
+            .cached_age(&format!("sets_{hash}"))
+            .is_some_and(|age| age < LIST_FRESH)
+        {
+            return;
+        }
         let Some(req) = build(|u, p| unsafe {
             let (cu, ct, ch) = (cs(&user), cs(&token), cs(hash));
             ffi::slot_ra_sets_request(cu.as_ptr(), ct.as_ptr(), ch.as_ptr(), u, p)
@@ -402,11 +431,16 @@ impl Shared {
     }
 
     /// Queue badges that aren't on the card yet; `first` puts them ahead of everything waiting.
+    /// Never touches the card: whether a badge is there comes from the listing in memory.
     fn queue_badges(&self, names: Vec<String>, first: bool) {
         let mut q = self.badges.lock().unwrap();
         let mut added = Vec::new();
         for name in names {
-            if name.is_empty() || self.store.badge_path(&name).exists() {
+            let on_card = q
+                .have
+                .as_ref()
+                .is_some_and(|h| h.contains(&self.store.badge_file(&name)));
+            if name.is_empty() || on_card {
                 continue;
             }
             if first {
@@ -471,21 +505,57 @@ fn badge_names(sets: &serde_json::Value) -> Vec<String> {
 /// queue (the next prefetch with Wi-Fi on queues what's still missing).
 fn badge_worker(shared: Arc<Shared>) {
     loop {
-        let name = {
+        let job = {
             let mut q = shared.badges.lock().unwrap();
             loop {
                 if q.stop {
                     return;
                 }
+                let work = q.focus.is_some() || !q.first.is_empty() || !q.rest.is_empty();
+                if q.have.is_none() && !q.listing && work {
+                    // claim the listing so only one thread does it
+                    q.listing = true;
+                    break BadgeJob::List;
+                }
+                if q.have.is_none() {
+                    q = shared.badges_ready.wait(q).unwrap();
+                    continue;
+                }
+                if let Some(h) = q.focus.take() {
+                    break BadgeJob::Focus(h);
+                }
                 if let Some(n) = q.first.pop_front().or_else(|| q.rest.pop_front()) {
-                    break n;
+                    break BadgeJob::Get(n);
                 }
                 q = shared.badges_ready.wait(q).unwrap();
             }
         };
-        if shared.store.badge_path(&name).exists() {
-            continue;
-        }
+        let name = match job {
+            BadgeJob::List => {
+                let have = shared.store.badge_files();
+                let mut q = shared.badges.lock().unwrap();
+                // anything queued before the listing finished and already there: drop it
+                let store = &shared.store;
+                q.first.retain(|n| !have.contains(&store.badge_file(n)));
+                q.rest.retain(|n| !have.contains(&store.badge_file(n)));
+                q.have = Some(have);
+                q.listing = false;
+                drop(q);
+                shared.badges_ready.notify_all();
+                continue;
+            }
+            BadgeJob::Focus(hash) => {
+                if let Some(v) = shared
+                    .store
+                    .cached(&format!("sets_{hash}"))
+                    .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+                {
+                    shared.queue_badges(badge_names(&v), true);
+                }
+                continue;
+            }
+            BadgeJob::Get(name) => name,
+        };
         let req = Request {
             url: format!("{BADGE_URL}{name}.png"),
             post: None,
@@ -497,7 +567,13 @@ fn badge_worker(shared: Arc<Shared>) {
             shared.send(&req)
         });
         match answer {
-            Ok((200, png)) if png.starts_with(b"\x89PNG") => shared.store.save_badge(&name, &png),
+            Ok((200, png)) if png.starts_with(b"\x89PNG") => {
+                shared.store.save_badge(&name, &png);
+                let file = shared.store.badge_file(&name);
+                if let Some(have) = shared.badges.lock().unwrap().have.as_mut() {
+                    have.insert(file);
+                }
+            }
             Ok(_) => {}
             Err(_) => {
                 let mut q = shared.badges.lock().unwrap();
@@ -955,16 +1031,17 @@ impl Ra {
     }
 
     /// Download this ROM's badges before any others still waiting (the game being looked at).
-    /// False (and nothing queued) until its achievement list is on the card.
-    pub fn badges_first(&self, hash: &str) -> bool {
-        let Some(body) = self.shared.store.cached(&format!("sets_{hash}")) else {
-            return false;
-        };
-        let Ok(v) = serde_json::from_slice::<serde_json::Value>(&body) else {
-            return false;
-        };
-        self.shared.queue_badges(badge_names(&v), true);
-        true
+    /// Safe to call from the UI thread on every move: it only leaves a note for the badge
+    /// threads (no card access, no waiting on them).
+    pub fn badges_first(&self, hash: &str) {
+        let mut q = self.shared.badges.lock().unwrap();
+        // nothing waiting: every badge is already on the card, so there's nothing to reorder
+        if q.first.is_empty() && q.rest.is_empty() {
+            return;
+        }
+        q.focus = Some(hash.to_string());
+        drop(q);
+        self.shared.badges_ready.notify_one();
     }
 
     /// Badges still waiting to download.
@@ -1184,18 +1261,23 @@ mod tests {
     fn the_browsed_games_badges_jump_the_queue_and_several_download_at_once() {
         let dir = tempfile::tempdir().unwrap();
         let server = Arc::new(Badges::default());
+        // one badge is already on the card when slot starts: it isn't fetched again
+        Store::at(dir.path().into()).save_badge("b000", b"\x89PNG already");
         let ra = Ra::new(Store::at(dir.path().into()), server.clone(), "slot/test");
         let early: Vec<String> = (0..80).map(|i| format!("a{i:03}")).collect();
         let wanted: Vec<String> = (0..10).map(|i| format!("b{i:03}")).collect();
-        // one badge is already on the card: it isn't fetched again
-        ra.store().save_badge("b000", b"\x89PNG already");
         ra.store()
             .cache("sets_bbbb", set_of(&wanted).to_string().as_bytes());
         let started = Instant::now();
         ra.shared.fetch_badges(&set_of(&early));
         std::thread::sleep(Duration::from_millis(40));
-        assert!(ra.badges_first("bbbb"));
-        assert!(!ra.badges_first("nope"), "no list on the card yet");
+        // the shelf calls this on every move: it must return at once, list or no list
+        let t = Instant::now();
+        for _ in 0..1000 {
+            ra.badges_first("nope");
+        }
+        ra.badges_first("bbbb");
+        assert!(t.elapsed() < Duration::from_millis(50), "{:?}", t.elapsed());
         while ra.badges_waiting() > 0 || server.asked.lock().unwrap().len() < 89 {
             assert!(started.elapsed() < Duration::from_secs(10), "stalled");
             std::thread::sleep(Duration::from_millis(5));
@@ -1303,6 +1385,43 @@ mod tests {
         assert!(ev.contains(&Event::Synced(1)), "{ev:?}");
         assert!(ra.store().local_unlocks()[0].synced);
         assert_eq!(fake.awards.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn a_recent_list_on_the_card_is_not_fetched_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let fake = Arc::new(Fake::default());
+        let ra = Ra::new(Store::at(dir.path().into()), fake.clone(), "slot/test");
+        ra.login("will", "secret");
+        settle(&ra);
+        let asked = || {
+            fake.seen
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|r| r.contains("achievementsets") || r.contains("unlocks"))
+                .count()
+        };
+        ra.prefetch(["abcd".to_string()]);
+        settle(&ra);
+        let first = asked();
+        assert!(first > 0, "the first time it asks");
+        // slot starts again a minute later: Wi-Fi stays quiet
+        ra.prefetch(["abcd".to_string()]);
+        settle(&ra);
+        assert_eq!(asked(), first, "{:?}", fake.seen.lock().unwrap());
+        // a week and a bit later it refreshes
+        let path = dir.path().join("cache").join("sets_abcd.json");
+        let old = std::time::SystemTime::now() - Duration::from_secs(8 * 24 * 3600);
+        std::fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        ra.prefetch(["abcd".to_string()]);
+        settle(&ra);
+        assert!(asked() > first);
     }
 
     #[test]

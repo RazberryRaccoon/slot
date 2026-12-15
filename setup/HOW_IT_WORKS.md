@@ -38,12 +38,23 @@ hardcore. Wi-Fi is meant to stay off during play.
   `Rarity` = % of players who have it), your unlocks, and every badge picture into
   `badges/<BadgeName>.png` (from media.retroachievements.org, public). In a game, unlocks are
   written to `unlocks.txt` at once (fsynced) and sent to RA next time Wi-Fi is on at the shelf.
+- **Keeping Wi-Fi quiet (since 1.16.0.12):** the owner wants Wi-Fi as passive as possible (battery)
+  apart from sending unlocks. A game's list + unlocks are only fetched again when
+  `cache/sets_<md5>.json` is missing or over a week old (`LIST_FRESH` in `client.rs`; the file's
+  modified time is the age). Before, every start with Wi-Fi re-fetched all of them (~260 requests
+  for 130 games) and rewrote each to the card, which made the shelf lag for 2-3 minutes after Wi-Fi
+  connected (the shelf loads cart faces from the same card). Unlocks earned on ANOTHER device can
+  therefore take up to a week to show here; unlocks earned here show at once (`unlocks.txt`).
 - **Badge downloads:** a whole library is a lot of pictures (the owner's 171 games have about
   14,000, ~212 MB). Since 1.16.0.11 the device fetches them on 4 threads of their own
   (`badge_worker` in `crates/slot-ra/src/client.rs`), games most recently played first (the
   prefetch order), and whatever game the shelf cursor is on jumps the queue
   (`App::badges_for_browsed` -> `Ra::badges_first`). Badges already on the card are never fetched
-  again. Offline, the queue is dropped; the next start with Wi-Fi on picks up what's missing.
+  again. Since 1.16.0.12 the UI thread never touches the card for this: `badges_first` only
+  leaves a note (the ROM hash) for the badge threads, and does nothing at all when no badge is
+  waiting; one badge thread lists `badges/` once into memory (only when there is badge work) and
+  every "already there?" check uses that list. In 1.16.0.11 `badges_first` read + parsed the list
+  and checked ~14k files one by one while holding the queue lock, so every shelf move stalled. Offline, the queue is dropped; the next start with Wi-Fi on picks up what's missing.
   Before 1.16.0.11 it was one at a time in shelf order, taking hours for a big library.
   **Faster: `setup/tools/ra_badges.py CARD`** downloads every badge from a computer in a few
   minutes (from the lists already in `cache/`, so sign in on the device first), skipping ones

@@ -11170,8 +11170,10 @@ impl App {
         if self.ra_badge_focus.as_ref() == Some(&key) {
             return;
         }
+        // only memory here: this runs on the UI thread on every move
         let hash = self.ra_hashes.lock().unwrap().get(&key).cloned();
-        if hash.is_some_and(|h| ra.badges_first(&h)) {
+        if let Some(h) = hash {
+            ra.badges_first(&h);
             self.ra_badge_focus = Some(key);
         }
     }

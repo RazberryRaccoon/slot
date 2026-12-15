@@ -4,7 +4,7 @@
 //!   by game id) so games load and the receipt counts milestones with no network.
 //! - `unlocks.txt`: every unlock earned here, written the moment it happens, with whether the
 //!   server has it yet: `game<TAB>achievement<TAB>unix time<TAB>rom hash<TAB>0|1`.
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -156,11 +156,27 @@ impl Store {
 
     /// A badge picture on the card: `badges/<name>.png` (64x64, from RetroAchievements).
     pub fn badge_path(&self, name: &str) -> PathBuf {
+        self.dir.join("badges").join(self.badge_file(name))
+    }
+
+    /// A badge's file name on the card (what `badge_path` ends in).
+    pub fn badge_file(&self, name: &str) -> String {
         let safe: String = name
             .chars()
             .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
             .collect();
-        self.dir.join("badges").join(format!("{safe}.png"))
+        format!("{safe}.png")
+    }
+
+    /// Every badge file on the card, in one directory listing.
+    pub fn badge_files(&self) -> HashSet<String> {
+        std::fs::read_dir(self.dir.join("badges"))
+            .map(|d| {
+                d.filter_map(|e| e.ok()?.file_name().into_string().ok())
+                    .filter(|n| n.ends_with(".png"))
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     pub fn save_badge(&self, name: &str, png: &[u8]) {
@@ -169,6 +185,17 @@ impl Store {
 
     pub fn cached(&self, key: &str) -> Option<Vec<u8>> {
         std::fs::read(self.cache_path(key)).ok()
+    }
+
+    /// How long ago a cached answer was saved. None when it isn't there, or its time is in the
+    /// future (the clock was wrong when it was written): treat that as old.
+    pub fn cached_age(&self, key: &str) -> Option<std::time::Duration> {
+        std::fs::metadata(self.cache_path(key))
+            .ok()?
+            .modified()
+            .ok()?
+            .elapsed()
+            .ok()
     }
 
     pub fn cache(&self, key: &str, body: &[u8]) {
