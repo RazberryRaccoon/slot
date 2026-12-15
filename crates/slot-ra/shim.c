@@ -17,6 +17,7 @@ typedef struct slot_ra_ach {
   uint8_t type;
   uint8_t bucket;
   float measured_percent;
+  float rarity;
   const char* title;
   const char* description;
   char badge_name[8];
@@ -31,6 +32,7 @@ static void slot_ra_fill(const rc_client_achievement_t* a, slot_ra_ach* o) {
   o->type = a->type;
   o->bucket = a->bucket;
   o->measured_percent = a->measured_percent;
+  o->rarity = a->rarity;
   o->title = a->title;
   o->description = a->description;
   memcpy(o->badge_name, a->badge_name, sizeof(o->badge_name));

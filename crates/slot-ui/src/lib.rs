@@ -1,3 +1,4 @@
+mod achievements_page;
 mod art;
 pub use art::{cover, cover_bytes, decode_png_bytes};
 mod bitmaps;
@@ -49,6 +50,10 @@ pub mod sticker_curl;
 pub mod text;
 mod toast;
 
+pub use achievements_page::{
+    ach_rows_in_view, ach_top, achievements_face, AchPageView, AchRowView, AchTrail, ACH_ROW_H,
+    ACH_TOP,
+};
 pub use art::decode as decode_png;
 pub use backdrop::{
     bezel_face, blur_background, blur_background_at, default_background, default_background_at,
@@ -131,7 +136,7 @@ pub use polaroids::{
 pub use power_menu::{heading_face, menu_detail_face, menu_face, PowerChoice, MENU_PAD};
 pub use quick_menu::{
     add_legend, clock_legend_faces, core_button_legends, delete_legends, draw_menu_ground,
-    fetch_choice_legends, fetch_legends, fetch_skip_legend, link_button_legends,
+    fetch_choice_legends, fetch_legends, fetch_skip_legend, link_button_legends, peek_legend,
     picking_legend_faces, print_stop_legend, prompt_legends, quick_description_face,
     quick_label_face, quick_legend_faces, quick_placeholder_face, quick_pointer_face,
     quick_row_top, quick_row_top_at, quick_scroll, quick_value_face, quick_warning_value_face,

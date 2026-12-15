@@ -54,8 +54,9 @@ pub use guides::{
     GUIDE_SPOTS_FILE,
 };
 pub use hltb::{
-    hltb_path, length_mood, milestones_text, progress_phrase, read_hltb, short_hours, story_left,
-    time_left_short, time_left_text, Hltb, HltbTable, HLTB_FILE,
+    estimate, hltb_path, length_mood, milestones_text, progress_phrase, ra_times_path, read_hltb,
+    short_hours, time_left_short, time_left_text, Estimate, Hltb, HltbTable, RaTimes, Story,
+    HLTB_FILE,
 };
 #[cfg(feature = "nds")]
 pub use nds_header::{read_banner, NdsBanner};

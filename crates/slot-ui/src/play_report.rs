@@ -66,9 +66,9 @@ pub struct ReportTrail {
     pub left: String,
     /// "About a third of the way" ("" for none).
     pub progress: String,
-    /// Story milestones from RetroAchievements: (reached, total). When known, "you" stands on
-    /// the trail where your milestones put you instead of guessing from hours.
-    pub story: Option<(u32, u32)>,
+    /// Where you stand on the trail, in typical hours: the shared estimate (`slot_store::estimate`),
+    /// so the receipt, the Achievements page and the cart back agree.
+    pub along: f32,
 }
 
 /// Ink coverage for one tone, the paper's width and growing as things are drawn.
@@ -420,16 +420,10 @@ fn trail(p: &mut Pen, t: &ReportTrail) {
         .into_iter()
         .flatten()
         .fold(0.0f32, f32::max);
-    let span = goal.max(t.played) * 1.06;
+    let span = goal.max(t.played).max(t.along) * 1.06;
     let pos = |h: f32| x0 + (x1 - x0) * (h / span).clamp(0.0, 1.0);
     let base = p.y + 22.0;
-    // how far along the story you are: your milestones if known, else your hours
-    let along = match t.story {
-        // story done: the extras and 100% flags still go by hours
-        Some((reached, total)) if total > 0 && reached >= total => t.played.max(t.main),
-        Some((reached, total)) if total > 0 => t.main * reached as f32 / total as f32,
-        _ => t.played,
-    };
+    let along = t.along;
     // the trail, and the part walked so far
     p.faint.rect(x0, base - 1.0, x1, base + 1.0);
     let walked = pos(along);
@@ -655,7 +649,7 @@ mod tests {
                 mood: "A few weeks of evenings".into(),
                 left: "10 hrs of story left".into(),
                 progress: "About a third of the way".into(),
-                story: None,
+                along: 5.0,
             }),
             months: vec![("Nov".into(), 0), ("Dec".into(), 60)],
             month_note: Some("December 1m".into()),

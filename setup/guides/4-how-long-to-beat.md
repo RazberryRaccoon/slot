@@ -53,3 +53,36 @@ Keyed by `SYS/rom stem`. Then run `hltb.py` again (cached answers are reused):
 
 ## After adding games
 Run `hltb.py` again. It only searches the new names, and drops lines for games no longer on the card.
+
+## RetroAchievements' own times (optional, makes the estimate much better)
+RetroAchievements tracks how long its players take: the typical (median) time to beat each game and
+to earn every achievement, and the typical play time at which players unlock each achievement.
+`setup/tools/ra_times.py CARD` fetches these into `Saves/RetroAchievements/times.txt`. Slot then:
+- blends the beat / 100% times into How Long to Beat's, weighed by how many players each comes
+  from (a game How Long to Beat doesn't know gets RetroAchievements' times alone);
+- places you on the story from your furthest story milestone's typical unlock time, and judges your
+  pace from how long you took to get there.
+
+It needs the person's **RetroAchievements web API key** (retroachievements.org > Settings > Keys).
+Ask them to paste it into `setup/.work/ra_key.txt` themselves (git-ignored). Never print, log or
+commit it, and never put it on the card. Run it after slot has fetched every game's achievement
+list (Wi-Fi on at the shelf once), and again now and then: the numbers drift as more people play.
+
+Without it, slot still works: it uses How Long to Beat's hours, and places story milestones by how
+rare each is (fewer players have the later ones).
+
+## How the estimate works (so you can explain it)
+One calculation feeds the in-game menu line, the Achievements page, the printed report and the
+back of the cart, so they always agree:
+1. **Finish line:** How Long to Beat's story hours, blended with RetroAchievements' median time to
+   beat (each weighed by its player count, up to 500).
+2. **Where you are:** your furthest story milestone's typical spot (its median unlock time over the
+   median beat time; else from its rarity; else its place in the list). You can't be past the next
+   milestone you haven't reached.
+3. **Your pace:** your play time when you reached that milestone (slot notes it in
+   `Saves/play_log.txt` as `milestones=`) over the typical time there. It earns trust as you go,
+   up to three quarters; the typical time always keeps a quarter of the say.
+4. **Time left** = the story still ahead, at your pace.
+5. **After the story:** the goal moves to the extras, then 100%. For 100%, the other achievements
+   say how far along you are (by points; counting achievements such as "collect 50" count by how
+   far along they are, as last seen when the pause menu was opened).

@@ -6,6 +6,13 @@ fork adds play time, How Long to Beat times, RetroAchievements (casual), a Game 
 collections, a Start Shelf setting and its own updates. Everything in `setup/` was written by an
 earlier Claude that set up the original owner's card. Follow it so the new card ends up the same way.
 
+## How everything works
+`setup/HOW_IT_WORKS.md` explains every feature this fork adds: play time, How Long to Beat,
+RetroAchievements (badges, rarity, count progress, RetroAchievements' own play-time stats), the
+cart back, the printed report, **the time-left estimate step by step** (with the formulas and a
+worked example) and the pause menu's Achievements page. Read it before answering "how does X
+work" or "why does it say Y", and keep it up to date when you change any of these.
+
 ## How to work with the person
 - Assume they don't read code. Explain each step plainly. Give them exact things to try on the device,
   and say what you checked on the computer and what only the device can show.
@@ -20,6 +27,8 @@ earlier Claude that set up the original owner's card. Follow it so the new card 
 - RetroAchievements: casual mode only. The card stores a login token, never the password. Never print
   or save the token (`Saves/RetroAchievements/account.txt`) or the person's password.
 - HowLongToBeat: the search token encodes the computer's IP address. Never print or save it.
+- RetroAchievements web API key (for `ra_times.py`): the person pastes it into `setup/.work/ra_key.txt`
+  themselves. Never print, log or commit it, and never copy it to the card.
 - Keep the person's game list, play log and saves out of git. The working folder `setup/.work/` is
   git-ignored. Put anything about their library there or on their card.
 - Copying to the card from a Mac: use `cp -X`, then run `dot_clean -m <folder>` so no `._` files land
@@ -43,6 +52,7 @@ earlier Claude that set up the original owner's card. Follow it so the new card 
 | Script | Use |
 |---|---|
 | `hltb.py CARD` | How Long to Beat times -> `CARD/Saves/hltb.txt` (network: howlongtobeat.com) |
+| `ra_times.py CARD` | RetroAchievements' play-time stats -> `CARD/Saves/RetroAchievements/times.txt` (needs the person's web API key in `setup/.work/ra_key.txt`; see guide 4) |
 | `sweep_ra.py CARD` | Fingerprint every game, ask RetroAchievements which game/version it is (network, no account) |
 | `check_ra.py CARD` | From slot's own cache on the card: did each game's achievement list load? (no network) |
 | `apply_bps.py src patch out` | Apply a `.bps` patch, refusing a wrong source file (CRC-checked) |
@@ -60,7 +70,8 @@ Labels/GB  Labels/GBC  Labels/GBA     cart labels, <rom name>.png
 Saves/<SYS>/<rom name>.sav            battery saves
 States/<SYS>/<emulator>/<rom name>/   save states
 Saves/hltb.txt  Saves/gameinfo.txt  Saves/play_log.txt
-Saves/RetroAchievements/              account.txt (token), hashes.txt, cache/, unlocks.txt
+Saves/RetroAchievements/              account.txt (token), hashes.txt, cache/, unlocks.txt,
+                                      badges/ (icons), times.txt, measured.txt
 Collections/<name>.txt  Collections/order.txt
 Wallpapers/  Wallpapers/Collections/<collection name>.png
 Guides/<SYS>/<rom name>.pdf           game guides/manuals (optional)

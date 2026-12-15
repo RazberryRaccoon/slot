@@ -107,6 +107,66 @@ impl Store {
         self.dir.join("cache").join(format!("{safe}.json"))
     }
 
+    /// How far along each counting achievement was when last seen in the game (0-100), from
+    /// `measured.txt`: `<game id><TAB><achievement>:<percent>,...`.
+    pub fn measured(&self, game: u32) -> std::collections::HashMap<u32, f32> {
+        let text = std::fs::read_to_string(self.dir.join("measured.txt")).unwrap_or_default();
+        let mut out = std::collections::HashMap::new();
+        for line in text.lines() {
+            let Some((g, rest)) = line.split_once('\t') else {
+                continue;
+            };
+            if g.parse::<u32>().ok() != Some(game) {
+                continue;
+            }
+            for part in rest.split(',') {
+                if let Some((id, pct)) = part.split_once(':') {
+                    if let (Ok(id), Ok(pct)) = (id.parse::<u32>(), pct.parse::<f32>()) {
+                        out.insert(id, pct.clamp(0.0, 100.0));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Note a game's counting achievements' progress (replacing its earlier line).
+    pub fn set_measured(&self, game: u32, progress: &[(u32, f32)]) {
+        let path = self.dir.join("measured.txt");
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        let mut lines: Vec<String> = text
+            .lines()
+            .filter(|l| l.split('\t').next().and_then(|g| g.parse::<u32>().ok()) != Some(game))
+            .map(String::from)
+            .collect();
+        if !progress.is_empty() {
+            let parts: Vec<String> = progress
+                .iter()
+                .map(|(id, p)| format!("{id}:{p:.0}"))
+                .collect();
+            lines.push(format!("{game}\t{}", parts.join(",")));
+        }
+        let mut body = lines.join("\n");
+        body.push('\n');
+        if body.trim().is_empty() && !path.exists() {
+            return;
+        }
+        let _ = self.write_atomic(&path, body.as_bytes());
+    }
+
+    /// A badge picture on the card: `badges/<name>.png` (64x64, from RetroAchievements).
+    pub fn badge_path(&self, name: &str) -> PathBuf {
+        let safe: String = name
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+            .collect();
+        self.dir.join("badges").join(format!("{safe}.png"))
+    }
+
+    pub fn save_badge(&self, name: &str, png: &[u8]) {
+        let _ = self.write_atomic(&self.badge_path(name), png);
+    }
+
     pub fn cached(&self, key: &str) -> Option<Vec<u8>> {
         std::fs::read(self.cache_path(key)).ok()
     }

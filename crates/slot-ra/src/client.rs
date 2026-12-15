@@ -74,6 +74,8 @@ pub struct Achievement {
     pub unlock_time: i64,
     pub badge: String,
     pub measured_percent: f32,
+    /// Share of the game's players (casual) who have earned it, 0-100.
+    pub rarity: f32,
 }
 
 impl Achievement {
@@ -94,6 +96,7 @@ impl Achievement {
             unlock_time: a.unlock_time,
             badge: String::from_utf8_lossy(&badge).into_owned(),
             measured_percent: a.measured_percent,
+            rarity: a.rarity,
         }
     }
 }
@@ -350,6 +353,7 @@ impl Shared {
             return;
         }
         self.store.cache(&format!("sets_{hash}"), &body);
+        self.fetch_badges(&v);
         let Some(game) = v["GameId"].as_u64().map(|g| g as u32).filter(|g| *g > 0) else {
             return;
         };
@@ -374,6 +378,37 @@ impl Shared {
         }
     }
 }
+
+impl Shared {
+    /// Every badge of a set, onto the card (once each), for the in-game Achievements page.
+    fn fetch_badges(&self, sets: &serde_json::Value) {
+        let names = sets["Sets"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .flat_map(|s| s["Achievements"].as_array().into_iter().flatten())
+            .filter_map(|a| a["BadgeName"].as_str());
+        for name in names {
+            let path = self.store.badge_path(name);
+            if path.exists() || name.is_empty() {
+                continue;
+            }
+            let req = Request {
+                url: format!("{BADGE_URL}{name}.png"),
+                post: None,
+                content_type: None,
+            };
+            match self.send(&req) {
+                Ok((200, png)) if png.starts_with(b"\x89PNG") => self.store.save_badge(name, &png),
+                Ok(_) => {}
+                Err(_) => return, // offline: try again next time
+            }
+        }
+    }
+}
+
+/// Where RetroAchievements keeps badge pictures (public, no sign-in needed).
+pub const BADGE_URL: &str = "https://media.retroachievements.org/Badge/";
 
 fn cs(s: &str) -> CString {
     CString::new(s.replace('\0', "")).unwrap_or_default()

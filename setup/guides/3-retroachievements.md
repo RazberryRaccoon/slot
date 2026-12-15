@@ -74,3 +74,11 @@ is one of:
   whether the server has each one, so a flat battery loses nothing.
 - Save states don't change achievements in casual mode.
 - The play report (Game Boy Printer receipt) lists the achievements earned and still locked.
+
+## Afterwards: play-time stats and the Achievements page
+- Run `setup/tools/ra_times.py CARD` (guide 4) to give slot RetroAchievements' own play-time stats.
+  The time-left estimate and the pause menu's Achievements page use them.
+- In a game: menu button → **Achievements** lists every achievement with its badge (downloaded with
+  Wi-Fi on at the shelf), what it asks, and how many players have it. Locked story milestones are
+  hidden (RetroAchievements has no hidden flag of its own; slot hides them so they can't spoil the
+  plot). Y peeks. Details: `setup/HOW_IT_WORKS.md`.

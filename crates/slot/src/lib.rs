@@ -5,6 +5,7 @@ macro_rules! eprintln {
     }};
 }
 
+pub mod ach_page;
 pub mod achievements;
 pub mod app;
 pub mod art;

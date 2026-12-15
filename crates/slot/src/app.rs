@@ -100,6 +100,8 @@ const BATTERY_CRITICAL: u8 = 5;
 const REPAIR_BATTERY_MIN: u8 = 20;
 
 const BATTERY_POLL_MS: Millis = 10_000;
+/// How dark the Achievements page makes the game behind it (as the menu's own scrim).
+const ACH_SCRIM: f32 = 0.8;
 const MENU_REVEAL_MS: Millis = 180;
 
 const CHARGE_POLL_MS: Millis = 1_000;
@@ -808,6 +810,10 @@ pub struct App {
     game_bezel: Option<TexId>,
     bezel_column: Vec<u8>,
     in_game_menu: Option<QuickRow>,
+    /// The in-game menu's Achievements page, while it's open.
+    ach_page: Option<crate::ach_page::AchPage>,
+    /// "Y Peek" for its footer, dark and light.
+    ach_peek_legend: Option<[(TexId, u32); 2]>,
     footer: f32,
     footer_row: Option<QuickRow>,
     states_from_menu: bool,
@@ -1359,6 +1365,8 @@ impl App {
             game_bezel: None,
             bezel_column: Vec::new(),
             in_game_menu: None,
+            ach_page: None,
+            ach_peek_legend: None,
             footer: 0.0,
             footer_row: None,
             states_from_menu: false,
@@ -2848,6 +2856,9 @@ impl App {
         if !self.has_guide || self.link_active() {
             hidden.push(QuickRow::Guide);
         }
+        if !self.has_achievement_list() || self.link_active() {
+            hidden.push(QuickRow::Achievements);
+        }
         let offer = match self.undo_available(self.now()) {
             true => self.pending.as_ref().map(|(what, _)| what),
             false => None,
@@ -3092,6 +3103,7 @@ impl App {
             | QuickRow::States
             | QuickRow::Screenshots
             | QuickRow::Guide
+            | QuickRow::Achievements
             | QuickRow::Settings
             | QuickRow::ExitGame
             | QuickRow::PlayScreen
@@ -6552,6 +6564,11 @@ impl App {
     }
 
     fn in_game_menu_input(&mut self, row: QuickRow, action: Action) {
+        match (self.ach_page.is_some(), row == QuickRow::Achievements) {
+            (true, true) => return self.ach_page_input(action),
+            (true, false) => self.ach_page = None,
+            _ => {}
+        }
         let hidden = self.in_game_hidden();
         let hidden = &hidden[..];
         if row.binds() {
@@ -6589,6 +6606,7 @@ impl App {
             QuickRow::States => self.open_states(),
             QuickRow::Screenshots => self.open_shots(),
             QuickRow::Guide => self.open_guide(),
+            QuickRow::Achievements => self.open_achievements(),
             QuickRow::ExitGame => self.eject(),
             _ => {
                 if let Some(child) = row.child() {
@@ -6599,8 +6617,175 @@ impl App {
         }
     }
 
+    /// A story milestone was just reached: note the play time it took, for your pace.
+    fn mark_milestone(&mut self, id: u32) {
+        let Some(cart) = self.seated_cart().cloned() else {
+            return;
+        };
+        let secs = self.seated_secs(&cart);
+        self.play_log
+            .mark_milestone(cart.platform.hardware(), &cart.stem, id, secs);
+        self.ra_progress.borrow_mut().clear();
+        if let Some(root) = &self.root {
+            if let Err(e) = slot_store::write_play_log(root, &self.play_log) {
+                eprintln!("slot: play log: {e}");
+            }
+        }
+    }
+
+    /// Note how far along the game's counting achievements are ("collect 50 coins"): only a
+    /// running game knows, and the 100% estimate wants it on the shelf too.
+    fn note_measured(&mut self) {
+        let (Some(ra), Some(cart)) = (self.ra.clone(), self.seated_cart().cloned()) else {
+            return;
+        };
+        let Some(game) = self.ra_progress(&cart).map(|p| p.game) else {
+            return;
+        };
+        let progress: Vec<(u32, f32)> = ra
+            .achievements()
+            .iter()
+            .filter(|a| !a.unlocked && a.measured_percent > 0.0)
+            .map(|a| (a.id, a.measured_percent))
+            .collect();
+        ra.store().set_measured(game, &progress);
+        self.ra_progress.borrow_mut().clear();
+    }
+
+    /// The game's achievement list is loaded (from the server or the card's copy).
+    fn has_achievement_list(&self) -> bool {
+        self.ra.as_ref().is_some_and(|ra| ra.summary().total > 0)
+    }
+
+    fn open_achievements(&mut self) {
+        let Some(ra) = self.ra.clone() else {
+            return self.refuse();
+        };
+        let rows = ra.achievements();
+        let Some(cart) = self.seated_cart().cloned().filter(|_| !rows.is_empty()) else {
+            return self.refuse();
+        };
+        let hltb = self.hltb.get(cart.platform, &cart.stem);
+        let secs = self.seated_secs(&cart);
+        let story = self.story(&cart);
+        let along = self.estimate(&cart).map(|(e, _)| e.along);
+        let played = match secs {
+            0..60 => "Not played yet".to_string(),
+            s => format!("You've played {}", slot_store::play_time_text(s)),
+        };
+        let mut stats = vec![match hltb {
+            Some(h) => format!(
+                "{played} · {}",
+                slot_store::time_left_text(h, secs, story).to_lowercase()
+            ),
+            None => played,
+        }];
+        stats.extend(
+            hltb.and_then(|h| h.ra.as_ref())
+                .and_then(crate::ach_page::stats_line),
+        );
+        let trail = hltb.map(|h| {
+            let hours = secs as f32 / 3600.0;
+            slot_ui::AchTrail {
+                main: h.main,
+                plus: h.plus,
+                all: h.all,
+                played: hours,
+                along: along.unwrap_or(hours),
+            }
+        });
+        let game = hltb
+            .and_then(|h| h.name.clone())
+            .unwrap_or_else(|| slot_ui::label_text(&cart));
+        self.ach_page = Some(crate::ach_page::AchPage::new(
+            game,
+            rows,
+            self.root.as_deref(),
+            stats,
+            trail,
+        ));
+    }
+
+    /// Play time for a cart, this session's running clock included.
+    fn seated_secs(&self, cart: &Cart) -> u64 {
+        let mut secs = self.play_log.record(cart.platform, &cart.stem).total();
+        if let Some((p, s, t)) = &self.play_clock {
+            if p == &cart.platform.hardware() && s == &cart.stem {
+                secs += *t as u64;
+            }
+        }
+        secs
+    }
+
+    /// Open an Achievements page made elsewhere (tests and screenshots: no game's set loaded).
+    #[doc(hidden)]
+    pub fn show_achievements(&mut self, page: crate::ach_page::AchPage) {
+        self.in_game_menu = Some(QuickRow::Achievements);
+        self.ach_page = Some(page);
+    }
+
+    /// The Achievements page's cursor, while it's open.
+    #[doc(hidden)]
+    pub fn ach_selected(&self) -> Option<usize> {
+        self.ach_page.as_ref().map(|p| p.selected)
+    }
+
+    fn ach_page_input(&mut self, action: Action) {
+        let h = self.ach_face_size().1;
+        let Some(page) = self.ach_page.as_mut() else {
+            return;
+        };
+        let in_view = slot_ui::ach_rows_in_view(h, page.trail.is_some());
+        let moved = match action {
+            Action::GbaDown(Btn::Up) => page.step(-1, in_view),
+            Action::GbaDown(Btn::Down) => page.step(1, in_view),
+            Action::GbaDown(Btn::L1 | Btn::Left) => page.step(-(in_view as isize), in_view),
+            Action::GbaDown(Btn::R1 | Btn::Right) => page.step(in_view as isize, in_view),
+            Action::GbaDown(Btn::Y) => page.peek(),
+            Action::GbaDown(Btn::B) => {
+                self.ach_page = None;
+                return;
+            }
+            Action::QuickMenu => return self.tap_in_game_menu(None),
+            _ => return,
+        };
+        if !moved && matches!(action, Action::GbaDown(Btn::Y)) {
+            self.refuse();
+        }
+    }
+
+    /// The page's picture size: the canvas above the footer.
+    pub fn ach_face_size(&self) -> (u32, u32) {
+        let c = self.canvas();
+        (c.w as u32, (c.h - MOUTH_H) as u32)
+    }
+
+    /// The Achievements page wants drawing (again).
+    pub fn ach_page_wanted(&mut self) -> Option<&mut crate::ach_page::AchPage> {
+        self.ach_page
+            .as_mut()
+            .filter(|p| p.dirty || p.face.is_none())
+    }
+
+    pub fn ach_peek_legend_wanted(&self) -> bool {
+        self.ach_page.is_some() && self.ach_peek_legend.is_none()
+    }
+
+    pub fn set_ach_peek_legend(&mut self, faces: [(TexId, u32); 2]) {
+        self.ach_peek_legend = Some(faces);
+    }
+
+    fn ach_page_face(&self, row: QuickRow) -> Option<(TexId, u32, u32)> {
+        match row {
+            QuickRow::Achievements => self.ach_page.as_ref()?.face,
+            _ => None,
+        }
+    }
+
     fn tap_in_game_menu(&mut self, to: Option<QuickRow>) {
+        self.ach_page = None;
         if to.is_some() && self.in_game_menu.is_none() {
+            self.note_measured();
             self.refresh_albums();
             self.hud.hush();
         }
@@ -6753,6 +6938,7 @@ impl App {
             | QuickRow::States
             | QuickRow::Screenshots
             | QuickRow::Guide
+            | QuickRow::Achievements
             | QuickRow::Settings
             | QuickRow::ExitGame
             | QuickRow::PlayScreen
@@ -7064,6 +7250,7 @@ impl App {
             | QuickRow::States
             | QuickRow::Screenshots
             | QuickRow::Guide
+            | QuickRow::Achievements
             | QuickRow::Settings
             | QuickRow::ExitGame
             | QuickRow::PlayScreen
@@ -8850,35 +9037,63 @@ impl App {
         {
             let hidden = self.in_game_hidden();
             let bound = self.bound_faces();
-            QuickMenu {
-                row,
-                bound: Some(&bound),
-                description: self.description(row),
-                hidden: &hidden,
-                values: QuickRow::ALL.map(|r| self.quick_value(r)),
-                clock: None,
-                wallpaper: None,
-                networks: None,
-                romm: [None; 4],
-                kid_shelf: None,
-                nickname: None,
-                faces: self.quick_menu_faces.as_ref(),
-                ground: None,
-                palette: self.quick_palette_faces,
-                gba_bezel: None,
-                gb_bezel: None,
-                gbc_bezel: None,
-                bezel: self.quick_bezel_faces[bezel_slot(self.playing_platform())],
-                gba_overlay: None,
-                gb_overlay: None,
-                gbc_overlay: None,
-                overlay: self.quick_overlay_faces[overlay_slot(self.playing_platform())],
-                over_game: true,
-                footer_top: self.canvas().h - MOUTH_H + self.menu_footer_offset(),
-                canvas: self.canvas(),
+            if let Some((tex, w, h)) = self.ach_page_face(row) {
+                let canvas = self.canvas();
+                out.push(Draw::Rect {
+                    x: 0.0,
+                    y: 0.0,
+                    w: canvas.w,
+                    h: canvas.h - MOUTH_H + self.menu_footer_offset(),
+                    colour: [0.0, 0.0, 0.0, ACH_SCRIM],
+                });
+                out.push(Draw::Tex {
+                    x: 0.0,
+                    y: 0.0,
+                    w: w as f32,
+                    h: h as f32,
+                    tex,
+                    alpha: 1.0,
+                });
+                if !self.two_panels {
+                    slot_ui::draw_corners(
+                        canvas,
+                        self.gauge(),
+                        self.hud_bolt,
+                        self.shelf_clock,
+                        out,
+                    );
+                }
+            } else {
+                QuickMenu {
+                    row,
+                    bound: Some(&bound),
+                    description: self.description(row),
+                    hidden: &hidden,
+                    values: QuickRow::ALL.map(|r| self.quick_value(r)),
+                    clock: None,
+                    wallpaper: None,
+                    networks: None,
+                    romm: [None; 4],
+                    kid_shelf: None,
+                    nickname: None,
+                    faces: self.quick_menu_faces.as_ref(),
+                    ground: None,
+                    palette: self.quick_palette_faces,
+                    gba_bezel: None,
+                    gb_bezel: None,
+                    gbc_bezel: None,
+                    bezel: self.quick_bezel_faces[bezel_slot(self.playing_platform())],
+                    gba_overlay: None,
+                    gb_overlay: None,
+                    gbc_overlay: None,
+                    overlay: self.quick_overlay_faces[overlay_slot(self.playing_platform())],
+                    over_game: true,
+                    footer_top: self.canvas().h - MOUTH_H + self.menu_footer_offset(),
+                    canvas: self.canvas(),
+                }
+                .draw(out);
             }
-            .draw(out);
-            if row.page() != QuickRow::PLAY_SCREEN && !self.two_panels {
+            if row.page() != QuickRow::PLAY_SCREEN && !self.two_panels && self.ach_page.is_none() {
                 slot_ui::draw_corners(
                     self.canvas(),
                     self.gauge(),
@@ -9081,6 +9296,20 @@ impl App {
             true => faces.legend_light,
             false => faces.legend,
         };
+        if let Some(page) = self
+            .ach_page
+            .as_ref()
+            .filter(|_| row == QuickRow::Achievements)
+        {
+            self.draw_side_legend(back, false, y, out);
+            let peekable = page.rows.get(page.selected).is_some_and(|a| {
+                !a.unlocked && matches!(a.kind, slot_ra::Kind::Progression | slot_ra::Kind::Win)
+            });
+            if let (true, Some(peek)) = (peekable, self.ach_peek_legend) {
+                self.draw_side_legend(peek[self.light() as usize], true, y, out);
+            }
+            return;
+        }
         if row.binds() {
             let legends = match self.page_is_default(row) {
                 true => vec![back, clear, set],
@@ -10604,9 +10833,9 @@ impl App {
         let secs = r.total();
         let hltb = self.hltb.get(cart.platform, &cart.stem);
         let progress = self.ra_progress(cart);
-        let story = progress.as_ref().and_then(|p| p.story());
+        let story = self.story(cart);
         let note = match (hltb, secs) {
-            (Some(h), 0) if story.is_none_or(|s| s.0 == 0) => {
+            (Some(h), 0) if story.is_none_or(|s| s.reached == 0) => {
                 format!("{} to beat", slot_store::short_hours(h.main))
             }
             (Some(h), s) => slot_store::time_left_short(h, s, story),
@@ -10629,6 +10858,7 @@ impl App {
                 plus: h.plus,
                 all: h.all,
                 played: secs as f32 / 3600.0,
+                along: slot_store::estimate(h, secs, story).along,
             }),
             achievements: progress
                 .filter(|p| p.total > 0)
@@ -10651,10 +10881,12 @@ impl App {
             s => format!("{} played", slot_store::play_time_text(s)),
         };
         let story = self.story(cart);
-        let milestones = story.map(|(r, t)| match r >= t {
-            true => "Story beaten".to_string(),
-            false => format!("{r} of {t} milestones"),
-        });
+        let milestones = story
+            .map(|s| (s.reached, s.total))
+            .map(|(r, t)| match r >= t {
+                true => "Story beaten".to_string(),
+                false => format!("{r} of {t} milestones"),
+            });
         Some(
             match (self.hltb.get(cart.platform, &cart.stem), milestones) {
                 // short enough for one line: "5h 01m played · 8 of 25 milestones · 10 hrs left"
@@ -10839,6 +11071,9 @@ impl App {
         for event in events {
             match event {
                 slot_ra::Event::Unlocked(a) => {
+                    if a.kind.is_story() {
+                        self.mark_milestone(a.id);
+                    }
                     self.sfx = Some(match a.kind.is_story() {
                         true => Sfx::Fanfare,
                         false => Sfx::Unlock,
@@ -10917,9 +11152,23 @@ impl App {
         p
     }
 
-    /// RetroAchievements' story milestones for a cart: (reached, of).
-    fn story(&self, cart: &Cart) -> Option<(u32, u32)> {
-        self.ra_progress(cart).and_then(|p| p.story())
+    /// How far into the story a cart is, from RetroAchievements' milestones (see
+    /// `achievements::story_of`), for the shared estimate.
+    fn story(&self, cart: &Cart) -> Option<slot_store::Story> {
+        let p = self.ra_progress(cart)?;
+        let times = self
+            .hltb
+            .get(cart.platform, &cart.stem)
+            .and_then(|h| h.ra.as_ref());
+        let record = self.play_log.record(cart.platform, &cart.stem);
+        crate::achievements::story_of(&p, times, &record)
+    }
+
+    /// The one time-left estimate for a cart, with the play time it's based on.
+    fn estimate(&self, cart: &Cart) -> Option<(slot_store::Estimate, u64)> {
+        let h = self.hltb.get(cart.platform, &cart.stem)?;
+        let secs = self.seated_secs(cart);
+        Some((slot_store::estimate(h, secs, self.story(cart)), secs))
     }
 
     fn say_achievement(&mut self, text: String) {
@@ -11084,10 +11333,10 @@ impl App {
             mood: slot_store::length_mood(h.main).to_string(),
             left: slot_store::time_left_short(h, total, story),
             progress: match story {
-                Some(s) => slot_store::milestones_text(s),
+                Some(s) => slot_store::milestones_text((s.reached, s.total)),
                 None => slot_store::progress_phrase(h, played).to_string(),
             },
-            story,
+            along: slot_store::estimate(h, total, story).along,
         });
         // the last six months, ending with this one (or the latest played, with no clock)
         let latest = match self.state.clock_set {

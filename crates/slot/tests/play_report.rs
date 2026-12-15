@@ -137,7 +137,8 @@ fn story_milestones_show_on_the_receipt_and_the_cart_back() {
     let cart = a.selected_cart().unwrap().clone();
     let r = a.play_report(&cart);
     let t = r.trail.unwrap();
-    assert_eq!(t.story, Some((8, 25)));
+    // no typical times or rarity in this set: milestones count as evenly spread
+    assert!((t.along - t.main * 8.0 / 25.0).abs() < 0.01, "{}", t.along);
     assert_eq!(t.progress, "8 of 25 story milestones");
     assert_eq!(t.left, "10 hrs of story left");
     let list = r.achievements.unwrap();
@@ -150,6 +151,11 @@ fn story_milestones_show_on_the_receipt_and_the_cart_back() {
     let back = a.back_info(&cart);
     assert_eq!(back.achievements, Some((12, 35)));
     assert_eq!(back.note, "10 hrs of story left");
+    assert_eq!(
+        back.ruler.unwrap().along,
+        t.along,
+        "the cart back and the receipt agree"
+    );
 }
 
 #[test]

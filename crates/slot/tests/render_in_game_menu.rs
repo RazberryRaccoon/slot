@@ -319,3 +319,145 @@ fn the_controls_page_renders() {
     run_for(&mut f, &mut input, 0.2);
     composed(&mut f, &mut c, "controls-bound");
 }
+
+/// The Achievements page over a running game, with its own footer (Back, and Y Peek on a hidden
+/// story milestone). With BADGES set (a folder of badge PNGs named 13409.png...) it shows them.
+#[test]
+fn the_achievements_page_renders_over_the_game() {
+    use slot_ra::{Achievement, Kind};
+    let Ok(surface) = HeadlessSurface::new() else {
+        return;
+    };
+    let Ok(mut c) = Compositor::new(&surface) else {
+        return;
+    };
+    let d = tmp_root_with_carts(&["Emerald", "Fusion"]);
+    clocked(d.path());
+    if let Ok(src) = std::env::var("BADGES") {
+        let dir = d.path().join("Saves/RetroAchievements/badges");
+        std::fs::create_dir_all(&dir).unwrap();
+        for e in std::fs::read_dir(&src).unwrap() {
+            let p = e.unwrap().path();
+            std::fs::copy(&p, dir.join(p.file_name().unwrap())).unwrap();
+        }
+    }
+    let mut f = Frontend::boot(Box::new(SimPlatform::at(d.path().to_path_buf())));
+    f.upload_faces(&mut c);
+    let mut input = Script(VecDeque::new());
+    tap(&mut f, &mut input, Btn::A);
+    run_for(&mut f, &mut input, 4.0);
+    tap(&mut f, &mut input, Btn::Menu);
+    run_for(&mut f, &mut input, 0.5);
+    let a = |id: u32, t: &str, d: &str, points, kind, unlocked, rarity, measured| Achievement {
+        id,
+        title: t.into(),
+        description: d.into(),
+        points,
+        kind,
+        unlocked,
+        unlock_time: if unlocked { i64::from(id) } else { 0 },
+        badge: (13408 + id).to_string(),
+        measured_percent: measured,
+        rarity,
+    };
+    let rows = vec![
+        a(
+            1,
+            "First Steps",
+            "Leave the village and reach the first town",
+            2,
+            Kind::Progression,
+            true,
+            81.2,
+            0.0,
+        ),
+        a(
+            2,
+            "Pocket Money",
+            "Have 10,000 coins at once",
+            5,
+            Kind::Standard,
+            true,
+            34.0,
+            0.0,
+        ),
+        a(
+            3,
+            "Into the Mountains",
+            "Defeat the guardian of the northern pass",
+            10,
+            Kind::Progression,
+            false,
+            52.5,
+            0.0,
+        ),
+        a(
+            4,
+            "Collector",
+            "Find all 50 hidden figurines",
+            25,
+            Kind::Standard,
+            false,
+            4.3,
+            38.0,
+        ),
+        a(
+            5,
+            "Don't Blink",
+            "Win the race at the festival before it ends forever",
+            10,
+            Kind::Missable,
+            false,
+            12.8,
+            0.0,
+        ),
+        a(
+            6,
+            "The End?",
+            "See the credits",
+            25,
+            Kind::Win,
+            false,
+            10.9,
+            0.0,
+        ),
+    ];
+    let page = slot::ach_page::AchPage::new(
+        "Sample".into(),
+        rows,
+        Some(d.path()),
+        vec![
+            "You've played 5h 01m · about 15 hours of story left".into(),
+            "Beaten by 10.9% in 18h 16m · 100% by 0.9% in 27h 37m".into(),
+        ],
+        Some(slot_ui::AchTrail {
+            main: 21.0,
+            plus: Some(26.0),
+            all: Some(33.0),
+            played: 5.0,
+            along: 6.0,
+        }),
+    );
+    f.app_mut().show_achievements(page);
+    run_for(&mut f, &mut input, 0.3);
+    let top = composed(&mut f, &mut c, "achievements");
+    // to the first locked story milestone (row 2: the two earned ones come first)
+    while f.app().ach_selected().unwrap() < 2 {
+        tap(&mut f, &mut input, Btn::Down);
+    }
+    assert_eq!(f.app().ach_selected(), Some(2));
+    run_for(&mut f, &mut input, 0.3);
+    let hidden = composed(&mut f, &mut c, "achievements-hidden");
+    assert_ne!(top, hidden, "the cursor moved");
+    tap(&mut f, &mut input, Btn::Y);
+    run_for(&mut f, &mut input, 0.3);
+    let peeked = composed(&mut f, &mut c, "achievements-peek");
+    assert_ne!(hidden, peeked, "Y showed the hidden milestone");
+    tap(&mut f, &mut input, Btn::B);
+    run_for(&mut f, &mut input, 0.3);
+    assert_eq!(
+        f.app().in_game_menu(),
+        Some(QuickRow::Achievements),
+        "B goes back to the menu"
+    );
+}

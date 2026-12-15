@@ -29,6 +29,9 @@ pub struct Ruler {
     pub plus: Option<f32>,
     pub all: Option<f32>,
     pub played: f32,
+    /// Where you are on the story in typical hours (the shared estimate): the percent is this
+    /// over the story's hours.
+    pub along: f32,
 }
 
 /// What the sticker says. Lines left empty are left off.
@@ -622,7 +625,7 @@ fn label(dst: &mut CartFace, (x, y, w, h): (u32, u32, u32, u32), info: &BackInfo
         .as_ref()
         .filter(|_| info.played_secs > 0)
         .map(|r| {
-            let p = (r.played / r.main * 100.0).round().clamp(0.0, 999.0);
+            let p = (r.along / r.main * 100.0).round().clamp(0.0, 999.0);
             format!("{p}%")
         });
     let box_w = pct.as_ref().map_or(0.0, |_| fig * 2.3);
@@ -824,6 +827,7 @@ mod tests {
                 plus: Some(28.5),
                 all: Some(40.0),
                 played: 6.2,
+                along: 6.2,
             }),
             achievements: Some((15, 34)),
         }

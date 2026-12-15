@@ -13,6 +13,9 @@
 //! - `first`, `last`: Unix seconds of the first and latest play.
 //! - `sessions`: times the cart was inserted and played.
 //! - `months`: measured play per calendar month ("2026-12"), by the card's local clock.
+//! - `milestones`: RetroAchievements story milestones reached on this card, each with the play
+//!   time (seconds) it took to get there: `milestones=12345:3600,12346:9000`. It tells the
+//!   time-left estimate your own pace.
 //!
 //! The idea of a plain per-game play file comes from slotPlus (github.com/nelynes/slotPlus).
 
@@ -31,6 +34,8 @@ pub struct PlayRecord {
     pub last: Option<u64>,
     pub sessions: u32,
     pub months: BTreeMap<String, u64>,
+    /// Story milestone (achievement id) -> total play seconds when it was reached.
+    pub milestones: BTreeMap<u32, u64>,
     other: Vec<(String, String)>,
 }
 
@@ -94,6 +99,14 @@ impl PlayLog {
         }
     }
 
+    /// A story milestone was reached after `played` seconds of play in all. The first time is kept.
+    pub fn mark_milestone(&mut self, platform: Platform, stem: &str, id: u32, played: u64) {
+        self.entry(platform, stem)
+            .milestones
+            .entry(id)
+            .or_insert(played);
+    }
+
     /// The cart went in and the game started.
     pub fn add_session(&mut self, platform: Platform, stem: &str) {
         self.entry(platform, stem).sessions += 1;
@@ -142,6 +155,15 @@ impl PlayLog {
                             }
                         }
                     }
+                    ("milestones", _) => {
+                        for part in v.split(',') {
+                            if let Some((id, n)) = part.split_once(':') {
+                                if let (Ok(id), Ok(n)) = (id.parse::<u32>(), n.parse::<u64>()) {
+                                    r.milestones.insert(id, n);
+                                }
+                            }
+                        }
+                    }
                     _ => r.other.push((k.to_string(), v.to_string())),
                 }
             }
@@ -173,6 +195,14 @@ impl PlayLog {
                 let months: Vec<String> =
                     r.months.iter().map(|(m, n)| format!("{m}:{n}")).collect();
                 out.push_str(&format!("\tmonths={}", months.join(",")));
+            }
+            if !r.milestones.is_empty() {
+                let m: Vec<String> = r
+                    .milestones
+                    .iter()
+                    .map(|(id, n)| format!("{id}:{n}"))
+                    .collect();
+                out.push_str(&format!("\tmilestones={}", m.join(",")));
             }
             for (k, v) in &r.other {
                 out.push_str(&format!("\t{k}={v}"));

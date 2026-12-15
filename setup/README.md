@@ -14,6 +14,7 @@ You bring your own games. This kit doesn't include any and won't download any.
 
 ## What's here
 - `CLAUDE.md`: the starting point for Claude (rules, order, card layout).
+- `HOW_IT_WORKS.md`: how every feature works, including exactly how the time-left estimate is worked out.
 - `guides/`: one guide per step, written for Claude but readable by people.
 - `tools/`: small Python 3 scripts the guides use (Python comes with macOS and most Linux; on Windows
   install it from python.org). The wallpaper script also needs `pip install numpy pillow`.

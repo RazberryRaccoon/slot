@@ -123,6 +123,7 @@ pub enum QuickRow {
     GbBlending,
     Blending,
     Guide,
+    Achievements,
     ScGuide,
     Network,
     Wifi,
@@ -150,7 +151,7 @@ pub enum QuickRow {
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 136 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 137 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -265,6 +266,7 @@ impl QuickRow {
         QuickRow::GbBlending,
         QuickRow::Blending,
         QuickRow::Guide,
+        QuickRow::Achievements,
         QuickRow::ScGuide,
         QuickRow::Network,
         QuickRow::Wifi,
@@ -464,7 +466,7 @@ impl QuickRow {
         QuickRow::ResumePowerOn,
     ];
 
-    pub const PLAY: [QuickRow; 9] = [
+    pub const PLAY: [QuickRow; 10] = [
         QuickRow::Resume,
         QuickRow::UndoSave,
         QuickRow::UndoLoad,
@@ -472,6 +474,7 @@ impl QuickRow {
         QuickRow::States,
         QuickRow::Screenshots,
         QuickRow::Guide,
+        QuickRow::Achievements,
         QuickRow::Settings,
         QuickRow::ExitGame,
     ];
@@ -582,6 +585,7 @@ impl QuickRow {
             | QuickRow::States
             | QuickRow::Screenshots
             | QuickRow::Guide
+            | QuickRow::Achievements
             | QuickRow::Settings
             | QuickRow::ExitGame => &QuickRow::PLAY,
             QuickRow::PlayScreen | QuickRow::PlayGameplay | QuickRow::PlayControls => {
@@ -728,6 +732,7 @@ impl QuickRow {
             QuickRow::States => "States",
             QuickRow::Screenshots => "Screenshots",
             QuickRow::Guide => "Guide",
+            QuickRow::Achievements => "Achievements",
             QuickRow::Settings => "Settings",
             QuickRow::ExitGame => "Exit Game",
             QuickRow::General => "Shelf",
@@ -842,6 +847,7 @@ impl QuickRow {
                 | QuickRow::States
                 | QuickRow::Screenshots
                 | QuickRow::Guide
+                | QuickRow::Achievements
                 | QuickRow::Settings
                 | QuickRow::ExitGame
                 | QuickRow::PlayScreen
@@ -1365,6 +1371,11 @@ pub fn quick_legend_faces(ink: [u8; 3]) -> [UndoFace; 8] {
         with_hint(button_face(ButtonLegend::X), "Clear", hint, false),
         with_hint(button_face(ButtonLegend::Y), "Reset All", hint, true),
     ]
+}
+
+/// "Y Peek", for the Achievements page's hidden story milestones.
+pub fn peek_legend(ink: [u8; 3]) -> UndoFace {
+    with_hint(button_face(ButtonLegend::Y), "Peek", Some(ink), false)
 }
 
 pub fn picking_legend_faces(ink: [u8; 3]) -> [UndoFace; 8] {

@@ -1311,6 +1311,7 @@ impl Frontend {
         sync_about(self.session.app_mut(), compositor, &mut self.about);
         sync_cart_backs(self.session.app_mut(), compositor);
         sync_play_note(self.session.app_mut(), compositor);
+        sync_ach_page(self.session.app_mut(), compositor);
         sync_update(self.session.app_mut(), compositor, &mut self.update_text);
         sync_fetch_art(self.session.app_mut(), compositor, &mut self.fetch_sync);
         sync_studio(self.session.app_mut(), compositor, &mut self.studio_sync);
@@ -2860,6 +2861,38 @@ fn sync_play_note(app: &mut App, compositor: &mut Compositor) {
         None => compositor.create_texture(face.w, face.h, &face.rgba),
     };
     app.set_play_note(text, tex, face.w, face.h);
+}
+
+/// The in-game Achievements page, drawn again when the cursor moves or a hidden one is peeked at.
+fn sync_ach_page(app: &mut App, compositor: &mut Compositor) {
+    if app.ach_peek_legend_wanted() {
+        let mut up = |light: bool| {
+            let face = slot_ui::peek_legend(footer_ink(light));
+            (
+                compositor.create_texture(face.w, face.h, &face.rgba),
+                face.w,
+            )
+        };
+        let faces = [up(false), up(true)];
+        app.set_ach_peek_legend(faces);
+    }
+    let (w, h) = app.ach_face_size();
+    let Some(page) = app.ach_page_wanted() else {
+        return;
+    };
+    let face = page.draw(w, h);
+    page.face = Some(match page.face {
+        Some((tex, fw, fh)) if (fw, fh) == (face.w, face.h) => {
+            compositor.update_texture(tex, face.w, face.h, &face.rgba);
+            (tex, fw, fh)
+        }
+        _ => (
+            compositor.create_texture(face.w, face.h, &face.rgba),
+            face.w,
+            face.h,
+        ),
+    });
+    page.dirty = false;
 }
 
 fn sync_about(app: &mut App, compositor: &mut Compositor, state: &mut AboutFace) {

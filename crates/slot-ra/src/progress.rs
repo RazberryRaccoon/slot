@@ -24,7 +24,13 @@ pub struct GameProgress {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Listed {
+    pub id: u32,
     pub title: String,
+    pub points: u32,
+    /// Share of the game's players (casual) who have it, 0-100; 0 when unknown.
+    pub rarity: f32,
+    /// How far along a counting achievement is (0-100), as last seen in the game.
+    pub measured: f32,
     pub kind: Kind,
     pub got: bool,
     /// When it was unlocked on this slot (unix), 0 if unknown or locked.
@@ -49,6 +55,7 @@ pub fn game_progress(store: &Store, hash: &str) -> Option<GameProgress> {
     let v: serde_json::Value = serde_json::from_slice(&body).ok()?;
     let game = v["GameId"].as_u64()? as u32;
     let unlocked = store.unlocked(game);
+    let measured = store.measured(game);
     let times: std::collections::HashMap<u32, i64> = store
         .local_unlocks()
         .into_iter()
@@ -77,6 +84,10 @@ pub fn game_progress(store: &Store, hash: &str) -> Option<GameProgress> {
         let title = a["Title"].as_str().unwrap_or_default().to_string();
         let when = times.get(&id).copied().filter(|_| got).unwrap_or(0);
         p.list.push(Listed {
+            id,
+            points,
+            rarity: a["Rarity"].as_f64().unwrap_or(0.0) as f32,
+            measured: measured.get(&id).copied().unwrap_or(0.0),
             title: title.clone(),
             kind,
             got,

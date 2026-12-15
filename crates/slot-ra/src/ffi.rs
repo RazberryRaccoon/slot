@@ -72,6 +72,7 @@ pub struct slot_ra_ach {
     pub type_: u8,
     pub bucket: u8,
     pub measured_percent: f32,
+    pub rarity: f32,
     pub title: *const c_char,
     pub description: *const c_char,
     pub badge_name: [c_char; 8],

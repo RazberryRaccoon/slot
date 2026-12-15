@@ -184,6 +184,88 @@ impl slot_ra::Transport for Web {
     }
 }
 
+/// Where a milestone usually falls in the story (0-1), from the achievement list alone: players
+/// drop off steadily through a game, so the share who earned a milestone falls about
+/// exponentially with how far in it is. Measured from the most-earned achievement (the start)
+/// to the ending's (the win achievement, else the rarest milestone).
+fn rarity_share(p: &slot_ra::GameProgress) -> Option<impl Fn(f32) -> Option<f32>> {
+    let top = p.list.iter().map(|a| a.rarity).fold(0.0f32, f32::max);
+    let story = || {
+        p.list
+            .iter()
+            .filter(|a| a.kind.is_story() && a.rarity > 0.0)
+    };
+    let end = story()
+        .find(|a| a.kind == slot_ra::Kind::Win)
+        .or_else(|| story().min_by(|a, b| a.rarity.total_cmp(&b.rarity)))?
+        .rarity;
+    let span = (top / end).ln();
+    (top > 0.0 && span > 0.2)
+        .then_some(move |r: f32| (r > 0.0).then(|| ((top / r).ln() / span).clamp(0.0, 1.0)))
+}
+
+/// How far into the story you are, for the time-left estimate: milestones reached, where your
+/// furthest and next ones usually fall (RetroAchievements' median unlock times when
+/// `Saves/RetroAchievements/times.txt` has them, else from how rare each is), your play time when
+/// you reached the furthest one, and how much of the rest (the 100%) is done.
+pub fn story_of(
+    p: &slot_ra::GameProgress,
+    times: Option<&slot_store::RaTimes>,
+    record: &slot_store::PlayRecord,
+) -> Option<slot_store::Story> {
+    let (reached, total) = p.story()?;
+    let story: Vec<&slot_ra::Listed> = p.list.iter().filter(|a| a.kind.is_story()).collect();
+    // RetroAchievements' clock: its median time to beat, else its latest milestone's median
+    let beat = times.and_then(|t| {
+        t.beat.or_else(|| {
+            story
+                .iter()
+                .filter_map(|a| t.ach.get(&a.id).copied())
+                .reduce(f32::max)
+        })
+    });
+    let by_rarity = rarity_share(p);
+    let share = |a: &slot_ra::Listed| -> Option<f32> {
+        let timed = times
+            .zip(beat)
+            .and_then(|(t, b)| t.ach.get(&a.id).map(|m| (m / b).clamp(0.0, 1.0)));
+        timed.or_else(|| by_rarity.as_ref().and_then(|f| f(a.rarity)))
+    };
+    let furthest = story
+        .iter()
+        .filter(|a| a.got)
+        .filter_map(|a| share(a).map(|s| (a.id, s)))
+        .max_by(|a, b| a.1.total_cmp(&b.1));
+    let last_share = furthest.map(|f| f.1);
+    let next_share = story
+        .iter()
+        .filter(|a| !a.got)
+        .filter_map(|a| share(a))
+        .filter(|s| last_share.is_none_or(|l| *s >= l))
+        .reduce(f32::min);
+    let last_played = furthest
+        .and_then(|(id, _)| record.milestones.get(&id))
+        .map(|secs| *secs as f32 / 3600.0);
+    // the rest of the set, by points, counting achievements by how far along they are
+    let (mut done, mut all) = (0.0f32, 0.0f32);
+    for a in p.list.iter().filter(|a| !a.kind.is_story()) {
+        let w = a.points.max(1) as f32;
+        all += w;
+        done += w * match a.got {
+            true => 1.0,
+            false => a.measured / 100.0,
+        };
+    }
+    Some(slot_store::Story {
+        reached,
+        total,
+        last_share,
+        next_share,
+        last_played,
+        extras_done: (all > 0.0).then(|| done / all),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
