@@ -198,8 +198,14 @@ and not during link play).
   estimate tests in `hltb.rs`.
 
 ## 8. What now? (hints tied to your place in the story)
-Menu button in a game → **What now?**, right under Resume. Only for games with a guide in slot;
-so far that is **The Legend of Zelda: The Minish Cap (USA)**, as a pilot. Not shown in link play.
+Menu button in a game → **What now?**, right under Resume. Only for games with a guide in slot.
+Not shown in link play. Games with a guide, all GBA and all the USA version:
+- **Zelda:** The Minish Cap, A Link to the Past
+- **Metroid:** Fusion, Zero Mission
+- **Castlevania:** Aria of Sorrow, Circle of the Moon, Harmony of Dissonance
+- **RPGs:** Golden Sun, Mario & Luigi: Superstar Saga
+
+How it works:
 - **Off switch:** on the shelf, Menu → Settings → Gameplay → **What Now? Hints**. Off = no row in
   the pause menu and slot doesn't look at the game's memory for it (next time a game starts).
 - **Page:** your goal, what you did last, how far through the story you are, and roughly how long
@@ -216,6 +222,8 @@ so far that is **The Legend of Zelda: The Minish Cap (USA)**, as a pilot. Not sh
 - **Adding a game:** a text file in `crates/slot-store/guides/`, added to `FILES` in
   `crates/slot-store/src/walkthrough.rs` (the file format is explained there). Write hints in our own words and
   check them against at least two guides. Guides are for one game code (region).
+  Try the memory addresses on the real game too. One trap: some games take an item out of the bag's
+  count while it's worn (Harmony of Dissonance does), so check the worn slots as well.
 - **Code:** `crates/slot/src/what_now.rs` (following along), `crates/slot-ui/src/what_now_page.rs`
   (drawing), `Cmd::Watch` in `emu.rs`. Tests: `what_now.rs` in `slot` and `slot-store`;
   `WHAT_NOW_SAVE=<8 KB .sav>` shows which step a real save is on.
