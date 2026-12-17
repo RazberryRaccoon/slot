@@ -48,6 +48,7 @@ pub fn tmp_root_with_carts(stems: &[&str]) -> TempDir {
 }
 
 pub fn tmp_root_with_gb_carts(stems: &[&str]) -> TempDir {
+    slot_store::WRITE_AT_ONCE.store(true, std::sync::atomic::Ordering::Relaxed);
     let d = tmp_root();
     for stem in stems {
         let title = stem.to_uppercase();
@@ -57,6 +58,7 @@ pub fn tmp_root_with_gb_carts(stems: &[&str]) -> TempDir {
 }
 
 pub fn tmp_root_with_gbc_carts(stems: &[&str]) -> TempDir {
+    slot_store::WRITE_AT_ONCE.store(true, std::sync::atomic::Ordering::Relaxed);
     let d = tmp_root_with_gb_carts(&[]);
     for stem in stems {
         let title = stem.to_uppercase();
@@ -80,6 +82,7 @@ pub fn write_gb_cart(d: &TempDir, stem: &str, title: &str) {
 }
 
 pub fn tmp_root_with_real_carts(stems: &[&str]) -> TempDir {
+    slot_store::WRITE_AT_ONCE.store(true, std::sync::atomic::Ordering::Relaxed);
     let d = tmp_root();
     for stem in stems {
         std::fs::write(rom_path(&d, stem), gba_rom()).expect("write rom");

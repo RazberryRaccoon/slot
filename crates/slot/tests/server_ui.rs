@@ -941,6 +941,8 @@ mod screen {
         let mut state = slot_store::read_slot_state(d.path());
         state.clock_set = true;
         state.wallpapers_given = true;
+        // only the buzz may be heard here, not the page opening
+        state.ui_sounds = slot_store::SoundPack::Off;
         slot_store::write_slot_state(d.path(), &state).unwrap();
         let mut sink = StubSink::new();
         sink.open(48_000).unwrap();

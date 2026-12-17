@@ -1,7 +1,7 @@
 shelf 720x480 146624870dab6faf
 shelf 640x480 36d8ceac6b189d43
-quick-menu 720x480 bae3668081479ac2
-quick-menu 640x480 dde1fe5a255725a8
+quick-menu 720x480 07338d0d1e32d6a2
+quick-menu 640x480 ab5d6187ee6066e8
 settings-long-list 720x480 5eee9b21edec5ae4
 settings-long-list 640x480 c70c0fb5f2811faa
 gba-sp-frame 720x480 ca438bd6f9bf87c0
