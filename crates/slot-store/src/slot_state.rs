@@ -508,7 +508,7 @@ pub struct SlotState {
     pub shader_gbc: Shader,
     pub resume_insert: bool,
     pub resume_power_on: bool,
-    /// The "What now?" hints in the pause menu.
+    /// The guide in the pause menu.
     pub what_now: bool,
     pub ui_sounds: SoundPack,
     pub ui_volume: Loudness,

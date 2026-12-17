@@ -835,7 +835,7 @@ pub struct App {
     in_game_menu: Option<QuickRow>,
     /// The in-game menu's Achievements page, while it's open.
     ach_page: Option<crate::ach_page::AchPage>,
-    /// The running game's "What now?" guide, when it has one and the hints are on.
+    /// The running game's guide, when it has one and the hints are on.
     what_now: Option<crate::what_now::WhatNow>,
     /// "A Show" and "Y Hint is wrong", each [dark, light].
     what_now_legends: Option<[[(TexId, u32); 2]; 2]>,
@@ -847,6 +847,7 @@ pub struct App {
     menu_tap: Option<(Millis, Option<QuickRow>)>,
     tint_peek: Option<Millis>,
     sticker_face: Option<(TexId, u32, u32)>,
+    seal_face: Option<TexId>,
     ground: Option<TexId>,
     ground_w: u32,
     blur: Option<TexId>,
@@ -1407,6 +1408,7 @@ impl App {
             menu_tap: None,
             tint_peek: None,
             sticker_face: None,
+            seal_face: None,
             ground: None,
             ground_w: OUT_W,
             blur: None,
@@ -4039,6 +4041,19 @@ impl App {
         self.clock_title = Some(title);
     }
 
+    pub fn set_seal_face(&mut self, face: TexId) {
+        self.seal_face = Some(face);
+        self.show_seals();
+    }
+
+    /// The carts wear the guide seal only while guides are on.
+    fn show_seals(&mut self) {
+        let seal = self.seal_face.filter(|_| self.state.what_now);
+        for (_, shelf) in &mut self.shelves {
+            shelf.set_seal(seal);
+        }
+    }
+
     pub fn set_heart_face(&mut self, face: TexId, w: u32, h: u32) {
         for (_, shelf) in &mut self.shelves {
             shelf.set_heart(face, w, h);
@@ -4046,6 +4061,7 @@ impl App {
     }
 
     fn mark_hearts(&mut self) {
+        self.show_seals();
         let state = &self.state;
         for (_, shelf) in &mut self.shelves {
             shelf.mark_hearted(|c| state.is_favorite(c.platform, &c.stem));
@@ -7009,7 +7025,7 @@ impl App {
         }
     }
 
-    /// The What now? page wants drawing (again).
+    /// The guide page wants drawing (again).
     pub fn what_now_wanted(&mut self) -> Option<&mut crate::what_now::WhatNow> {
         self.what_now
             .as_mut()
@@ -7592,7 +7608,10 @@ impl App {
             QuickRow::LeftStick => s.left_stick_dpad = !s.left_stick_dpad,
             QuickRow::ResumeInsert => s.resume_insert = !s.resume_insert,
             QuickRow::ResumePowerOn => s.resume_power_on = !s.resume_power_on,
-            QuickRow::Hints => s.what_now = !s.what_now,
+            QuickRow::Hints => {
+                s.what_now = !s.what_now;
+                self.show_seals();
+            }
             QuickRow::ButtonSounds => s.ui_sounds = s.ui_sounds.step(right),
             QuickRow::ButtonVolume => s.ui_volume = s.ui_volume.step(right),
             QuickRow::MusicVolume => s.music_volume = s.music_volume.step(right),
@@ -8967,6 +8986,9 @@ impl App {
                 out.push(Draw::Rect { x, y, w, h, colour });
             }
         }
+        if let Some(seal) = self.shelf().seal_for(stem) {
+            slot_ui::draw_seal(seal, rect, 1.0, out);
+        }
     }
 
     fn draw_status_footer(&self, out: &mut Vec<Draw>) {
@@ -9652,6 +9674,7 @@ impl App {
             game: false,
             over: true,
             behind: self.shelf().behind(stem),
+            seal: self.shelf().seal_for(stem),
             slot: self.slot_faces_for(stem),
             canvas: self.canvas(),
         }
@@ -11091,6 +11114,7 @@ impl App {
                         | Phase::Ejecting { .. }
                 ),
             behind: self.shelf().behind(stem),
+            seal: self.shelf().seal_for(stem),
             slot: self.slot_faces_for(stem),
             canvas: self.canvas(),
         }
@@ -11870,6 +11894,7 @@ impl App {
             shadow: b.tex[4],
             shadow_pad: b.shadow_pad,
             inset: if k == 0 { 10.0 / 360.0 } else { 12.0 / 312.0 },
+            seal: self.shelf().seal_for(stem),
         };
         crate::cart_turn::draw(at, angle, crate::cart_turn::lift(p), faces, out);
     }
@@ -12057,6 +12082,17 @@ impl App {
                 alpha: 1.0,
                 turn,
             });
+        }
+
+        if let Some(seal) = self
+            .selected_stem()
+            .and_then(|stem| self.shelf().seal_for(stem))
+        {
+            let (lid, turn) = lid_from_shaped(self.canvas(), shell, shelf, progress);
+            let start = out.len();
+            slot_ui::draw_seal(seal, [lid.x, lid.y, lid.w, lid.h], 1.0, out);
+            let centre = [lid.x + lid.w / 2.0, lid.y + lid.h / 2.0];
+            slot_ui::turn_about(&mut out[start..], centre, turn.to_degrees());
         }
 
         let legends = &self.core_legend_faces[self.light() as usize];
@@ -16238,6 +16274,7 @@ impl App {
                 game: false,
                 over: true,
                 behind: [None, None],
+                seal: None,
                 slot: self.slot_faces,
                 canvas,
             }

@@ -1,4 +1,4 @@
-//! "What now?" over the real emulators, and how it keeps track of a step.
+//! "Guide" over the real emulators, and how it keeps track of a step.
 
 mod common;
 

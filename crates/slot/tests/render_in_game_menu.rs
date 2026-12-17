@@ -462,7 +462,7 @@ fn the_achievements_page_renders_over_the_game() {
     );
 }
 
-/// "What now?" from the pause menu: the gold row, the three levels, and reporting a hint. The
+/// "Guide" from the pause menu: the gold row, the three levels, and reporting a hint. The
 /// memory is a made-up save two dungeons into the story.
 #[test]
 fn the_what_now_page_renders_over_the_game() {

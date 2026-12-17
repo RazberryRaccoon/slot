@@ -382,7 +382,7 @@ fn the_game_page_flips_rewind_and_both_resume_rows_and_saves_each() {
     assert_eq!(a.quick_menu(), Some(QuickRow::Hints));
     assert_eq!(a.quick_value(QuickRow::Hints), Some(QuickValue::On));
     press(&mut a, Btn::Right);
-    assert!(!a.hints_on(), "the What now? hints go off from the shelf");
+    assert!(!a.hints_on(), "the guide go off from the shelf");
     assert!(!slot_store::read_slot_state(d.path()).what_now);
     press(&mut a, Btn::Up);
     press(&mut a, Btn::Up);

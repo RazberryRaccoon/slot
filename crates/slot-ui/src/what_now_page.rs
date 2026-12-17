@@ -1,4 +1,4 @@
-//! The pause menu's "What now?" page: your goal, then a nudge, then the way step by step, each
+//! The pause menu's guide page: your goal, then a nudge, then the way step by step, each
 //! only when asked for. Drawn on the CPU as one picture, in the pause menu's own type; the
 //! hints themselves are in ordinary upper and lower case, which reads faster.
 
@@ -147,7 +147,7 @@ pub fn what_now_face(w: u32, h: u32, p: &WhatNowView) -> UndoFace {
     let wide = right - left;
     let heading = match p.body {
         WhatNowBody::Steps { .. } => "Step by step",
-        _ => "What now?",
+        _ => "Guide",
     };
     c.text(left, 40, 34, heading, 25.0, 20.0, 330, MENU_INK, false);
     c.text(right - 280, 40, 34, p.place, 14.0, 11.0, 280, DIM_INK, true);

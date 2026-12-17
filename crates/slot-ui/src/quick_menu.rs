@@ -21,7 +21,7 @@ pub enum QuickRow {
     GbColourCorrection,
     Game,
     ResumePowerOn,
-    /// The shelf's on/off switch for the "What now?" hints.
+    /// The shelf's on/off switch for the guide.
     Hints,
     Rewind,
     GbPalette,
@@ -126,7 +126,7 @@ pub enum QuickRow {
     Blending,
     Guide,
     Achievements,
-    /// The pause menu's "What now?" page.
+    /// The pause menu's guide page.
     WhatNow,
     ScGuide,
     Network,
@@ -751,7 +751,7 @@ impl QuickRow {
             QuickRow::Game => "Gameplay",
             QuickRow::ResumeInsert => "Resume on Insert",
             QuickRow::ResumePowerOn => "Resume on Power On",
-            QuickRow::Hints => "What Now? Hints",
+            QuickRow::Hints => "Guide",
             QuickRow::Sound => "Sound",
             QuickRow::MenuMusic => "Menu Music",
             QuickRow::MusicVolume => "Music Volume",
@@ -772,9 +772,9 @@ impl QuickRow {
             QuickRow::UndoReset => "Undo Reset",
             QuickRow::States => "States",
             QuickRow::Screenshots => "Screenshots",
-            QuickRow::Guide => "Guide",
+            QuickRow::Guide => "Guide File",
             QuickRow::Achievements => "Achievements",
-            QuickRow::WhatNow => "What Now?",
+            QuickRow::WhatNow => "Guide",
             QuickRow::Settings => "Settings",
             QuickRow::ExitGame => "Exit Game",
             QuickRow::General => "Shelf",
@@ -1363,7 +1363,7 @@ pub fn quick_pointer_face() -> UndoFace {
     }
 }
 
-/// "What Now?" when a hint is ready: gold, so it catches the eye without getting in the way.
+/// "Guide" when a hint is ready: gold, so it catches the eye without getting in the way.
 pub fn hint_label_face() -> UndoFace {
     quick_text_face(QuickRow::WhatNow.label(), GOLD)
 }
@@ -1463,7 +1463,7 @@ pub fn peek_legend(ink: [u8; 3]) -> UndoFace {
     with_hint(button_face(ButtonLegend::Y), "Peek", Some(ink), false)
 }
 
-/// "A Show" and "Y Hint is wrong", for the What now? page.
+/// "A Show" and "Y Hint is wrong", for the guide page.
 pub fn what_now_legends(ink: [u8; 3]) -> [UndoFace; 2] {
     [
         with_hint(button_face(ButtonLegend::A), "Show", Some(ink), false),
@@ -1820,7 +1820,7 @@ pub struct QuickMenuFaces {
     pub legend: [(TexId, u32); 8],
     pub legend_light: [(TexId, u32); 8],
     pub descriptions: [(TexId, u32, u32); 2],
-    /// "What Now?" and "A hint is ready" in gold.
+    /// "Guide" and "A hint is ready" in gold.
     pub hint: Option<[(TexId, u32, u32); 2]>,
 }
 

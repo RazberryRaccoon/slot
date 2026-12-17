@@ -106,6 +106,8 @@ pub struct SlotChrome<'a> {
     pub over: bool,
     /// The back plastic and the board a see-through cart shows under its front shell.
     pub behind: [Option<TexId>; 2],
+    /// The guide seal, on a cart that wears one.
+    pub seal: Option<TexId>,
     pub slot: Option<(TexId, TexId)>,
     pub canvas: Canvas,
 }
@@ -187,6 +189,9 @@ impl SlotChrome<'_> {
                 }
             }
         });
+        if let Some(seal) = self.seal {
+            crate::seal::draw_seal(seal, [x, y, cw, ch], cart_alpha, out);
+        }
 
         if let Some((tex, alpha)) = self.alert {
             let (w, h) = icon_box(ALERT_PX);

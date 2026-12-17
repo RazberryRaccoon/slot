@@ -185,7 +185,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             "Left Stick as D-Pad",
             "Resume on Insert",
             "Resume on Power On",
-            "What Now? Hints"
+            "Guide"
         ]
     );
     let opens: Vec<QuickRow> = QuickRow::ALL.into_iter().filter(|r| r.opens()).collect();

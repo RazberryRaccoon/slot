@@ -46,6 +46,7 @@ pub mod house_label;
 pub mod hue;
 pub mod liner;
 pub mod palette;
+mod seal;
 mod sticker;
 pub mod sticker_curl;
 pub mod text;
@@ -149,6 +150,7 @@ pub use quick_menu::{
 pub use rebuild::{headline_face, rebuild_count_face, rebuild_title_face, RebuildScreen};
 pub use receipt::{receipt_blank, receipt_face, ReceiptText};
 pub use refusal::Refusal;
+pub use seal::{draw_seal, seal_face, seal_on, SEAL_PX};
 pub use shelf::{
     box_size, foot_y, repeat_gap, rest_y, turn_about, Shelf, HEART_INK, HEART_SCALE,
     REPEAT_DELAY_MS,

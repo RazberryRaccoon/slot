@@ -88,7 +88,7 @@ enum Cmd {
     Reset,
     /// Watch this game for RetroAchievements: (client, RA console id, ROM hash).
     Achievements(Arc<slot_ra::Ra>, u32, String),
-    /// Copy parts of the game's memory for "What now?": (RA console id, what and where to).
+    /// Copy parts of the game's memory for "Guide": (RA console id, what and where to).
     Watch(u32, Arc<crate::what_now::Tap>),
 }
 
@@ -184,7 +184,7 @@ impl EmuHandle {
         let _ = self.cmds.send(Cmd::Achievements(ra, console, hash));
     }
 
-    /// Copy the parts of the game's memory "What now?" reads, twice a second.
+    /// Copy the parts of the game's memory "Guide" reads, twice a second.
     pub fn watch_memory(&self, console: u32, tap: Arc<crate::what_now::Tap>) {
         let _ = self.cmds.send(Cmd::Watch(console, tap));
     }
@@ -1176,7 +1176,7 @@ impl Worker {
                 let map = memory_map(core);
                 match slot_ra::MemoryView::new(&core_memory(core, &map), console) {
                     Some(view) => *watch = Some((view, tap)),
-                    None => eprintln!("slot: what now: the core showed no memory"),
+                    None => eprintln!("slot: guide: the core showed no memory"),
                 }
             }
             Cmd::Reset => {

@@ -1,4 +1,4 @@
-//! "What now?": where you are in a game's story, read from the game's own memory, and what to
+//! "Guide": where you are in a game's story, read from the game's own memory, and what to
 //! do next. One plain text file per game in `crates/slot-store/guides/`, built into slot.
 //!
 //! A guide file, line by line (`#` starts a comment line):
@@ -333,7 +333,7 @@ pub fn walkthroughs() -> &'static [Walkthrough] {
             .iter()
             .filter_map(|text| {
                 Walkthrough::parse(text)
-                    .map_err(|e| eprintln!("slot: what now: {e}"))
+                    .map_err(|e| eprintln!("slot: guide: {e}"))
                     .ok()
             })
             .collect()
@@ -345,6 +345,22 @@ pub fn walkthrough_for(code: &str) -> Option<&'static Walkthrough> {
     walkthroughs()
         .iter()
         .find(|w| w.codes.iter().any(|c| c == code))
+}
+
+/// Whether a game has a guide. Only the codes are read, so the shelf can ask for every cart
+/// without every guide being worked through first.
+pub fn has_walkthrough(code: &str) -> bool {
+    static CODES: OnceLock<Vec<&'static str>> = OnceLock::new();
+    CODES
+        .get_or_init(|| {
+            FILES
+                .iter()
+                .flat_map(|text| text.lines())
+                .filter_map(|line| line.strip_prefix("game "))
+                .flat_map(str::split_whitespace)
+                .collect()
+        })
+        .contains(&code)
 }
 
 /// `Saves/guide_steps.txt`: the step you're on in each game and your play time when it began,
@@ -578,5 +594,13 @@ finished Done.
             }
         }
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn the_quick_look_for_a_guide_agrees_with_the_guides() {
+        for code in walkthroughs().iter().flat_map(|w| &w.codes) {
+            assert!(has_walkthrough(code), "{code}");
+        }
+        assert!(!has_walkthrough("ZZZE") && !has_walkthrough(""));
     }
 }

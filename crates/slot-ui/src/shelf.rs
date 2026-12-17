@@ -4,6 +4,7 @@ use slot_store::{Cart, Platform};
 use crate::board::{board_in, Placed};
 use crate::cart::{cart_box, label_colour, label_rect, label_text, shelf_shape, CART_H, CART_W};
 use crate::hud::Millis;
+use crate::seal::draw_seal;
 use crate::silhouette::GbShell;
 use crate::slot_chrome::{draw_empty_slot, MOUTH_H};
 
@@ -76,10 +77,21 @@ pub struct Shelf {
     gbc_backing: Option<TexId>,
     hearted: Vec<bool>,
     heart: Option<(TexId, f32, f32)>,
+    /// The seal for carts whose game has a guide; None while guides are off.
+    seal: Option<TexId>,
     ride: f32,
     vel: f32,
     held: Option<(i32, Millis, usize)>,
     lead: f32,
+}
+
+/// By the code in the game's header, once slot has read it.
+fn has_guide(cart: &Cart) -> bool {
+    match cart.code.is_empty() {
+        true => slot_store::header_index::peek_gba_code(&cart.rom)
+            .is_some_and(|code| slot_store::has_walkthrough(&code)),
+        false => slot_store::has_walkthrough(&cart.code),
+    }
 }
 
 impl Shelf {
@@ -90,6 +102,7 @@ impl Shelf {
             interiors: vec![None; carts.len()],
             hearted: vec![false; carts.len()],
             heart: None,
+            seal: None,
             carts,
             index: 0,
             scroll: 0.0,
@@ -156,6 +169,7 @@ impl Shelf {
             gb_backing: self.gb_backing,
             gbc_backing: self.gbc_backing,
             heart: self.heart,
+            seal: self.seal,
             ..Shelf::new(Vec::new())
         }
     }
@@ -201,6 +215,22 @@ impl Shelf {
 
     pub fn set_heart(&mut self, face: TexId, w: u32, h: u32) {
         self.heart = Some((face, w as f32, h as f32));
+    }
+
+    pub fn set_seal(&mut self, seal: Option<TexId>) {
+        self.seal = seal;
+    }
+
+    /// The guide seal, when this cart wears one.
+    pub fn seal_for(&self, stem: &str) -> Option<TexId> {
+        let i = self.carts.iter().position(|c| c.stem == stem)?;
+        self.seal_at(i)
+    }
+
+    fn seal_at(&self, i: usize) -> Option<TexId> {
+        let seal = self.seal?;
+        let cart = self.carts.get(i)?;
+        (cart.platform == Platform::Gba && has_guide(cart)).then_some(seal)
     }
 
     pub fn mark_hearted(&mut self, hearted: impl Fn(&Cart) -> bool) {
@@ -589,6 +619,9 @@ impl Shelf {
                 }
             }
         });
+        if let Some(seal) = self.seal_at(i) {
+            draw_seal(seal, rect, alpha, out);
+        }
     }
 
     pub fn draw_cart_at(&self, i: usize, rect: [f32; 4], out: &mut Vec<Draw>) {

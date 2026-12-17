@@ -800,7 +800,7 @@ struct Loaded {
     switched: bool,
     /// The ROM's RetroAchievements hash, when signed in.
     ra_hash: Option<String>,
-    /// The game's "What now?" guide, when slot has one.
+    /// The game's guide, when slot has one.
     guide: Option<&'static slot_store::Walkthrough>,
 }
 

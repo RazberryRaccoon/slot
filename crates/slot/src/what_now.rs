@@ -1,4 +1,4 @@
-//! "What now?": the running game's guide, where you are in it, and the pause menu's page.
+//! "Guide": the running game's guide, where you are in it, and the pause menu's page.
 //!
 //! The emulator thread copies the few parts of the game's memory the guide asks about into a
 //! [`Tap`] twice a second; the app works out the step from that. Nothing here writes to the
@@ -147,7 +147,7 @@ impl WhatNow {
                     static ONE: Mutex<()> = Mutex::new(());
                     let _one = ONE.lock();
                     if let Err(e) = slot_store::write_guide_step(&root, system, &stem, &since) {
-                        eprintln!("slot: what now: {e}");
+                        eprintln!("slot: guide: {e}");
                     }
                 });
         }
@@ -263,7 +263,7 @@ impl WhatNow {
             self.memory.hex()
         );
         if let Err(e) = slot_store::report_hint(root, &line) {
-            eprintln!("slot: what now: {e}");
+            eprintln!("slot: guide: {e}");
             return false;
         }
         self.reported = true;

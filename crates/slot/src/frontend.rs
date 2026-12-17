@@ -809,6 +809,9 @@ impl Frontend {
         let heart = slot_ui::heart_face(slot_ui::HEART_SCALE, slot_ui::HEART_INK);
         let id = compositor.create_texture_nearest(heart.w, heart.h, &heart.rgba);
         self.session.app_mut().set_heart_face(id, heart.w, heart.h);
+        let seal = slot_ui::seal_face();
+        let id = compositor.create_texture(seal.w, seal.h, &seal.rgba);
+        self.session.app_mut().set_seal_face(id);
         let shadow = cart_shadow();
         let id = compositor.create_texture(shadow.w, shadow.h, &shadow.rgba);
         self.session.app_mut().set_cart_shadow(id);
@@ -2926,7 +2929,7 @@ fn sync_ach_page(app: &mut App, compositor: &mut Compositor) {
     page.dirty = false;
 }
 
-/// The "What now?" page, drawn again when something on it changes.
+/// The guide page, drawn again when something on it changes.
 fn sync_what_now(app: &mut App, compositor: &mut Compositor) {
     if app.what_now_legends_wanted() {
         let mut up = |face: slot_ui::UndoFace| {

@@ -1,4 +1,4 @@
-# What now? guide: Castlevania: Circle of the Moon (USA).
+# Guide: Castlevania: Circle of the Moon (USA).
 #
 # Every word here is our own, checked against at least two walkthroughs.
 # How this file works is explained at the top of src/walkthrough.rs.

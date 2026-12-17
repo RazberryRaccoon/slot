@@ -374,7 +374,7 @@ impl Shortcut {
             Shortcut::SunlightUp => "Sunlight Up",
             Shortcut::SunlightDown => "Sunlight Down",
             Shortcut::Reset => "Reset Game",
-            Shortcut::Guide => "Guide",
+            Shortcut::Guide => "Guide File",
         }
     }
 

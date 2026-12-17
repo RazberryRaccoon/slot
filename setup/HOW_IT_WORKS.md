@@ -197,8 +197,8 @@ and not during link play).
   (`the_achievements_page_renders_over_the_game`; set `SCRATCH_PNG_DIR` to get screenshots),
   estimate tests in `hltb.rs`.
 
-## 8. What now? (hints tied to your place in the story)
-Menu button in a game → **What now?**, right under Resume. Only for games with a guide in slot.
+## 8. Guide (hints tied to your place in the story; called "What now?" up to 1.16.0.14)
+Menu button in a game → **Guide**, right under Resume. Only for games with a guide in slot.
 Not shown in link play. Games with a guide, all GBA and all the USA version:
 - **Zelda:** The Minish Cap, A Link to the Past
 - **Metroid:** Fusion, Zero Mission
@@ -206,7 +206,12 @@ Not shown in link play. Games with a guide, all GBA and all the USA version:
 - **RPGs:** Golden Sun, Mario & Luigi: Superstar Saga
 
 How it works:
-- **Off switch:** on the shelf, Menu → Settings → Gameplay → **What Now? Hints**. Off = no row in
+- **The seal:** every game with a guide wears a gold "Guide Inside" seal on its cart
+  (`slot-ui/src/seal.rs`, drawn by code). It goes by the game's code, like the guide itself, and
+  comes off when the Guide setting is off.
+- **Not to be confused with "Guide File"** in the pause menu and shortcuts: that is stock slot's reader
+  for a text guide of your own in `Guides/<system>/`, and shows only when there is one.
+- **Off switch:** on the shelf, Menu → Settings → Gameplay → **Guide**. Off = no row in
   the pause menu and slot doesn't look at the game's memory for it (next time a game starts).
 - **Page:** your goal, what you did last, how far through the story you are, and roughly how long
   until the next milestone (never its name). A = more help, one level at a time: goal →
@@ -264,5 +269,5 @@ Loud) on top of the console's.
 | `Saves/RetroAchievements/badges/` | slot | badge pictures |
 | `Saves/RetroAchievements/measured.txt` | slot | counting achievements' progress |
 | `Saves/RetroAchievements/times.txt` | `ra_times.py` | RA's median times per game and achievement |
-| `Saves/guide_steps.txt` | slot | What now?: your current step in each game and when it began |
-| `Saves/guide_reports.txt` | slot | What now?: hints you marked as wrong |
+| `Saves/guide_steps.txt` | slot | Guide: your current step in each game and when it began |
+| `Saves/guide_reports.txt` | slot | Guide: hints you marked as wrong |

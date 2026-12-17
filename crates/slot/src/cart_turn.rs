@@ -40,6 +40,8 @@ pub fn interrupts(action: slot_input::Action) -> bool {
 const HOLD_GROW: f32 = 1.32;
 /// Thin strips per face, so the stretched picture stays straight.
 const STRIPS: usize = 24;
+/// Strips the guide seal is drawn in, so it turns with the cart.
+const SEAL_STRIPS: usize = 6;
 /// Camera distance in cart widths: smaller is a stronger perspective.
 const EYE: f32 = 2.4;
 /// How dark the cart gets edge-on.
@@ -128,6 +130,8 @@ pub struct Faces {
     pub shadow_pad: (f32, f32),
     /// The clear margin at the sides of the shell pictures, as a share of their width.
     pub inset: f32,
+    /// The guide seal, on a cart that wears one.
+    pub seal: Option<TexId>,
 }
 
 /// Depth over width: a GBA cart is about 8 mm thick on a 57 mm face, a Game Boy pak 8 on 57.
@@ -233,9 +237,33 @@ pub fn draw(at: Placed, angle: f32, lift: f32, faces: Faces, out: &mut Vec<Draw>
             uv: [u0, 0.0, du, 1.0],
             alpha: 1.0,
         });
-        if dark > 0.01 {
+    }
+    if let Some(seal) = faces.seal.filter(|_| !showing_back) {
+        let [sx, sy, sw, sh] = slot_ui::seal_on([0.0, 0.0, at.w, at.h]);
+        let (top, foot) = (sy - hh, sy + sh - hh);
+        for i in 0..SEAL_STRIPS {
+            let a = i as f32 / SEAL_STRIPS as f32;
+            let b = (i + 1) as f32 / SEAL_STRIPS as f32;
+            let (l, lf) = project(-hw + sx + a * sw, z);
+            let (r, rf) = project(-hw + sx + b * sw, z);
             out.push(Draw::Quad {
-                corners,
+                corners: [
+                    [l, cy + top * lf],
+                    [r, cy + top * rf],
+                    [r, cy + foot * rf],
+                    [l, cy + foot * lf],
+                ],
+                tex: seal,
+                uv: [a, 0.0, b - a, 1.0],
+                alpha: 1.0,
+            });
+        }
+    }
+    if dark > 0.01 {
+        for i in 0..STRIPS {
+            let (a, b) = (i as f32 / STRIPS as f32, (i + 1) as f32 / STRIPS as f32);
+            out.push(Draw::Quad {
+                corners: quad(project(-hw + a * at.w, z), project(-hw + b * at.w, z)),
                 tex: faces.shade,
                 uv: [1.0 - a, 0.0, a - b, 1.0],
                 alpha: dark,
