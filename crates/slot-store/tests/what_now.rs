@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 6);
+    assert_eq!(walkthroughs().len(), 7);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -297,4 +297,37 @@ fn superstar_saga_lets_the_pieces_come_in_any_order() {
     assert_eq!(at(w, &saga(&all, &[])), "fake-beanstar");
     assert_eq!(at(w, &saga(&[0x22C], &[])), "fawful");
     assert_eq!(w.spot(&saga(&[0x87E], &[])), Spot::Finished);
+}
+
+#[test]
+fn aria_of_sorrow_asks_for_the_three_souls_before_graham() {
+    let w = walkthrough_for("A2CE").expect("Aria of Sorrow has a guide");
+    let m = |mode: u8, got: u8, boss: [u8; 2], souls: &[(usize, u8)]| {
+        let mut held = vec![0u8; 0x60];
+        for (at, v) in souls {
+            held[at - 0x1B331] |= v;
+        }
+        Snapshot(vec![
+            (0x8010, vec![mode]),
+            (0x8360, vec![got, 0]),
+            (0x837E, boss.to_vec()),
+            (0x1B331, held),
+        ])
+    };
+    let (undine, skula, bat) = ((0x1B36E, 0x10), (0x1B36E, 0x01), (0x1B354, 0x10));
+    let (flame, succubus) = ((0x1B331, 0x10), (0x1B371, 0x01));
+    assert_eq!(w.spot(&m(1, 0, [0, 0], &[])), Spot::NotPlaying);
+    assert_eq!(at(w, &m(4, 0, [0, 0], &[])), "creaking-skull");
+    assert_eq!(at(w, &m(4, 0x02, [0, 0x08], &[])), "flying-armor");
+    assert_eq!(at(w, &m(4, 0x1E, [0, 0x98], &[])), "undine");
+    assert_eq!(at(w, &m(4, 0x1E, [0, 0x98], &[undine])), "skula");
+    assert_eq!(at(w, &m(4, 0x9E, [2, 0x98], &[undine, skula])), "giant-bat");
+    assert_eq!(at(w, &m(4, 0x9E, [2, 0x98], &[bat])), "three-souls");
+    assert_eq!(at(w, &m(4, 0x9E, [2, 0x98], &[bat, flame])), "three-souls");
+    assert_eq!(
+        at(w, &m(4, 0x9E, [2, 0x98], &[bat, flame, succubus])),
+        "graham"
+    );
+    assert_eq!(at(w, &m(4, 0x9E, [3, 0x98], &[bat])), "julius");
+    assert_eq!(w.spot(&m(6, 0x9E, [0x87, 0x98], &[bat])), Spot::Finished);
 }

@@ -1,0 +1,164 @@
+# What now? guide: Castlevania: Aria of Sorrow (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# got is the ability souls you've been given (one bit each), boss the bosses beaten.
+# red and soul are how many you hold of each red, and each blue or yellow, soul (half a byte each).
+# mode.0 is 4 while playing and 6 in the credits.
+# The three souls for the true ending are only hinted at until you ask for the steps.
+
+game A2CE
+name Aria of Sorrow
+
+bytes mode 0x8010
+bits got 0x8360 1
+bits boss 0x837E 1
+bits red 0x1B331 4
+bits soul 0x1B354 4
+
+ready mode.0=4 | mode.0=6
+
+step creaking-skull
+place Castle Corridor
+done boss.B | got.2
+hours 0.4
+got beat the Creaking Skull
+goal Go right, into the castle.
+nudge You'll get a soul that lets you dash backwards. It's handy against what's ahead.
+do Go right past the zombies, and down to the room with water for the Grave Keeper's soul.
+do Take the upper right way out, past the skeletons and the armor with the axe.
+do When the skull raises its bone, dash back. When it breathes in, duck or jump the fire.
+
+step flying-armor
+place Castle Corridor
+done got.2
+hours 0.6
+got got the soul of the Flying Armor
+goal Find the Flying Armor's soul, a little past the skull.
+nudge Go down before you go up.
+do Go two rooms right and save. Then take the way down, and keep right.
+
+step manticore
+place Chapel
+done boss.A | got.3
+hours 1.3
+got beat the Manticore
+goal Cross the big gap, and head east to the Chapel.
+nudge Wear the new soul, and hold the button down to fall slowly.
+do Go back to the tall room and climb to the top. Jump right, and float over.
+do Keep right through the corridor, then take the lower right way out into the Chapel.
+do Go all the way right, and down. The first door on the left is a save point. The boss is below.
+do Watch for the tail, which poisons, and jump over the fire.
+
+step malphas
+place Study
+done got.3
+hours 2
+got learned to jump twice
+goal Go down into the Study and find a way to jump higher.
+nudge The boss's shield is high. Hit low or hit his head.
+do From the Manticore go left and down. In the Study go down, right, down, left, and down again.
+do Save on the left, then go right and take the way down. Go left at the bottom.
+do Fight the Great Armor from a distance and duck to hit him. The soul is in the next room.
+
+step skeleton-blaze
+place Dance Hall
+done got.4
+hours 2.8
+got learned to slide
+goal Go to the Dance Hall, above the start of the castle.
+nudge A warp room at the top left of the Chapel takes you back to the start.
+do In the Chapel's first tall room, jump twice and float to the top left door. Warp to the Castle Corridor.
+do Hammer keeps a shop at the entrance now. Buy something good.
+do In the corridor, climb the tall room just before the first boss. At the top, float over the gap.
+do In the Dance Hall, go down to the cellar, and left. Hit the golem's leg, and back off when it pulls its arm in.
+
+step undine
+place Inner Quarters
+done soul.35>=1 | got.7
+hours 3.5
+got learned to walk on water
+goal Slide under the low wall to reach the Inner Quarters.
+nudge It's off the Dance Hall, below the save point.
+do Go back to the ballroom, left, and up. Visit the warp room on the far left first, so you can come back.
+do Go right along the hall of minotaurs, and slide under the barrier.
+do The Headhunter has three shapes. The last one runs along the ceiling: keep away from its tongue.
+do Zigzag up the tall outdoor room. The soul is at the top right.
+
+step skula
+place Clock Tower
+done got.7 | boss.1
+hours 4.2
+got beat Death
+goal Cross the Floating Garden to the Clock Tower.
+nudge Wear the Undine's soul, and go back to the water where you found the Flying Armor.
+do On the way down from the Undine, stand on the fountain's water to reach the warp room. Warp to the Castle Corridor.
+do Walk on the water below the second save point, and jump twice from it to the high ledge. That's the Garden.
+do Ride the platforms up on the left side, and leave by the top left. Keep left until you reach the tower.
+do Climb through the clock. Save before the end: Death has two forms, and hits hard.
+do Take the soul in the room after him.
+
+step giant-bat
+place The Arena
+done soul.1>=1
+hours 5.1
+got learned to fly
+goal Go under the castle, then west to the Arena.
+nudge Skula's soul lets you sink, and walk under water.
+do In the tower, a plank that breaks over water is a quick way out. Sink, go right, and warp to the Castle Corridor.
+do Sink where you found the Flying Armor and go right. Go down through the Reservoir, then west along the bottom.
+do At the fork, left is the Arena and down is the Cemetery. Go left, and down the lift shaft at the end.
+do Stay away from Balore's fists, and hit his face. When his other eye opens, jump over the fire his beam leaves.
+
+step three-souls
+place Underground Cemetery
+done red.1>=1 & soul.3A>=1 | boss.0
+hours 5.8
+got gathered the three souls
+goal Three old books tell of three souls. Find them before you face Graham.
+nudge Without them the story ends early. You have one already; the others belong to a demon of fire, and a false friend.
+do The books are in the Study, behind the Chronomage in the Inner Quarters, and at the top right of the Reservoir. You can skip them.
+do The souls are the Giant Bat, the Flame Demon and the Succubus.
+do Flame Demons live in the Cemetery. At the Arena's fork go down, and beat Legion if you haven't. Fight them until one drops its soul.
+do Succubi are on the Top Floor. From the warp in the Inner Quarters go right, to the room of clocks, and fly up through the hole.
+do If you find Mina lying on the floor up there, it isn't her.
+
+step graham
+place Top Floor
+done boss.0
+hours 6.2
+got beat Graham
+goal Climb to the throne room, at the very top of the castle.
+nudge Think about which souls you wear for this fight.
+bring the Flame Demon, Giant Bat and Succubus souls, all three worn
+do From the room of clocks fly up, then take the right side. There's a warp room on the way.
+do Go up, then left, to the big open courtyard. Down on its left, behind the iron golem, a hidden room has a soul for a high leap.
+do Put on all three souls before you go in, and keep them on.
+do When he grows huge, hit the middle of his body. Duck or slide under the hands.
+
+step julius
+place Floating Garden
+done boss.2
+hours 6.5
+got beat Julius Belmont
+goal Find the black door in the Floating Garden.
+nudge The room left of the throne has a soul that makes you run very fast.
+do Go left from Graham's room for the Black Panther's soul, and a good coat.
+do Warp to the Castle Corridor, and go back up to the Garden. This time go up the right side and keep right.
+do Go down past the kicking skeleton. There's a save point before the black door.
+do Keep your distance from Julius, and jump over the holy water.
+
+step chaos
+place Chaotic Realm
+done boss.7 | mode.0=6
+hours 6.9
+got beat Chaos
+goal Walk to the end of the Chaotic Realm.
+nudge There's only one way through. Save when you can.
+bring every potion you can afford
+do Keep going. The rooms look like the rest of the castle, but the monsters are harder.
+do In the first fight your souls are locked away. Break the statues to get them back.
+do In the second, destroy the eyes at the corners first. Each one makes the middle weaker.
+
+finished You've beaten Chaos and broken the curse. That's the true ending.
