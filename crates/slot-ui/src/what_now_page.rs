@@ -293,4 +293,51 @@ mod tests {
         let top = what_now_max_top(720, 421, "Goal.", None, &steps(30));
         assert!(top > 15 && top < 29, "{top}");
     }
+
+    /// Every hint of every guide, on the handheld's own screen: nothing runs into the rows below
+    /// it, gets cut off, or can't be scrolled to.
+    #[test]
+    fn every_hint_of_every_guide_fits_the_page() {
+        let (w, h) = (720, 421);
+        let (left, right) = edges(w);
+        let wide = right - left;
+        let font = text::label_font().unwrap();
+        let rows = |s: &str, px, line, max| lines(s, px, max).len() as u32 * line;
+        let small = |s: &str, px, max: u32| {
+            text::line_width(font, &s.to_uppercase(), px, 0.0) <= max as f32
+        };
+        let mut wrong = Vec::new();
+        for g in slot_store::walkthroughs() {
+            if 130 + rows(&g.finished, 24.0, 33, wide) > h - 62 {
+                wrong.push(format!("{}: the ending is too long", g.name));
+            }
+            let mut got = String::new();
+            for s in &g.steps {
+                let mut bad = |why: &str| wrong.push(format!("{} / {}: {why}", g.name, s.id));
+                let goal = 140 + rows(&s.goal, 25.0, 34, wide) + 8 + rows(&got, 16.0, 22, wide);
+                if goal > h - 62 - 2 * 44 {
+                    bad(&format!("goal ends at {goal}"));
+                }
+                let nudge =
+                    128 + rows(&s.goal, 17.0, 23, wide) + 34 + rows(&s.nudge, 21.0, 28, wide);
+                if nudge > h - 62 - 44 {
+                    bad(&format!("nudge ends at {nudge}"));
+                }
+                let bring = s.bring.as_deref();
+                if bring.is_some_and(|b| !small(&format!("Bring: {b}"), 9.0, wide)) {
+                    bad("what to bring is cut off");
+                }
+                if !small(&s.place, 11.0, 280) {
+                    bad("the place is cut off");
+                }
+                let top = what_now_max_top(w, h, &s.goal, bring, &s.route);
+                let last: u32 = s.route[top..].iter().map(|r| step_height(w, r)).sum();
+                if steps_top(w, &s.goal, bring) + last > h + STEP_GAP {
+                    bad("the last step can't be reached");
+                }
+                got = format!("You last: {}", s.got);
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
 }

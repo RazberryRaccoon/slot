@@ -196,7 +196,7 @@ do The tree splits up late in the fight. Only one of the small ones can be hurt.
 
 step crabbie-grass
 place Guffawha Ruins
-done item.C | ev.3EB | ev.48D
+done item.C | ev.3EB
 hours 13.3
 got found the cure for Mario
 goal Mario's ill. Find Crabbie Grass in Guffawha Ruins.
@@ -211,7 +211,7 @@ do Dodge the stone's fire for 30 seconds, take the grass, and go on to the pipes
 
 step membership
 place S.S. Chuckola
-done ev.3EB | ev.48D
+done ev.3EB
 hours 13.9
 got joined the crew of the S.S. Chuckola
 goal Give Mario the grass. Then find the first Beanstar piece, on a ship in the sand.
@@ -346,7 +346,7 @@ do Fawful: hit the dome with single moves until it overheats, then use your best
 
 step bowletta
 place Bowser's Castle
-done ev.87E
+done ev.D0 & ev.87E
 hours 18
 got beat Cackletta
 goal Go in and face Bowletta.

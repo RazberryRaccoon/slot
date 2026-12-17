@@ -151,7 +151,7 @@ do Keep your distance from Julius, and jump over the holy water.
 
 step chaos
 place Chaotic Realm
-done boss.7 | mode.0=6
+done boss.7 | boss.2 & mode.0=6
 hours 6.9
 got beat Chaos
 goal Walk to the end of the Chaotic Realm.

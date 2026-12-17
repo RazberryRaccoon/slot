@@ -296,7 +296,8 @@ fn superstar_saga_lets_the_pieces_come_in_any_order() {
     let all = [0x3EB, 0x276, 0x277, 0x245, 0x873, 0x1B4, 0xB8];
     assert_eq!(at(w, &saga(&all, &[])), "fake-beanstar");
     assert_eq!(at(w, &saga(&[0x22C], &[])), "fawful");
-    assert_eq!(w.spot(&saga(&[0x87E], &[])), Spot::Finished);
+    assert_ne!(w.spot(&saga(&[0x87E], &[])), Spot::Finished);
+    assert_eq!(w.spot(&saga(&[0xD0, 0x87E], &[])), Spot::Finished);
 }
 
 #[test]

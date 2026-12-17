@@ -503,4 +503,80 @@ finished Done.
         assert_eq!(read_guide_step(&dir, "GBA", "One"), None);
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    /// Make `m` meet `all`, leaving everything else in it alone.
+    fn satisfy(m: &mut Snapshot, all: &[Term]) {
+        for t in all {
+            let old = m.byte(t.addr).expect("watched");
+            let v = (old >> t.shift) & t.mask;
+            let v = match t.test {
+                Test::Set => v.max(1),
+                Test::Clear => 0,
+                Test::Is(n) => n,
+                Test::AtLeast(n) => v.max(n),
+            };
+            let new = (old & !(t.mask << t.shift)) | (v << t.shift);
+            for (at, bytes) in &mut m.0 {
+                if let Some(b) = t
+                    .addr
+                    .checked_sub(*at)
+                    .and_then(|i| bytes.get_mut(i as usize))
+                {
+                    *b = new;
+                }
+            }
+        }
+    }
+
+    /// Play every guide from its first step to the end, one step at a time, and by each of the
+    /// ways a step can be done: every hint comes up in turn, and nothing is a dead end.
+    #[test]
+    fn every_guide_can_be_followed_from_start_to_finish() {
+        let mut wrong = Vec::new();
+        for w in walkthroughs() {
+            let watched: Vec<_> = w.watches();
+            let blank = Snapshot(
+                watched
+                    .iter()
+                    .map(|(a, n)| (*a, vec![0; *n as usize]))
+                    .collect(),
+            );
+            for (r, ready) in w.ready.0.iter().enumerate() {
+                let mut m = blank.clone();
+                satisfy(&mut m, ready);
+                // the other ways to be ready can put steps behind you, like the credits
+                if r > 0 {
+                    if w.spot(&m) == Spot::NotPlaying {
+                        wrong.push(format!("{} ready {r}: not playing", w.name));
+                    }
+                    continue;
+                }
+                for (i, step) in w.steps.iter().enumerate() {
+                    if w.spot(&m) != Spot::Step(i) {
+                        let at = match w.spot(&m) {
+                            Spot::Step(n) => w.steps[n].id.clone(),
+                            s => format!("{s:?}"),
+                        };
+                        wrong.push(format!("{} ready {r}: {} shows {at}", w.name, step.id));
+                    }
+                    for (k, all) in step.done.0.iter().enumerate() {
+                        let mut then = m.clone();
+                        satisfy(&mut then, all);
+                        let on = match w.spot(&then) {
+                            Spot::Step(n) => n > i,
+                            s => s == Spot::Finished,
+                        };
+                        if !on {
+                            wrong.push(format!("{}: {} by way {k} is stuck", w.name, step.id));
+                        }
+                    }
+                    satisfy(&mut m, &step.done.0[0]);
+                }
+                if w.spot(&m) != Spot::Finished {
+                    wrong.push(format!("{}: never finishes", w.name));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
 }
