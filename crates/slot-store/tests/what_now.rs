@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 8);
+    assert_eq!(walkthroughs().len(), 9);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -356,4 +356,53 @@ fn circle_of_the_moon_moves_on_when_the_gallery_is_skipped() {
     assert_eq!(at(w, &m(0x0A, 0xDF, [0xF9, 0x07])), "dracula");
     assert_eq!(at(w, &m(0x0A, 0xDF, [0xF9, 0x0F])), "dracula-2");
     assert_eq!(w.spot(&m(0x0A, 0xDF, [0xF9, 0x1F])), Spot::Finished);
+}
+
+/// Harmony of Dissonance: (relics, the monster list by entry, what's worn, bag counts, the stone).
+fn harmony(relics: u16, beaten: &[usize], gear: [u8; 4], bag: [u8; 2], stone: u8) -> Snapshot {
+    let mut beast = vec![0u8; 0xD];
+    for b in beaten {
+        beast[b / 8] |= 1 << (b % 8);
+    }
+    Snapshot(vec![
+        (0x8048, vec![1]),
+        (0x207EA, bag.to_vec()),
+        (0x20780, gear.to_vec()),
+        (0x207BC, vec![stone]),
+        (0x2083F, relics.to_le_bytes().to_vec()),
+        (0x20854, beast),
+    ])
+}
+
+#[test]
+fn harmony_of_dissonance_counts_what_is_worn() {
+    let w = walkthrough_for("ACHE").expect("Harmony of Dissonance has a guide");
+    let bare = [0xFF, 0x2A, 0xFF, 0xFF];
+    let worn = [0xFF, 0x2D, 0x2C, 0xFF];
+    let late = [0x1E, 0x2E, 0x36, 0x37, 0x44];
+    assert_eq!(at(w, &harmony(0, &[], bare, [0, 0], 0)), "lizard-tail");
+    assert_eq!(at(w, &harmony(1, &[], bare, [0, 0], 0)), "sylph-feather");
+    assert_eq!(at(w, &harmony(3, &[0x1E], bare, [0, 0], 0)), "devil");
+    assert_eq!(
+        at(w, &harmony(3, &late[..4], bare, [0, 0], 0)),
+        "crushing-stone"
+    );
+    assert_eq!(at(w, &harmony(3, &late, bare, [0, 0], 1)), "bracelet");
+    assert_eq!(at(w, &harmony(3, &late, bare, [1, 0], 1)), "pazuzu");
+    // The bag count drops to 0 when it's put on.
+    assert_eq!(
+        at(w, &harmony(3, &late, [0xFF, 0x2A, 0x2C, 0xFF], [0, 0], 1)),
+        "pazuzu"
+    );
+    // The ring found early doesn't move the story on.
+    assert_eq!(at(w, &harmony(0x803, &[0x1E], bare, [0, 0], 0)), "devil");
+    let all = [0x1E, 0x2E, 0x36, 0x37, 0x44, 0x49];
+    assert_eq!(at(w, &harmony(7, &all, worn, [0, 0], 1)), "rib");
+    assert_eq!(at(w, &harmony(0x907, &all, worn, [0, 0], 1)), "nail");
+    assert_eq!(at(w, &harmony(0xFC7, &all, worn, [0, 0], 1)), "finale");
+    let won = [0x1E, 0x2E, 0x36, 0x37, 0x44, 0x49, 0x61, 0x62, 0x63];
+    assert_eq!(
+        w.spot(&harmony(0xFC7, &won, worn, [0, 0], 1)),
+        Spot::Finished
+    );
 }

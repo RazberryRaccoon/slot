@@ -37,6 +37,7 @@ const FILES: &[&str] = &[
     include_str!("../guides/superstar-saga.txt"),
     include_str!("../guides/aria-of-sorrow.txt"),
     include_str!("../guides/circle-of-the-moon.txt"),
+    include_str!("../guides/harmony-of-dissonance.txt"),
     include_str!("../guides/golden-sun.txt"),
     include_str!("../guides/metroid-fusion.txt"),
     include_str!("../guides/metroid-zero-mission.txt"),

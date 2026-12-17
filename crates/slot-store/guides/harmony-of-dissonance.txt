@@ -1,0 +1,255 @@
+# What now? guide: Castlevania: Harmony of Dissonance (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# state is 0 at the title and 1 or more in the game. whip.0 is the Crushing Stone.
+# bracelet and boots count what's in the bag, and drop to 0 when worn, so gear checks what Juste has
+# on: 44 is the MK bracelet and 45 the Crush Boots.
+# relic runs on from the Lizard Tail. beast is the monster list, which ticks a monster when it's
+# beaten (tried on the real game), so it doubles as the list of bosses.
+# The six relics of Vlad can be found in any order, and some much earlier, so their steps are loose.
+
+game ACHE
+name Harmony of Dissonance
+
+bytes state 0x8048
+bytes bracelet 0x207EA
+bytes boots 0x207EB
+bytes gear 0x20780
+bits whip 0x207BC 1
+bits relic 0x2083F 1
+bits beast 0x20854 1
+
+ready state.0>=1
+
+step lizard-tail
+place Shrine of the Apostates
+done relic.0
+hours 0.9
+got learned to slide
+goal Explore to the right, and look for a way to slide under low gaps.
+nudge Go through the Marble Corridor, then down through the graveyard.
+do Outrun the giant, then climb to the top of the Entrance. Save, and go right into the Marble Corridor.
+do Get the ice book first: push the box in the upper left rooms to reach it. It makes your axe much stronger.
+do Keep right. There's a save point above the Giant Bat, and a red stone for your whip up on the right.
+do Past the bat take the lower right way out, through the Wailing Way. Go down, then right into the Shrine.
+do Keep to the bottom, then left and up, then left. There's a save point just before the boss.
+do When the Living Armor lifts his sword, dash back. The relic is in the next room, with a shortcut to the Entrance.
+
+step sylph-feather
+place Skeleton Cave
+done relic.1
+hours 2
+got learned to jump twice
+goal Step into the portal below the Marble Corridor.
+nudge It's in the Room of Illusion. On the other side, look for the cave full of skeletons.
+do In the Marble Corridor, find the room with the first castle map. Go down, then right and down to the portal. Press Up.
+do Go right through the Treasury, up, and right again. Take the ways down, to a tall room with doors on both sides.
+do Leave by its middle left door for the Skeleton Cave. Drop to the next floor and go out at the top left.
+do Slide under the swinging blade when it's on the left. Save, then go left to the Skull Knight.
+do When he flashes, get up on a ledge. When he gathers light, duck.
+
+step golem
+place Luminous Cavern
+done beast.1E
+hours 2.8
+got beat the Golem
+goal Try the cave on the other side of the Treasury.
+nudge Go back to the tall room with doors on both sides, and leave on the right.
+do In the Cavern go right, up, and right. There's a save point past the long hall.
+do From the save point go right, take the lower way out, then left and down, and right.
+do At the lower left, push the box from ledge to ledge, onto the switch. Go on past the shop on the right.
+do From there take the upper left door, go far left, up, and all the way right to the Golem.
+do Break his outside, then kneel on a platform and hit the eye.
+
+step devil
+place Sky Walkway
+done beast.2E
+hours 3.3
+got beat the Devil
+goal Find the second portal, at the bottom of the Cavern.
+nudge First hit the switch past the Golem, and ride the floor up.
+do Go on past the Golem. Hit the switch, and dodge the spikes as the floor rises.
+do Back by the save point go left, down, left, down, then far left and down again.
+do Go right past the scarecrows, climb, and go left to the end. Press Up at the portal.
+do On the Walkway keep right. The save point is at the lower right, under the boss door.
+do Hit the Devil from behind while he breathes fire, and back off when he lands.
+
+step giant-merman
+place Aqueduct of Dragons
+done beast.36 | beast.37
+hours 3.9
+got beat the Giant Merman
+goal Put on the goggles, and go down into the dark.
+nudge The goggles are just past the Devil. The way down is below the Walkway.
+do Go back left through the Devil's room, and take the way down. Go far left, and down again.
+do Wear the Night Goggles in the dark rooms. Keep left along the bottom to the Aqueduct.
+do Go down, right, down, right, and up, then left to the save point.
+do The blue stone, below and to the right, is very good against what swims here.
+do The boss is right of the save point. Stay on a ledge when he rolls.
+
+step max-slimer
+place Clock Tower
+done beast.37
+hours 4.5
+got beat the Max Slimer
+goal Climb the Clock Tower, right of the Merman.
+nudge Step on the floor switch near the bottom, and work your way to the top right.
+do Climb, go up, and step on the switch on the left. It opens a gate you'll want later.
+do Go right and up, then left over the spikes by riding the pendulums.
+do Climb the tall room, leave near the top right, and keep right and down until you reach the gears.
+do Whip the big armor back into the gears, and take everything he wore.
+do Go back left and climb. There's a save point, then the boss. Just keep hitting it.
+
+step crushing-stone
+place Clock Tower
+done whip.0
+hours 5
+got got the Crushing Stone
+goal Follow Death through the warp, at the top of the tower.
+nudge Up at a warp takes you to the other castle. The map now shows two: A and B.
+do Climb on from the Slimer's room to the warp at the top left. Press Up for Castle B.
+do Go down, and work left past the giant gears. Corner the Peeping Big, and stay back when its shield is up.
+do Go left to the tall room, then out at its lowest right door. The stone is in a press, below the room of spikes.
+do Cross the spikes to the right and go down. Go left, down, left, and up to the big screw, and whip it till it moves.
+do Go back up for the stone. Put it on your whip, then hold B until you flash, and let go to smash cracked walls.
+
+step shadow
+place Sky Walkway
+done beast.44 | bracelet.0>=1 | gear.1=44 | gear.2=44 | gear.3=44
+hours 5.4
+got beat the Shadow
+goal Go left from the tower, along the Walkway of Castle B.
+nudge There's a cracked wall on the far left. You know what to do.
+do Go left through Legion. Keep hitting one side until it opens, then go for the middle.
+do The save point is at the lower right after that. Its right wall breaks too, and hides one of Vlad's relics.
+do Go to the far left, then the upper left door. Smash the wall and keep left.
+do You can't hurt the Shadow while it's a face. Wait until it changes.
+
+step bracelet
+place Sky Walkway
+done bracelet.0>=1 | gear.1=44 | gear.2=44 | gear.3=44
+hours 5.7
+got got Maxim's bracelet
+goal Go to the same room in Castle A.
+nudge A wall you break in one castle is gone in the other.
+do Go back to the Clock Tower's warp, and press Up for Castle A.
+do Go left along the Walkway to the room where you fought the Shadow.
+
+step pazuzu
+place Castle Top Floor
+done beast.49
+hours 6.1
+got beat Pazuzu
+goal Climb the Chapel, and open the yellow door.
+nudge The bracelet opens it. Put it on.
+do On the Walkway of Castle A, take the way up on the far left, then go left into the Chapel of Dissonance.
+do Keep taking the way up. At the top, go left to the yellow door, with the MK bracelet on.
+do Smash the wall, and climb the stairs. Use the warp room on the left, so you can come back.
+do Stand just under a ledge, so Pazuzu lands above you, and strike when he comes down.
+
+step griffin-wing
+place Luminous Cavern
+done relic.2
+hours 6.7
+got learned to leap very high
+goal The Cavern in Castle A is flooded. Find the key that drains it.
+nudge It's deep in the Skeleton Cave of Castle A, past the box puzzles.
+do Go left from Pazuzu and all the way down, through the Treasury, to the tall room. Go left into the Skeleton Cave.
+do Leave the big room at its top left. In the two box rooms, push the boxes into steps and climb over.
+do Save, then go left, up, and right to the end. Make the copycat monster jump on the switch, and drop down there.
+do Go back left to the room with three boxes. Stack two, shove the last one over to the right, and climb to the key at the top left.
+do In the Cavern of Castle A go right, up, and right to save. Then work down to the lower left room with a lion's head, left of the shop.
+do The water drains. Go back near the save point, then left and down, again and again. Then go right to the end, up, and left.
+do That's Death. Stand between his beams of light, then hit the head of his second shape. The relic is on the left.
+
+step crush-boots
+place Wailing Way
+done boots.0>=1 | gear.1=45 | gear.2=45 | gear.3=45
+hours 7
+got got the Crush Boots
+goal Find boots that let you leap through stone, in Castle B.
+nudge Press Down, then Up and jump, to leap. Look in the graveyard.
+do The warp left of the Cavern's save point, behind a cracked wall, takes you to Castle B.
+do Go left through the Skeleton Cave, and up from its far left end into the Entrance.
+do Climb up through the Entrance, and go right into the Marble Corridor. Keep right, then go down on the far side.
+do In the Wailing Way go right and down, then take the upper left door, and left again. The boots are in the top left corner.
+
+step rib loose
+place Entrance
+done relic.8
+hours 7.05
+got found the Rib of Vlad
+goal Vlad left six relics in the two castles. One is where you first came in, in Castle B.
+nudge Look up.
+do Go to the far left of the Entrance in Castle B, where your journey began in Castle A.
+do Find the shaft just above the screen, and leap. With the Crush Boots on, leap again, through the blocks.
+do Go right at the top.
+do The Lure Key is in this Entrance too, high up on the left, beside the warp room. It opens more warps.
+
+step ring loose
+place Marble Corridor
+done relic.B
+hours 7.1
+got found the Ring of Vlad
+goal One of Vlad's relics is in the Marble Corridor of Castle A.
+nudge It's off the big staircase at the far right end.
+do Climb the stairs at the right end, and jump to the ledge on the left.
+do Go left, climb, and go back right to the very end.
+
+step nail loose
+place Aqueduct of Dragons
+done relic.9
+hours 7.15
+got found the Nail of Vlad
+goal One of Vlad's relics is in the Aqueduct of Castle A.
+nudge It's behind a wall that isn't really there.
+do From the save point go down, then left, and down to the left again.
+do Beat the armor that throws a spinning blade. Jump at the wall behind him, and hold Left.
+
+step fang loose
+place Clock Tower
+done relic.A
+hours 7.2
+got found the Fang of Vlad
+goal One of Vlad's relics is in the Clock Tower of Castle A.
+nudge It's off the maze where a great ball rolls after you.
+do The maze is at the bottom of the tower. Race the ball to the end first.
+do Then find the small shaft with ledges on the left side. Stand level with its top ledge, and slide through the wall.
+do Go left.
+
+step heart loose
+place Sky Walkway
+done relic.7
+hours 7.25
+got found the Heart of Vlad
+goal One of Vlad's relics is on the Walkway of Castle B.
+nudge You've rested right beside it.
+do Go to the save point past Legion. Smash its right wall with the Crushing Stone.
+
+step eye loose
+place Chapel of Dissonance
+done relic.6
+hours 7.3
+got found the Eye of Vlad
+goal One of Vlad's relics is at the top of the Chapel, in Castle A.
+nudge You need the high leap.
+do Go to the top of the Chapel, below the yellow door.
+do Jump to the ledge on the right, go as far as you can, and leap.
+
+step finale
+place Castle Treasury
+done beast.63
+hours 7.6
+got beat Dracula's wraith
+goal Go down to the very center of the castle.
+nudge It matters which castle you choose, and what you wear. Think of the two friends.
+do With all six relics, the way is open in Castle B. The other castle gives a sadder ending.
+do It's at the bottom of the great shaft, in the middle of the Treasury. The Lure Key opens a warp close by.
+do Save first. Beat Maxim: only one of his two images can be hurt.
+do Have both bracelets on, JB's and MK's, as he falls. You can put them on in the menu right after the last hit.
+do The wraith warps in and throws fire. Whip the fireballs, and jump or duck the dark ones.
+do Its second shape is big and slow. Keep clear of the claw and the beam.
+
+finished The wraith is gone, and all three of you made it out. That's the best ending.
