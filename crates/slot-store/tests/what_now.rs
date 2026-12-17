@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 4);
+    assert_eq!(walkthroughs().len(), 5);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -210,4 +210,50 @@ fn golden_sun_follows_the_towns() {
     assert_eq!(at(w, &golden(&[0x1b7], &[0], &[])), "carry");
     assert_eq!(at(w, &golden(&[0x1b7], &[0], &[0x38])), "babi-lighthouse");
     assert_eq!(w.spot(&golden(&[0x1bb], &[0], &[])), Spot::Finished);
+}
+
+/// A Link to the Past's memory in a mode of the game, with single bytes set.
+fn lttp(mode: u8, set: &[(u32, u8)]) -> Snapshot {
+    let mut story = vec![0u8; 0x10];
+    let mut save = vec![0u8; 0x400];
+    for (a, v) in set {
+        match a {
+            0x3888..=0x3897 => story[(a - 0x3888) as usize] |= v,
+            0xA000..=0xA3FF => save[(a - 0xA000) as usize] |= v,
+            _ => panic!("{a:x} isn't in the save"),
+        }
+    }
+    Snapshot(vec![(0x2C4A, vec![mode]), (0x3888, story), (0xA000, save)])
+}
+
+#[test]
+fn link_to_the_past_lets_the_dark_world_go_in_any_order() {
+    let w = walkthrough_for("AZLE").expect("A Link to the Past has a guide");
+    // the prologue, seen on the real game: mode 0, then 7 once you're in bed
+    assert_eq!(w.spot(&lttp(0, &[])), Spot::NotPlaying);
+    assert_eq!(at(w, &lttp(7, &[])), "uncle");
+    let uncle = [(0xA33D, 1), (0x388E, 1), (0x388F, 0x11)];
+    assert_eq!(at(w, &lttp(7, &uncle)), "free-zelda");
+    let mut led = uncle.to_vec();
+    led.push((0x3893, 1));
+    assert_eq!(at(w, &lttp(7, &led)), "sanctuary");
+    assert_eq!(at(w, &lttp(9, &[(0xA33D, 1), (0x388E, 2)])), "elder-news");
+    // the mountain before the desert's boss: the desert still comes next
+    let glove = [(0xA33D, 1), (0xA330, 1), (0xA338, 1)];
+    assert_eq!(at(w, &lttp(9, &glove)), "pendant-power");
+    // Agahnim beaten, then the palaces
+    assert_eq!(at(w, &lttp(9, &[(0xA041, 8)])), "hammer");
+    let dark = [(0xA35A, 0x02), (0xA32D, 1)];
+    assert_eq!(at(w, &lttp(9, &dark)), "flute");
+    let thieves_first = [
+        (0xA35A, 0x22),
+        (0xA32E, 2),
+        (0xA33A, 1),
+        (0xA322, 1),
+        (0xA338, 2),
+    ];
+    assert_eq!(at(w, &lttp(9, &thieves_first)), "swamp-palace");
+    assert_eq!(at(w, &lttp(7, &[(0xA33F, 2)])), "agahnim-again");
+    assert_eq!(at(w, &lttp(9, &[(0xA2DB, 0x20)])), "ganon");
+    assert_eq!(w.spot(&lttp(26, &[(0xA2DB, 0x20)])), Spot::Finished);
 }

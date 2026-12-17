@@ -1,0 +1,508 @@
+# What now? guide: The Legend of Zelda: A Link to the Past (USA, with Four Swords).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# agah and tower are the flags of the two rooms where you fight Agahnim (bit 3: beaten), hole
+# the pyramid (bit 5: Ganon broke in). item is what you own, one byte each, from the Bow up.
+# story.0 is the story so far (2: Zelda is safe), map.0 what the map marks next.
+# mode.0 is the game's main mode: 7 indoors, 9 outdoors, 25 and 26 the ending.
+# From the first crystal on, the dungeons are loose: the game lets you take them in many orders.
+
+game AZLE
+name A Link to the Past
+
+bytes mode 0x2C4A
+bytes partner 0x3893
+bits agah 0xA041 1
+bits tower 0xA01B 1
+bits hole 0xA2DB 1
+bytes item 0xA320
+bits pendant 0xA354 1
+bits crystal 0xA35A 1
+bytes story 0x388E
+bytes map 0x3890
+
+ready mode.0=6 | mode.0=7 | mode.0=8 | mode.0=9 | mode.0=10 | mode.0=11 | mode.0=14 | mode.0=15 | mode.0=16 | mode.0=17 | mode.0=18 | mode.0=19 | mode.0=21 | mode.0=22 | mode.0=24 | mode.0=25 | mode.0=26
+
+# ---------------------------------------------------------------- the light world
+
+step uncle
+place Hyrule Castle
+done item.1D>=1
+hours 0.1
+got got your uncle's sword
+goal Follow your uncle to the castle.
+nudge The guards won't let you in the front. There's a hole under a bush by the castle wall.
+do Open the chest in your house for the Lamp, then go out and north to the castle.
+do Cross the bridge and go right, along the outside of the wall, to the lone bush at the end of the path.
+do Lift the bush, drop into the hole, and talk to your uncle.
+
+step free-zelda
+place Hyrule Castle
+done partner.0=1 | story.0>=2
+hours 0.6
+got freed Princess Zelda
+goal Find Zelda in the castle dungeon.
+nudge Stairs at the back of the castle go down. Keep going down.
+do Leave the passage and go in through the castle's front doors. Take either side door round to the stairs at the back.
+do Beat the guard downstairs for a key, and open the door. Go round the walkways to the room on the left.
+do The room to the east has another key and the Boomerang. Unlock the north door and take the stairs to the bottom.
+do The guard with the ball and chain has Zelda's key. Throw the pots at him.
+
+step sanctuary
+place Hyrule Castle
+done story.0>=2
+hours 1
+got brought Zelda to the Sanctuary
+goal Take Zelda to the Sanctuary, through the passage behind the throne.
+nudge Push the ornament behind the thrones from the left. Zelda helps.
+do Go back up to the entrance hall and through the middle door to the throne room. Push the ornament aside from the left.
+do Light your way with the Lamp. In the first big room downstairs, the key is in the chest on the right.
+do Go through the water room to the west, then north. A rat in the room after that has the next key.
+do Push the middle block to reach the last door. Then pull the switch on the right, not the left.
+
+step elder-news
+place Kakariko Village
+done map.0>=2 | item.0>=1 | pendant.2
+hours 1.6
+got learned where Sahasrahla is
+goal Ask about the elder, Sahasrahla, in Kakariko Village.
+nudge A boy near the village shop knows where he's hiding.
+do From the Sanctuary go west, then south into the village. Some villagers call the guards, so keep moving.
+do Talk to the boy by the shop in the south-west of the village. He marks your map.
+do While you're here: a man by the weathercock sells a Bottle for 100 rupees, and the back room of the inn hides another.
+
+step bow
+place Eastern Palace
+done item.0>=1
+hours 2.6
+got found the Bow
+goal Go to the Eastern Palace, far to the east, and find the Bow.
+nudge In the palace, find the Big Key first. The big chest is in the middle of the first floor.
+do Go home, then east over the bridge, and north into the ruins. Sahasrahla is in a hut there, west of the palace.
+do Inside, step on the switch under the middle pot. Run up past the rolling balls and take a door at the top.
+do In the dark room east of the great hall, the tile by the right door opens it. A pot beyond has a small key.
+do Use the key on the left door. Beat everything in that next room and step on its switch for the Big Key.
+do Open the big chest in the great hall for the Bow.
+
+step pendant-courage
+place Eastern Palace
+done pendant.2
+hours 3.1
+got won the Pendant of Courage
+goal Beat the Armos Knights at the top of the Eastern Palace.
+nudge The Big Key door is at the north of the great hall.
+bring arrows; there are some in the pots on the way
+do Go through the big door north of the great hall. One of the sleeping giants beyond has a key for the left door.
+do Upstairs, look under pots and behind the giants for the switches that open each door.
+do Two arrows in the eye beat a red giant.
+do For the Knights, stand at the bottom and shoot arrows. The last one turns red and jumps at you: step aside, then hit it.
+
+step boots
+place Eastern Palace
+done item.19>=1
+hours 3.2
+got got the Pegasus Boots
+goal Show the pendant to Sahasrahla.
+nudge He's in the hut just west of the palace.
+do Go down the steps from the palace and west, hopping off the ledges, to his hut.
+do The boots let you dash: hold R. Dash into the cracked wall behind him for rupees and bombs.
+
+step book
+place Kakariko Village
+done item.10>=1
+hours 3.6
+got got the Book of Mudora
+goal Get the green book that's out of reach in the library.
+nudge It's on top of a shelf. Dash into the shelf.
+do The library is south of Kakariko Village, the house with a book on its sign.
+do Stand below the bookshelf and dash into it. Pick up the book that falls.
+
+step power-glove
+place Desert Palace
+done item.18>=1
+hours 4.4
+got found the Power Glove
+goal Go to the Desert Palace in the south-west.
+nudge The Book of Mudora opens it. Read the stone in front of the entrance.
+do From the swamp south of your house go west to the desert, then north to the palace. Use the book at the stone.
+do In the big hall go north-west. Dash into the torch in that room to knock down a small key.
+do The locked door is on the east side. Go through and north, past the cannons, for the Big Key.
+do Back in the hall, the room on the west side has a switch under its top left pot. The big chest is beyond.
+
+step pendant-power loose
+place Desert Palace
+done pendant.1
+hours 5
+got won the Pendant of Power
+goal Finish the Desert Palace. Its boss is in the upper part.
+nudge You reach it from outside. Leave by the door at the bottom left of the hall.
+bring the Lamp, with magic for it
+do Leave the big hall by the lower left door, push the right block up in the room there, and come out on the cliff.
+do Lift the light rocks with the Power Glove and go in. Push the lower block of the three on the right.
+do When floor tiles fly at you, wait in the doorway. Look in the pots for small keys.
+do In the last room, light all four torches at once. The wall slides away.
+do The three worms burst out of the sand. Hit their heads, and keep away from where they come up.
+
+step mirror
+place Death Mountain
+done item.16>=1
+hours 5.5
+got got the Magic Mirror
+goal Climb Death Mountain. There's an old man lost in the cave.
+nudge The way in is north-west of the Sanctuary, behind a rock you can lift now.
+bring the Lamp
+do From the path between the village and the Sanctuary go north to the mountain. Lift the rock by the sign and go in.
+do In the dark, go right, then north through the narrow gap, and right again to the old man.
+do Lead him east, mind the pit, and go south to the way out. At his own cave next door he gives you the Mirror.
+
+step moon-pearl
+place Tower of Hera
+done item.1B>=1
+hours 6.3
+got found the Moon Pearl
+goal Reach the Tower of Hera, on the mountain top, and find the Moon Pearl.
+nudge You can't climb Spectacle Rock from below. Go round through the other world, and use the Mirror.
+do Go in at the old man's cave and out at the back. Run west past the boulders and up the long stairs.
+do Go east to the shining blue tile. In the other world, walk left to the patch shaped like Spectacle Rock.
+do Use the Mirror there, and drop off the north side of the rock to reach the tower.
+do Downstairs, get the small key. Open the door near the top of the entrance floor, and light four torches for the Big Key.
+do The big chest is on the floor with the Compass, over a gap. From the floor above, use the star tile and drop in from the top of the hole in the middle.
+
+step pendant-wisdom
+place Tower of Hera
+done pendant.0
+hours 6.6
+got won the Pendant of Wisdom
+goal Beat the giant worm at the top of the Tower of Hera.
+nudge Only its tail can be hurt.
+do Break the pots on the floor below for hearts, and go up.
+do Stay in the middle so you don't get pushed off. If you fall, the worm heals.
+do Hit the tail six times. Charging a spin attack and waiting for the tail works well.
+
+step master-sword
+place Lost Woods
+done item.1D>=2
+hours 7
+got drew the Master Sword
+goal Take the Master Sword from the Lost Woods.
+nudge It's in the north-west of the woods. The swords on the ground elsewhere are fakes.
+do The woods are north of Kakariko Village. Go in and work your way to the north-west corner.
+do Go through the hollow log into the quiet clearing, and stand at the stone. The book reads it, and the pendants free the sword.
+
+step agahnim
+place Hyrule Castle
+done agah.3
+hours 8
+got drove Agahnim off
+goal Go back to Hyrule Castle and face Agahnim.
+nudge The Master Sword breaks the lightning on the door high on the castle's outer wall.
+do Go in at the front, up a side of the castle, and out onto the wall. Walk round to the middle and cut the barrier.
+do Climb the tower. Beat the guards in each room; they or the chests have the keys.
+do On the fifth floor you can run past the last three knights to the stairs.
+do At the top, cut through the curtain behind where Zelda was.
+do Hit his fireballs back at him with your sword, six times. Dodge the ring of ice. When he stands at the top middle, get out from below him.
+
+# ---------------------------------------------------------------- the dark world
+
+step hammer
+place Palace of Darkness
+done item.D>=1
+hours 8.9
+got found the Magic Hammer
+goal Find the Palace of Darkness, east of the pyramid, and the hammer inside.
+nudge A monkey opens the palace for 110 rupees in all.
+bring 110 rupees, arrows and bombs
+do Go down the pyramid's steps, east and south to a path between green statues, then east and north to a maze of hedges.
+do Pay the monkey, Kiki, twice. He opens the palace door.
+do Take the left door first: a switch under a skull makes a chest with a key appear. The Mirror takes you back to the entrance.
+do Through the middle door, bomb the cracked part of the left bridge. You land by the locked door that leads up to the Big Key.
+do Dash over the bridge that falls apart. Go left into the dark maze, and bomb the far right wall to reach the big chest.
+
+step dark-palace
+place Palace of Darkness
+done crystal.1
+hours 9.4
+got saved the first maiden
+goal Beat the boss of the Palace of Darkness.
+nudge Break its mask with the hammer, then go for the green stone under it.
+bring arrows
+do The turtles flip over when you hit the ground next to them with the hammer. The dark room at the top has another key.
+do In the room with the statues, pull the top right one onto the switch to hold the door open.
+do In the dead end with the one-eyed statue, shoot an arrow into its eye. Take the stairs.
+do In the dark, hammer the pegs down. Throw the Boomerang at the crystal from between the fences to get by.
+do Beat the six turtles for the door. Push the block up and right of the warp tile, and step on the tile.
+
+step flute loose
+place Haunted Grove
+done item.E>=1
+hours 9.8
+got dug up the Flute
+goal Help the creature in the dark Haunted Grove. It's well worth it.
+nudge The grove is west of the bomb shop, which stands where your house would be.
+do From the palace go back west, and hammer down the pegs on the strip of land over the river. Go south, then west past the bomb shop.
+do South of the road's end, cut the bushes and go north into the grove. Talk to the creature for a Shovel.
+do Use the Mirror, and dig in the flowers at the top left of the grove until the Flute turns up.
+do Play it at the weathercock in Kakariko Village. Now a bird carries you anywhere in the light world.
+
+step flippers loose
+place Zora's Waterfall
+done item.1A>=1
+hours 10.1
+got bought the Flippers
+goal Buy Zora's Flippers. You can't get through the next palace without them.
+nudge Follow the river to the far north-east corner of the light world.
+bring 500 rupees
+do Fly to point 2, the Witch's Hut. Go east, lift the rock, and follow the river bank round.
+do Go north off the screen in the shallow water. Keep to the shallows, take the lowest of the three paths, then go north to its end.
+do Pay King Zora 500 rupees.
+
+step hookshot loose
+place Swamp Palace
+done item.2>=1
+hours 10.6
+got found the Hookshot
+goal Go to the Swamp Palace, in the south of the Dark World.
+nudge It's dry inside. Let the water out in the same spot in the light world.
+do Fly to point 7. In the swamp ruins, pull the switch on the right. Don't pull the other one.
+do Swim the lake north of the ruins and hammer the pegs for a warp tile. Go south to the palace and swim across the first room.
+do Each time you're stuck, look for a lever to push. It fills the next channel so you can swim to the ladders.
+do From the big middle room go lower left for a key, then use it at the upper left door. Leave the blue fences up there.
+do West of there, go up the stairs and drop through the right-hand hole to reach the Big Key. The big chest is in the middle room.
+
+step swamp-palace loose
+place Swamp Palace
+done crystal.4
+hours 11
+got saved the second maiden
+goal Beat the boss of the Swamp Palace.
+nudge Hookshot your way north from the big chest.
+do Hookshot to the skull on the right for a key on the left island. Then hookshot to the top island and unlock the door.
+do Pull the statue onto the switch under the top left skull. Take the right-hand door, and push the lever downstairs to drain the water.
+do In the room with the waterfalls, walk through the second one from the right.
+do The last key is under a skull by the ladder furthest right. The locked door is by the ladder furthest left.
+do Pull the puffs off the boss with the Hookshot and cut them up. Then hit the eye and keep moving.
+
+step fire-rod loose
+place Skull Woods
+done item.6>=1
+hours 11.4
+got found the Fire Rod
+goal Go to Skull Woods, the dark twin of the Lost Woods.
+nudge The dungeon has many ways in. Some are holes you have to jump into.
+do Fly to point 3. Go north-west into the woods, right at the first fork, and back out south. Hammer the pegs to the warp tile.
+do Go north into the trees. The first caves and holes hold the map and small keys.
+do Go up and round through the ribcage tunnels to the next entrance. Put the statue on the switch; the Big Key is in the room above.
+do Back outside, cut the square of nine bushes near the first cave and drop in the hole.
+do Bomb the left wall, pull the switch in the next room, and the way to the big chest opens. Beware of the falling hands.
+
+step skull-woods loose
+place Skull Woods
+done crystal.6
+hours 11.8
+got saved the third maiden
+goal Find the last part of Skull Woods and its boss.
+nudge It's in the far north-west. Burn the nose of the giant skull.
+bring magic, and a potion if you have one
+do Go in at the second entrance, go left two rooms and out. Take the left ribcage tunnel up to the giant skull.
+do Use the Fire Rod on the tip of its nose, and go in.
+do Cross the star tiles to the right-hand door. Light the four torches with the Fire Rod to open the next one.
+do In the room that looks like a dead end, cut the vines on the north wall. Further on, drop through the hole.
+do The floor moves and spikes slide in from the edges. Stay near the middle, and use the sword or the Fire Rod on the moth.
+
+step titans-mitt loose
+place Thieves' Town
+done item.18>=2
+hours 12.1
+got found the Titan's Mitt
+goal Open the gargoyle in the Village of Outcasts.
+nudge Grab its trident and pull.
+do From Skull Woods go west along the bushes and south to the village. The gargoyle stands in the middle.
+do The Map, Compass and Big Key are all in the first four rooms. Go right, then round to the lower left for the Big Key.
+do The big door is at the top right. A skull in the corridor behind it has a key. Head left over the belts, then up.
+do Change the crystal so the blue fences are down, then go round to the stairs on the lower right.
+do At the back of the cells there's a girl and a key. Use the key, hammer the pegs fast, and open the big chest.
+
+step thieves-town loose
+place Thieves' Town
+done crystal.5
+hours 12.5
+got saved the fourth maiden
+goal Find the boss of Thieves' Town. Something about that girl is odd.
+nudge She hates the light. Bring some into the empty room.
+bring the girl from the cells
+do Go to the floor above. In the room where light falls in, throw a bomb over the low wall to blow a hole in the floor.
+do Fetch the girl if she isn't with you, and go back up to the belts. The switch under the top right skull opens the door.
+do Lead her into the empty room north of the corridor, and into the light.
+do Hit the thief's head. Each head you knock off flies around, so watch for those too.
+
+step tempered-sword loose
+place Kakariko Village
+done item.1D>=3
+hours 12.7
+got had your sword tempered
+goal Bring the lost smith home and get a stronger sword.
+nudge He's a frog now, shut in by dark rocks south of the Village of Outcasts.
+bring 10 rupees
+do Go south out of the Village of Outcasts, then west along the trees. Lift the rocks and talk to the frog.
+do Take the path east of the village, past the dark rocks, and use the Mirror there. The smithy is right above.
+do Go out and back in, pay them, and leave your sword. Walk one screen away and come back for it.
+
+step blue-mail loose
+place Ice Palace
+done item.1F>=1 | crystal.2
+hours 13
+got found the Blue Mail
+goal Go down into the Ice Palace, in the middle of the dark lake.
+nudge The way in is from the light world: under the dark rock on the island in Lake Hylia.
+bring the Fire Rod, bombs, and plenty of magic
+do Fly to point 8, lift the rock and step on the tile. Melt ice monsters with the Fire Rod.
+do At the crossing, push the block to choose your way. Go right for a switch, then north. Leave a bomb by the crystal and wait behind the blue fence.
+do Bomb the cracked floor and drop. Beat the big skeletons with a sword hit, then a bomb on the bones.
+do Keep going down. Come back up by the stairs on the far side: one statue's tongue opens the way to the Big Key.
+do On the third floor down, go left from the big spikes. Two floors lower the big chest has the Blue Mail.
+
+step ice-palace loose
+place Ice Palace
+done crystal.2
+hours 13.4
+got saved the fifth maiden
+goal Beat the boss of the Ice Palace.
+nudge A switch near the bottom needs something heavy. Push a block down to it from the floor above.
+bring the Fire Rod and magic
+do Go to the sixth floor down. Hit the crystal in the side room, then go back up and round, to come in from the other side.
+do Push the loose block into the hole, and drop after it. Push it onto the switch under the skull.
+do If you have the Cane of Somaria already, just make a block on the switch.
+do In the last room pull the right statue away, hammer the pegs, lift the great block, and drop.
+do Melt the ice with the Fire Rod, then beat the three clouds one at a time.
+
+step ether loose
+place Death Mountain
+done item.9>=1 | crystal.0
+hours 13.5
+got learned the Ether spell
+goal Fetch the Ether Medallion from the top of Death Mountain. It opens the next dungeon.
+nudge Read the stone west of the Tower of Hera.
+bring the Book of Mudora and the Master Sword
+do Fly to point 1 and climb to the Tower of Hera, the same way as before, over Spectacle Rock.
+do Cross the bridge west of the tower. Use the Book of Mudora at the stone.
+
+step somaria loose
+place Misery Mire
+done item.13>=1
+hours 13.9
+got found the Cane of Somaria
+goal Open Misery Mire, in the swamp in the south-west of the Dark World.
+nudge Only the Ether spell stops the rain. Get there from the desert ledge the bird can reach.
+bring the Ether Medallion, the Hookshot and the Fire Rod
+do Fly to point 6, lift the rock on the right, and step on the tile. Go north to the stone faces.
+do Stand on the symbol and use Ether. Hookshot over the first gap.
+do From the big room with the grating, gather small keys in the rooms north and east. Hit the crystal so the blue fences go down.
+do In the west, light the four torches in the two rooms with loose stones. A wall moves away; drop in the hole for the Big Key.
+do Back in the big room, take the big door in the right wall. Dash along the bridge as it falls apart to the big chest.
+
+step misery-mire loose
+place Misery Mire
+done crystal.0
+hours 14.1
+got saved the sixth maiden
+goal Beat the boss of Misery Mire.
+nudge The warp tile past the big door in the west takes you on. The cane makes blocks for switches.
+do From the big room go west, then north, to the big door. Take the warp tile, then the next big door.
+do Cross the bridge in the middle and go downstairs. Put a block from the cane on the switch on the right.
+do Hit the crystal so the orange fences are down. Where blue ones stop you, bomb the top wall to reach another crystal.
+do Hit it once more above the stairs before you go up.
+do Cut up the small eyes, and dodge the lightning. When the big eye comes, keep swinging.
+
+step quake loose
+place Lake of Ill Omen
+done item.A>=1 | crystal.3
+hours 14.2
+got got the Quake spell
+goal Get the Quake Medallion. It opens Turtle Rock.
+nudge A fish in the north-east of the Dark World has it. He hates having things thrown at him.
+do From the pyramid go east and north along the river, past the shop, and lift the rock in the way.
+do Follow the bank round and north to the sign by the ring of stones in the water.
+do Throw the sign, or anything else, into the ring.
+
+step ice-rod loose
+place Lake Hylia
+done item.7>=1 | crystal.3
+hours 14.3
+got got the Ice Rod
+goal Get the Ice Rod if you don't have it. You can't beat the next boss without it.
+nudge It's in a cave on the east side of Lake Hylia, behind a wall you can bomb.
+bring a bomb
+do From the swamp go east and follow the lake's south shore round to the far end.
+do Bomb the crack just left of the cave entrance, and open the chest inside.
+
+step turtle-rock loose
+place Turtle Rock
+done crystal.3
+hours 14.7
+got freed Zelda
+goal Open Turtle Rock, on the east of Death Mountain. Zelda's there.
+nudge On the light side there's a mound with three pegs. Hit them in the right order.
+bring the Cane of Somaria, both rods, and potions for magic
+do East of the Tower of Hera, climb to the pegs. Start at the bottom right and go counter-clockwise. Step on the tile and use Quake.
+do Use the cane at a question mark to make a platform, and steer it along the dotted line.
+do Top right first, for a small key. The door at the top left leads down to the pipes. Take them one by one for the Big Key.
+do From the pipes, go down and out to the cliff, then in at the next door for the Mirror Shield. It stops the wall eyes' beams.
+do In the dark, ride to the middle for a switch, then to the bottom door. Dash past the eyes.
+do Use the Ice Rod on the red head and the Fire Rod on the blue one. Then hit the flashing part of the body.
+
+step silver-arrows loose
+place Pyramid of Power
+done item.0>=3
+hours 14.8
+got got the Silver Arrows
+goal Get the Silver Arrows. Ganon is very hard to beat without them.
+nudge Something strong has to open the crack in the pyramid.
+bring 100 rupees
+do The bomb shop, where your house would be, sells a Super Bomb once you have the fifth and sixth crystals.
+do Walk it to the crack left of the pyramid's steps. Don't dash or jump off ledges, or it goes off.
+do Throw your Bow into the pond inside, and tell the truth. Do the same with the Tempered Sword for the best sword.
+
+step red-mail
+place Ganon's Tower
+done item.1F>=2 | tower.3
+hours 15
+got found the Red Mail
+goal Enter Ganon's Tower, at the top of Death Mountain in the Dark World.
+nudge All seven crystals open it. Start with the stairs on the left.
+bring full magic and a few potions or fairies
+do It stands where the Tower of Hera does in the light world. The maidens break the seal.
+do Take the left stairs down. Dash into the torch for a key. Hammer the pegs, and push the middle block for a star tile.
+do Hookshot across the islands, then follow the warp tiles. Try each tile once, and note where it leads.
+do Where the floor is invisible, light the torch across the gap with the Fire Rod, or use Ether, to see the path.
+do Bomb the cracked floor by the last chest and drop. Beat the old knights again, for the Big Key.
+do The stairs from there lead straight to the big chest.
+
+step agahnim-again
+place Ganon's Tower
+done tower.3 | hole.5
+hours 15.2
+got beat Agahnim again
+goal Climb to the top of Ganon's Tower.
+nudge Old bosses block the way up. Fight them as you did before.
+bring arrows and magic
+do Beat every monster in a room to open its doors. The red ones with shields and the red giants need arrows.
+do After the worms, use Ether to see the hidden path.
+do On the sixth floor light the torches clockwise from the bottom right, before the floor goes.
+do Let the moving belt carry a bomb to the cracked wall. After the giant worm, hookshot to the chest across the gap.
+do Agahnim splits in three. Only the solid one can be hurt. Hit the fireballs back at him.
+
+step ganon
+place Pyramid of Power
+done mode.0=25 | mode.0=26
+hours 15.5
+got beat Ganon
+goal Follow Ganon into the pyramid.
+nudge When he turns blue, shoot.
+bring the Lamp, the Silver Arrows, and healing
+do Jump into the hole at the top of the pyramid. Hit him when he catches his trident, and keep clear of the ring of fire.
+do When the edges of the floor fall, stay in the middle.
+do When it goes dark, light both torches. Hit him with the sword, and when he turns blue shoot a Silver Arrow. Do it four times.
+
+finished You've beaten Ganon and brought the Golden Land back. That's the whole story.
