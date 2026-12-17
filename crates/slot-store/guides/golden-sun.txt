@@ -1,0 +1,498 @@
+# What now? guide: Golden Sun (USA, Europe).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# ev is the game's own event list from 0x02000140, at is the list of places visited, box the
+# chests that matter. Kolima's tree and the Mercury Lighthouse can be done in either order, so
+# the lighthouse half is loose.
+
+game AGSE
+name Golden Sun
+
+bytes map 0x8400
+bits at 0x8070 1
+bits ev 0x8140 1
+bits box 0x8220 1
+
+ready map.0>=2 | map.1>=1
+
+# -------------------------------------------------------------------- vale
+
+step storm
+place Vale
+done at.0
+hours 0.24
+got got through the storm
+goal Get out of the house, and down through the village.
+nudge Everyone's heading for the square at the bottom. Garet will want to come along.
+do Go down to the south side of the village. The main path is blocked, so go round.
+do Fight your way to the square, then follow the others back up.
+do You can't win the fight on the way. It's meant to go like that.
+
+step kraden
+place Vale
+done ev.1 | ev.3b
+hours 0.73
+got agreed to visit Sol Sanctum
+goal Go and see Kraden. His cottage is on the west side of Vale.
+nudge Go over the bridge in the middle of the village, then down the stairs and left.
+do From Garet and Jenna, go north over the bridge, then south down the stairs.
+do Take the path left into the next part of the village. You'll meet two strangers there.
+do Climb the steps to the cottage and talk to Kraden.
+
+step sanctum
+place Sol Sanctum
+done ev.3b
+hours 1.55
+got opened the way to the Elemental Stars
+goal Get to the heart of Sol Sanctum, up behind the village.
+nudge The stone faces are each missing an eye. Put a Small Jewel in, and a wall opens.
+do An elder guards the way north of Vale. When he walks off to the right, hold B and run past to the left.
+do Hop across the stepping stones, and take the jewels from the chests. Use one on each stone face.
+do Dotted lines on the floor mean something slides. Push the statue on the right in Kraden's hall.
+do In the statue gallery, use Move to shift the ones out of reach, then go through.
+do In the Sol room, Move the two outer statues onto their stands, and the loose one into the hole they light.
+do In the Luna room, Move all four onto their stands. Go back to the first big room and touch where the light hits the wall.
+
+step stars
+place Sol Sanctum
+done ev.3f
+hours 1.79
+got collected the Elemental Stars
+goal Collect the four Elemental Stars from the statues.
+nudge Every one is at the end of a path of stones. The first branch on the right is a good start.
+do Jump up from the top right of the platform. Branch right for the Venus Star.
+do Back at the branch, go up, then right for the Mercury Star.
+do Come back and go down from the main platform for the Jupiter Star.
+do Then go up past where Mercury was, and follow the path round to the last one.
+
+step set-off
+place Vale
+done at.2
+hours 2.11
+got left home
+goal Leave the Sanctum and set out from Vale.
+nudge Isaac knows Retreat. It takes you straight to the entrance.
+do Cast Retreat with Isaac, then go south and out.
+do Listen to the elders, and say yes to the journey.
+do Say your goodbyes, and leave by the south gate.
+
+# ------------------------------------------------------------------- vault
+
+step thieves
+place Vault
+done ev.55
+hours 2.6
+got caught the thieves of Vault
+goal Help the boy in Vault find what was stolen from him.
+nudge He's in the mayor's house. The thieves are closer than anyone thinks: look up.
+do Follow the road from Vale and turn south to Vault.
+do In the mayor's house, talk to the blond boy at the back, and agree to help.
+do Go to the top floor of the inn and talk to the men there. Corner one so Ivan can read his mind.
+do Go outside and up the ladder on the side of the inn. Move the big crate and jump across.
+do Free the man who's tied up, and the thieves walk in. Beat the one in the middle first.
+
+step goma
+place Goma Cave
+done at.8
+hours 3.33
+got crossed Goma Cave to Bilibin
+goal Get through Goma Cave to the town of Bilibin.
+nudge It's north-east of Vault, over the bridge. Try to Move the stump that's tangled in leaves.
+do Outside the cave, push the stumps out of the way and climb to the left.
+do Use Move on the leafy stump. It won't work, but help turns up, and stays.
+do Use Whirlwind on the leaves on the wall to find the way in.
+do Inside, go north over the water, then up the stairs on the far side.
+do Go left across the gap, down, and round. Push the stumps off the edge so they make steps below.
+do At the top, push the last stump into the water, go north, right over a bridge, and out to the south.
+
+# --------------------------------------------------------- kolima and imil
+
+step kolima
+place Kolima
+done at.b
+hours 3.82
+got got past the barricade to Kolima
+goal Find out what has happened in Kolima, east of Bilibin.
+nudge The barricade is just a stack of boxes. One of them sticks out.
+do In Bilibin, see Lord McCoy at the palace to the north if you want the story. You don't need his key.
+do Go south-east from Bilibin to the barricade.
+do Stand by the locked door and Move the box that sticks out. Go through the gap.
+do Carry on east to Kolima.
+
+step tret
+place Kolima Forest
+done ev.44
+hours 5.04
+got beat Tret, the great tree
+goal Reach the great tree Tret, deep in Kolima Forest.
+nudge Roll the logs into the water to make bridges. Inside the tree you need to fall, not climb.
+do The forest is north-west of Kolima. Leave an area and come back if you get the logs stuck.
+do Where logs float in a pool, use the floodgate switch to drain it. Roll the top one over, then fill it up again.
+do Climb the vine by Tret's face. Inside, a leaf on a web holds you once, then drops you.
+do Climb by the right-hand branches, drop through the big web, and leave by the left side to climb again.
+do At the top, jump onto the leaves in the middle and step on one twice, to fall all the way down.
+do Garet's fire hurts him most. Watch Ivan's health.
+
+step imil loose
+place Imil
+done ev.2b
+hours 5.94
+got met Mia in Imil
+goal Tret still needs healing water. Look in the far north, in Imil.
+nudge Go through Bilibin Cave, north-west of Bilibin. Then see the old couple, and the sanctum.
+do Rest in Bilibin, go north to the mountains, then west along them to the cave.
+do In the cave, go left, then north and right. Move the torches next to the ice pillar to melt it.
+do Leave by the south, and walk west and north to Imil.
+do Talk to the old man in bed in the first house, then go to the sanctum and talk to the children.
+do Go back to the old man's house.
+do Take the Empty Bottle from the chest there. You'll need it.
+
+step mia loose
+place Mercury Lighthouse
+done ev.73
+hours 6.34
+got were joined by Mia
+goal Follow Mia into the Mercury Lighthouse.
+nudge She's stuck behind a statue. You can Move what she can't.
+do Go to the lighthouse by Imil and use Move on the statue at the door.
+do Beat the lizard man inside, and go on after her.
+do Upstairs, Move another statue out of her way, and she'll join you.
+
+step saturos loose
+place Mercury Lighthouse
+done ev.80
+hours 7.97
+got beat Saturos at the top of the lighthouse
+goal Climb to the top of the Mercury Lighthouse.
+nudge Cast Ply on the big statue to walk on water: three jumps from each platform. Look behind waterfalls too.
+do Push loose pipes into the gaps to stop the jets, and go under the pipes by the stairs.
+do Push a statue onto the button to open the door, then drop through the hole to the giant statue. Cast Ply on it.
+do Take the middle door and cross by the glowing platforms. Of the next three waterfalls, walk into the middle one.
+do Fix the three pipes on the right to fill the room, then cross it and go up.
+do Use the jets to slide the trapped statue into the hole, and put it on the button below.
+do If you're stuck near the top, there's a statue to Move or a waterfall with a door behind. Cast Ply on the last statue.
+do Save first. Saturos burns everyone: put Ivan and Mia on the outside, and use Mercury Djinn.
+
+step cure-tret
+place Kolima Forest
+done ev.45
+hours 8.38
+got healed Tret and freed Kolima
+goal Take the healing water to Tret.
+nudge It's flowing at the foot of the lighthouse now. You need something to carry it in.
+bring Empty Bottle, from the old couple's house in Imil.
+do Use the Empty Bottle on the fountain at the foot of the lighthouse.
+do Go back through Bilibin Cave, Bilibin and the barricade to Kolima Forest.
+do On the way, a tree has fallen in the river by the barricade. Step in the water and Move it to save someone.
+do Cross the forest again, stand before Tret's face and use the Hermes' Water.
+
+# ---------------------------------------------------------- the silk road
+
+step force loose
+place Fuchin Temple
+done ev.93
+hours 9.19
+got learned to use Force at Fuchin Temple
+goal Cross Kolima Bridge and visit Fuchin Temple.
+nudge Read the old master's mind. His test is behind the waterfall at the foot of the steps.
+do Lord McCoy has a reward for you in Bilibin. Then go past Kolima to the bridge, and south.
+do Mind Read the master at the top, then go to the waterfall cave.
+do Ride the log on the left. Hop round to the left side, go up, and take the dark room's stairs down.
+do Ride and roll logs until you find the Dragon's Eye. Put it in the dragon statue above the dark room.
+do Now a path shows in the dark. Follow it, and take the Orb of Force from the chest.
+do Retreat, and go back to the master.
+
+step mogall
+place Mogall Forest
+done ev.9e
+hours 9.84
+got beat the Killer Ape in Mogall Forest
+goal Find the way through Mogall Forest.
+nudge Equip the Orb of Force. Hit a hollow stump with it, and go the way the ape runs.
+do The wrong exit brings you back where you were. The right one is where the ape goes.
+do In a clearing with several stumps, try each. Some only lead to treasure.
+do Rocks stop the logs from rolling. Move the rock first.
+do Save when you see a lone stump at the south end. The big ape can stop you casting, so lead with Djinn.
+
+step xian
+place Xian
+done at.19
+hours 10.16
+got reached Altin
+goal Go west by way of Xian, and find a way past the mountains.
+nudge The road west is blocked by boulders. There's another way round, up north in Altin.
+do Xian has good weapons. In the dojo, stand on the white line and use Force on the log.
+do Leave Xian and go north-west, between the mountains, to the Alpine Crossing.
+do The south road is blocked, so take the north one to Altin.
+
+step altin-first
+place Altin
+done ev.fd
+hours 10.49
+got beat the first water statue
+goal Altin is flooded. Catch the statue that's doing it.
+nudge It hides in a cave when it sees you. Follow it in.
+do Climb down the ladder by the inn and walk south until the statue runs.
+do Follow it into the mine and corner it. Fire works best.
+do Now anyone can use Frost, with the jewel it drops. Freeze the puddle to get out.
+
+step altin-second
+place Altin
+done ev.fe
+hours 10.9
+got drained the upper mine
+goal There are more statues in the mine. Find the next.
+nudge The water in town has dropped, and there's a mine door below the sanctum.
+do Take the door with rails leading in, and follow the rails through two rooms to a big flooded hall.
+do Go up the left side to the mine cart, and hit the switch by the arrow on the right.
+do Get in the cart. It jumps the gap to the statue.
+
+step altin-third
+place Altin
+done ev.107
+hours 11.38
+got drained the town of Altin
+goal One more statue is flooding the mine.
+nudge Go back to the first room of the mine. A door that was under water is open now.
+do Take that door and the ladder down. Follow the rails left to a switch, flip it, and ride the cart.
+do Go left, take the path south, and go through.
+do Freeze the puddle on the left, then jump across from the ladder.
+do In the next hall, freeze the puddle up the north path, and reach the cart from above.
+do Climb the ladder on the left to flip the switch, ride again, and climb down to the statue.
+
+step hydros
+place Altin
+done ev.109
+hours 12.12
+got beat the Hydros Statue
+goal Find what's behind the flood, at the bottom of the mine.
+nudge The lowest door in town is dry now. A big stump stands behind a sign about falling rocks.
+do Shop in Altin first. Then go in by the lowest door, and take the right-hand rails.
+do In the cart hall, Move the stump one left, freeze the puddles, flip the switch up the ladder, and ride.
+do Freeze the two puddles on the left and cross over them to the far door.
+do Go left, then south. Climb the middle path past the sign, and use Force on the stump.
+do Go down through the hole and climb down the broken rails. Save.
+do Fire hurts the big statue. It leaves the Lifting Gem in a chest.
+
+step lama
+place Lama Temple
+done ev.95
+hours 12.36
+got learned Reveal from Master Hama
+goal Leave by the far side of the mine, for Lama Temple.
+nudge You can Lift the boulders that blocked you in the mine.
+bring Lifting Gem, equipped. It's in the chest the Hydros Statue left.
+do From the lowest mine door, follow the rails to the split, and Lift the boulder there.
+do Take the middle path, Lift the next one, and go out.
+do In Lama Temple, go into the building on the left, and Ivan will learn Reveal.
+do Someone's trapped at the Alpine Crossing to the east. Use Reveal and Lift there to save him. It's worth it.
+
+step desert
+place Lamakan Desert
+done ev.10a
+hours 13.09
+got beat the Manticore
+goal Cross the Lamakan Desert.
+nudge Use Reveal inside every ring of stones. Some hide water to cool you off.
+do Walk on dark rock when you can. Only the light sand heats you up.
+do Go north, then left, from one ring to the next. Not all of them are friendly.
+do Head north on the next map too, then left, and down the long strip of rock to the way out.
+do Run across the streams of sand from as far up as you can.
+do Use Reveal on a sandfall to find a cave. After it go north, left across three streams, and down the ladder.
+do Save before you Reveal the next sandfall. Use Mercury Djinn, not fire.
+
+# ------------------------------------------------------- kalay to tolbi
+
+step kalay loose
+place Kalay
+done ev.112
+hours 13.34
+got heard about Hammet in Kalay
+goal Take Ivan home, to the palace in Kalay.
+nudge Kalay is west of the desert, over two bridges. The palace is at the north end.
+do Go into the palace. The guards know Ivan.
+do You can walk home from here: Vale and Vault are just north, and Reveal and Lift open new caves in both.
+
+step ticket
+place Kalay Docks
+done ev.a7
+hours 13.58
+got boarded the ship to Tolbi
+goal Get aboard the ship to Tolbi.
+nudge It won't leave without the tour group. They're dawdling at the inn in Kalay.
+bring 600 coins for the ticket.
+do Buy a Boat Ticket at Kalay Docks, south-west of town.
+do Go back to the inn in Kalay and talk to the innkeeper, from behind the counter.
+do Walk out of town, and the tour group sets off.
+do Go to the docks and give your ticket to the man by the ship.
+
+step anchor
+place The ship
+done ev.125
+hours 13.82
+got found the captain's lucky charm
+goal Find out why the ship isn't leaving.
+nudge The captain has lost his lucky charm. One of the sailors knows more than he says.
+do Talk to the captain, then go through the cabin to the front of the ship.
+do Follow the two fighters down to the captain.
+do Use Mind Read on the sailor who looks guilty.
+do Climb the mast, look in the barrel at the top, and take the anchor to the captain.
+
+step kraken
+place The ship
+done ev.12b
+hours 14.31
+got beat the Kraken
+goal Protect the rowers all the way across.
+nudge After each fight, ask a passenger to take an oar. Keep your Djinn ready for the last one.
+do Go below deck to set off. There are four attacks.
+do After each, pick a passenger and go back down with them.
+do Heal before you go up the fourth time. Fire hurts the Kraken most.
+do If the ship drifts to a small island, you can look round, or just sail on.
+
+step tolbi
+place Tolbi
+done ev.16b
+hours 14.64
+got learned that Lord Babi is missing
+goal Go to the palace in Tolbi.
+nudge Pick your last rower and you'll land. Tolbi is the big town by the docks.
+do Throw your Lucky Medals in the fountain for good equipment.
+do The path on the left side of town goes up to the palace.
+do Go up the middle stairs and along the hall on the second floor. Iodem is running the search.
+
+step altmiller
+place Altmiller Cave
+done ev.162
+hours 15.37
+got brought Babi his medicine
+goal Find Lord Babi in Altmiller Cave.
+nudge It's north-west of Tolbi. It's dark, so use Reveal. Somebody's there, even if you can't see them.
+do Go west from Tolbi, then north over the bridges. Follow the cave to the door at the end.
+do Go left and down, then left and north, to an outline on the floor. Talk to it, and note the colours it says.
+do In the next dark room, go along the south wall to the far right, then north.
+do Roll the pillars into a path, with Frost to hold one in place. Then left, over the rocks, and down.
+do In the stone room, Reveal shows the true colours. Turn them as he said: blue, green, white, yellow, red.
+do When the wheel spins, turn the colour it stops on. Take the Mystic Draught back to him.
+
+step colosso
+place Tolbi
+done ev.150 | ev.16f
+hours 16.26
+got fought in Colosso
+goal Enter Colosso, the great tournament in Tolbi.
+nudge Your friends can cheer from the stands, and use their powers to clear your way.
+do Go up to the main gate of the arena, at the top of town.
+do You choose where each friend stands. Leave Move, Frost, Force or Growth where it would clear the path.
+do Run each course fast. The best equipment is in the chests on the way.
+do Alone against the fighters, use Djinn first, then summon. Heal before you're at half.
+do Losing doesn't end the game.
+
+step babi
+place Tolbi
+done ev.16f
+hours 16.43
+got heard what Lord Babi wants
+goal See Lord Babi in his throne room.
+nudge Get out of bed first. He's upstairs.
+do Go out of the room and up the stairs.
+do Take your friends' equipment back from Isaac afterwards.
+
+step iodem
+place Gondowan Passage
+done ev.1a0
+hours 16.59
+got set off with Iodem
+goal Meet Iodem at Gondowan Passage.
+nudge It's the bridge south of Tolbi.
+do Follow Babi down to his room first, and ask for the black ball by his bed. It lets you hide in shadows.
+do A side trip: that ball gets you into Lunpa's fortress to free Hammet. Go east through Gondowan Cave, back to Kalay and north.
+do When you're ready, talk to Iodem at the bridge.
+
+# --------------------------------------------------------------- gondowan
+
+step suhalla
+place Suhalla Desert
+done ev.1b7
+hours 17.32
+got beat the Storm Lizard
+goal Cross the Suhalla Desert.
+nudge Whirlwinds block the way. Walk in, and quickly cast Douse.
+bring Douse Drop, equipped, or Mia.
+do In Suhalla, see the soldiers in the building at the lower right, then go south into the desert.
+do Take the left path. At the wide part with three ways on, take the right one.
+do On the next map, take the middle one. The others have treasure.
+do Save at the cliffs, then go down the ladder. A big whirlwind chases you: Douse it.
+do Earth attacks and summons work best.
+
+step carry
+place Venus Lighthouse
+done box.38
+hours 17.89
+got got the Carry Stone
+goal Look in the lighthouse on the way to Lalivero.
+nudge The door at the front isn't the way up, but there's something to find. Reveal the wall with the pattern.
+do Go through the gate north-east of the desert. Slide down the cliffs and climb the vines, going right.
+do At the lighthouse, use Reveal by the patterned wall in the middle for hidden stairs.
+do Take the Carry Stone and equip it.
+do Go through the back door, then left. Carry the block over the edge, and Reveal more stairs.
+do Talk to the great statue upstairs. The lights on the floor are a map of a way you'll take later.
+
+step babi-lighthouse
+place Babi Lighthouse
+done ev.189 | ev.185
+hours 18.62
+got opened the red door under Babi Lighthouse
+goal The real way in is under Babi Lighthouse, north of Lalivero.
+nudge In Lalivero, shop for the best equipment there is. Then look for ladders at the building site.
+bring Carry Stone, from the front part of the Venus Lighthouse.
+do Go north from Lalivero to the building site. Past the first part there's a ladder on the left.
+do Inside, Move the pillar one space left and come back up. Push the pillar in the box off the second ladder.
+do Go down it, Move the pillar, jump across and up. Grow the small plant, climb, slide down, and go in.
+do Slide into the hole, then go left up two sets of stairs and slide down the north side.
+do Round the corner, use Reveal by the big door for a button.
+
+step ruins
+place Tunnel Ruins
+done ev.184
+hours 19.52
+got found the real way into the lighthouse
+goal Get through the ruins to the Venus Lighthouse.
+nudge Open the door again with Reveal. Pillars with yellow tops are stepping stones: line them up, then walk over.
+do Go south and down. Put both pillars side by side, one space from the right wall, and cross above.
+do Each room is the same idea: Move the pillars below, then go back up and jump over them.
+do Use Whirlwind on overgrown walls. Frost and Douse work on hollow pillars, if you come that way.
+do Where there are scales, Carry blocks onto the near side to lift the far one.
+do For the five coloured statues, use Mind Read on each. They tell you where the others stand.
+
+step venus
+place Venus Lighthouse
+done ev.1a7
+hours 21.96
+got won the battle on the Venus Lighthouse
+goal Climb the Venus Lighthouse, and stop Saturos and Menardi.
+nudge Sandfalls hide doors, just like the waterfalls did. Run across sand with B held.
+do Take the middle door. Carry the block into the gap, and run across the sand to the right-hand ledge.
+do Put the track pieces in the holes, so the light runs from the statue to the door.
+do Each button you step on turns on a sandfall. When one starts, go back and ride it.
+do The maze of sand on the left side hides the Gaia Blade, the best sword for Isaac.
+do The last track: ignore the left side, and build the path up the right.
+do The slide into the pit is the point of no return. Rest, save in a new slot, and finish side trips first.
+do Beat Menardi first, and keep summons for a second fight right after.
+
+step sail
+place Lalivero
+done ev.1bb
+hours 22.2
+got set sail
+goal Go to the ship in Lalivero.
+nudge The building in the top left corner of town has a dock behind it.
+do Talk to everyone if you like. There's no hurry now.
+do Go through the guarded building and to the end of the jetty.
+do Use the Black Orb there.
+
+# ------------------------------------------------------------------ after
+
+finished You've finished Golden Sun. The story goes on in The Lost Age.

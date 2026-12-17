@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 3);
+    assert_eq!(walkthroughs().len(), 4);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -169,4 +169,45 @@ fn zero_mission_follows_upgrades_and_bosses() {
     // the pirates take your suit, and the story goes on
     assert_eq!(at(w, &zero(0, 0, 0, &[0x1e, 0x25, 0x27, 0x41])), "sneak");
     assert_eq!(w.spot(&zero(0, 0, 0, &[0x4b])), Spot::Finished);
+}
+
+/// Golden Sun on the world map with these events, places and chests.
+fn golden(events: &[u32], places: &[u32], chests: &[u32]) -> Snapshot {
+    let bits = |on: &[u32], len: usize| {
+        let mut b = vec![0u8; len];
+        for e in on {
+            b[(e / 8) as usize] |= 1 << (e % 8);
+        }
+        b
+    };
+    Snapshot(vec![
+        (0x8400, vec![2, 0]),
+        (0x8070, bits(places, 8)),
+        (0x8140, bits(events, 0x40)),
+        (0x8220, bits(chests, 8)),
+    ])
+}
+
+#[test]
+fn golden_sun_follows_the_towns() {
+    let w = walkthrough_for("AGSE").expect("Golden Sun has a guide");
+    let mut title = golden(&[], &[], &[]);
+    title.0[0].1 = vec![0, 0];
+    assert_eq!(w.spot(&title), Spot::NotPlaying);
+    assert_eq!(at(w, &golden(&[], &[], &[])), "storm");
+    assert_eq!(at(w, &golden(&[1], &[0], &[])), "sanctum");
+    let past_goma = [0, 2, 8];
+    assert_eq!(at(w, &golden(&[0x55], &past_goma, &[])), "kolima");
+    // the lighthouse before the tree: the tree still comes next
+    let lighthouse_first = [0x55, 0x2b, 0x73, 0x80];
+    assert_eq!(
+        at(w, &golden(&lighthouse_first, &[0, 2, 8, 0xb], &[])),
+        "tret"
+    );
+    assert_eq!(at(w, &golden(&[0x44], &[0, 2, 8, 0xb], &[])), "imil");
+    // Fuchin Temple's test can be skipped
+    assert_eq!(at(w, &golden(&[0x44, 0x45, 0x9e], &[0], &[])), "xian");
+    assert_eq!(at(w, &golden(&[0x1b7], &[0], &[])), "carry");
+    assert_eq!(at(w, &golden(&[0x1b7], &[0], &[0x38])), "babi-lighthouse");
+    assert_eq!(w.spot(&golden(&[0x1bb], &[0], &[])), Spot::Finished);
 }
