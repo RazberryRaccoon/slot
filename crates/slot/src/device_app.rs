@@ -16,6 +16,8 @@ const MIN_FRAME: Duration = Duration::from_millis(12);
 
 const STEP_TIMEOUT: Duration = Duration::from_millis(12);
 
+const DOZE_STEP: Duration = Duration::from_millis(100);
+
 const LOG_SYNC: Duration = Duration::from_secs(1);
 
 pub fn run() {
@@ -135,9 +137,12 @@ pub fn run() {
     let (mut repeats, mut shown_at) = (0u32, None::<Instant>);
     let mut stages = Stages::default();
     let mut bottom_blank = false;
+    let mut stalls = slot::stall::StallLog::default();
     loop {
+        let slept = Instant::now();
         pacer.wait();
         let began = Instant::now();
+        let doing = frontend.app().doing();
         input.steer_with_stick(frontend.app().left_stick_dpad());
         frontend.advance(&mut input);
         frontend.set_ds_touch(input.touch());
@@ -160,6 +165,13 @@ pub fn run() {
             frontend.stop();
             return;
         }
+        // Nobody can see a frame with the lid shut, so none are drawn: the battery keeps what they
+        // would have cost, and the lid is still looked at ten times a second.
+        if drawn && frontend.dozing() {
+            std::thread::sleep(DOZE_STEP);
+            continue;
+        }
+        let updated = Instant::now();
         let late = frontend.step_emulator(pacer.period(), STEP_TIMEOUT);
         let stepped = Instant::now();
         frontend.render(&mut compositor, window);
@@ -182,6 +194,16 @@ pub fn run() {
             return;
         }
         let swap_took = swap.elapsed();
+        let parts = [
+            ("sleep", began - slept),
+            ("update", updated - began),
+            ("game", stepped - updated),
+            ("draw", swap - stepped),
+            ("screen", swap_took),
+        ];
+        if let Some(line) = stalls.note(doing, &parts).filter(|_| drawn) {
+            eprintln!("{line}, at {:.0} s", slot::boot_time::ms() / 1000.0);
+        }
         let bottom_began = Instant::now();
         if let Some(pass) = ds.as_ref() {
             let power = frontend.ds_frame().map(|_| frontend.screen_power());

@@ -34,6 +34,8 @@ use crate::link_screen::{LinkSprites, Sprite};
 use crate::link_start::{LinkFail, LinkStep};
 use crate::session::Session;
 
+/// The longest step a moving cart takes in one frame: two frames of time.
+const MOVING_STEP_S: f32 = 0.034;
 const DOZE_TIMEOUT: Duration = Duration::from_secs(180);
 
 const ALERT_INK: [u8; 3] = [0xf0, 0xb4, 0x3c];
@@ -1541,7 +1543,16 @@ impl Frontend {
         self.session.feed(events, now);
         let dt = self.last.elapsed().as_secs_f32();
         self.last = Instant::now();
-        self.session.update(dt);
+        // A cart going in or out is drawn to be watched. After a held-up frame it goes on from
+        // where it was, instead of jumping past the part that was missed.
+        let moving = matches!(
+            self.session.app().phase(),
+            Phase::Inserting { .. } | Phase::Ejecting { .. }
+        );
+        self.session.update(match moving {
+            true => dt.min(MOVING_STEP_S),
+            false => dt,
+        });
     }
 
     pub fn gallery_decodes(&self) -> usize {
@@ -1618,6 +1629,11 @@ impl Frontend {
         self.start.elapsed().as_millis() as Millis
     }
 
+    /// The lid is shut and the screen is dark.
+    pub fn dozing(&self) -> bool {
+        matches!(self.session.app().phase(), Phase::Doze { .. })
+    }
+
     pub fn powering_off(&self) -> bool {
         self.session.app().ready_to_power_off()
     }
@@ -1656,7 +1672,7 @@ impl Frontend {
     pub fn stop(&mut self) {
         self.session.app_mut().end_server();
         self.session.app_mut().flush_resume();
-        self.session.app_mut().settle_saves();
+        self.session.app_mut().settle_all();
         self.session.app_mut().clear_loading_mark();
     }
 }

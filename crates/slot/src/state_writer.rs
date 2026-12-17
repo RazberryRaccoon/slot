@@ -39,7 +39,7 @@ impl StateWriter {
     }
 
     pub fn save(&self, root: &Path, state: &SlotState) {
-        if !self.threaded {
+        if !self.threaded || slot_store::write_at_once() {
             return write(root, state, &self.failing);
         }
         let (lock, wake) = &*self.shared;
@@ -53,11 +53,21 @@ impl StateWriter {
     }
 
     pub fn flush(&self) {
-        let (lock, wake) = &*self.shared;
-        let mut q = lock.lock().unwrap_or_else(|e| e.into_inner());
-        while q.next.is_some() || q.busy {
-            q = wake.wait(q).unwrap_or_else(|e| e.into_inner());
-        }
+        wait(&self.shared);
+    }
+
+    /// The same wait, for a thread that mustn't write before this is done.
+    pub fn flusher(&self) -> impl FnOnce() + Send + 'static {
+        let shared = self.shared.clone();
+        move || wait(&shared)
+    }
+}
+
+fn wait(shared: &Shared) {
+    let (lock, wake) = &**shared;
+    let mut q = lock.lock().unwrap_or_else(|e| e.into_inner());
+    while q.next.is_some() || q.busy {
+        q = wake.wait(q).unwrap_or_else(|e| e.into_inner());
     }
 }
 

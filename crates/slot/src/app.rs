@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Condvar, Mutex};
 
 use slot_gfx::{Canvas, GameLayout, Sizing, OUT_H, OUT_W, WHOLE_TEXTURE};
 use slot_input::{Action, Btn, RawEvent, MENU_DOUBLE_TAP_MS, MUTE_CHORD_MS};
@@ -669,6 +669,11 @@ pub struct App {
     cart_turn_guard: Millis,
     /// How long each game has been played (`Saves/play_log.txt`).
     play_log: slot_store::PlayLog,
+    play_writer: crate::play_writer::PlayWriter,
+    /// A save state on its way to the card.
+    state_push: Option<StatePush>,
+    /// Settings were queued while a closing game's were being written.
+    queued_in_eject: std::cell::Cell<bool>,
     /// The game being played now and seconds not yet written to the log.
     play_clock: Option<(Platform, String, f64)>,
     /// Prototype cart backs: GBA back, Game Boy back, their silhouettes, their sides.
@@ -1252,6 +1257,9 @@ impl App {
             cart_turn: None,
             cart_turn_guard: 0,
             play_log: slot_store::PlayLog::default(),
+            play_writer: crate::play_writer::PlayWriter::spawn(),
+            state_push: None,
+            queued_in_eject: std::cell::Cell::new(false),
             play_clock: None,
             cart_back: None,
             hltb: slot_store::HltbTable::default(),
@@ -1584,7 +1592,7 @@ impl App {
         self.state.cart = None;
         self.state.cart_platform = None;
         self.name_pending = true;
-        self.persist_soon();
+        self.persist();
         let (Some(root), Some(platform)) = (&self.root, platform) else {
             return;
         };
@@ -2723,14 +2731,14 @@ impl App {
     fn note_shelf(&mut self) {
         self.note_collection();
         let Some(cart) = self.shelf().carts.get(self.shelf().index) else {
-            return self.persist_soon();
+            return self.persist();
         };
         self.state.shelf_cart = Some(Recent {
             platform: cart.platform,
             stem: cart.stem.clone(),
         });
         self.state.shelf = Some(self.rack_key(self.shelves[self.shelf_at].0));
-        self.persist_soon();
+        self.persist();
     }
 
     fn note_collection(&mut self) {
@@ -4232,6 +4240,20 @@ impl App {
         self.shelf_clock = slot_ui::Printed::new(face, w);
     }
 
+    /// What's on the screen, in a word, for the log.
+    pub fn doing(&self) -> &'static str {
+        match &self.phase {
+            Phase::Shelf => "the shelf",
+            Phase::Inserting { .. } => "a cart going in",
+            Phase::Ejecting { .. } => "a cart coming out",
+            Phase::Playing { .. } if self.in_game_menu.is_some() => "the game menu",
+            Phase::Playing { .. } => "play",
+            Phase::Polaroids { .. } => "the states album",
+            Phase::QuickMenu { .. } => "the menu",
+            _ => "something else",
+        }
+    }
+
     pub fn phase(&self) -> &Phase {
         &self.phase
     }
@@ -5306,7 +5328,7 @@ impl App {
     }
 
     pub fn repair(&mut self) {
-        self.settle_saves();
+        self.settle_all();
         if let Some(power) = &mut self.power {
             power.repair_card();
         }
@@ -5329,7 +5351,7 @@ impl App {
     }
 
     pub fn restart(&mut self) {
-        self.settle_saves();
+        self.settle_all();
         self.drop_ble();
         if let Some(power) = &mut self.power {
             power.restart();
@@ -6239,7 +6261,7 @@ impl App {
     }
 
     pub fn poweroff(&mut self) {
-        self.settle_saves();
+        self.settle_all();
         self.drop_ble();
         if let Some(power) = &mut self.power {
             power.poweroff();
@@ -6877,9 +6899,7 @@ impl App {
             .mark_milestone(cart.platform.hardware(), &cart.stem, id, secs);
         self.ra_progress.borrow_mut().clear();
         if let Some(root) = &self.root {
-            if let Err(e) = slot_store::write_play_log(root, &self.play_log) {
-                eprintln!("slot: play log: {e}");
-            }
+            self.play_writer.save(root, &self.play_log);
         }
     }
 
@@ -6898,7 +6918,11 @@ impl App {
             .filter(|a| !a.unlocked && a.measured_percent > 0.0)
             .map(|a| (a.id, a.measured_percent))
             .collect();
-        ra.store().set_measured(game, &progress);
+        let store = ra.store().clone();
+        // off the drawing thread: this runs as the menu opens
+        let _ = std::thread::Builder::new()
+            .name("slot-measured".into())
+            .spawn(move || store.set_measured(game, &progress));
         self.ra_progress.borrow_mut().clear();
     }
 
@@ -7444,7 +7468,7 @@ impl App {
                 true => up(*level, 1, max),
                 false => level.saturating_sub(1),
             };
-            self.persist_soon();
+            self.persist();
             return;
         }
         if row == QuickRow::Brightness {
@@ -7862,7 +7886,7 @@ impl App {
         let (shown, now) = (self.hud_value(kind, value), self.now());
         self.hud.show(kind, shown, self.muted(), now);
         if unmuted && !moved {
-            self.persist_soon();
+            self.persist();
         }
         true
     }
@@ -7876,7 +7900,7 @@ impl App {
         };
         if dim != s.dim {
             self.state.dim = dim;
-            self.persist_soon();
+            self.persist();
             return;
         }
         let to = match brighter {
@@ -7900,7 +7924,7 @@ impl App {
             power.set_backlight(value + 1);
         }
         if moved {
-            self.persist_soon();
+            self.persist();
         }
         moved
     }
@@ -7929,7 +7953,7 @@ impl App {
         *self.muted_mut() = muted;
         self.hud
             .show(HudKind::Volume, self.output_volume(), muted, now);
-        self.persist_soon();
+        self.persist();
     }
 
     fn hud_value(&self, kind: HudKind, value: u8) -> u8 {
@@ -8065,6 +8089,7 @@ impl App {
         }
         self.lock_kid_on_close();
         self.take_eject_write(false);
+        self.take_state_push();
         if self.name_pending && self.shelf_platform.face.is_some() {
             self.name_pending = false;
             self.shelf_named = Some(self.now());
@@ -8671,20 +8696,11 @@ impl App {
         self.persist();
     }
 
+    /// Queue the settings for the card. Never waits: a card write can take a third of a second,
+    /// and this runs on the thread that draws. `settle_saves` waits before power off.
     fn persist(&self) {
-        let Some(root) = self.root.as_ref().filter(|_| self.server.is_none()) else {
-            return;
-        };
-        self.state_writer.flush();
-        let written = write_slot_state(root, &self.state);
-        if let Err(e) = &written {
-            eprintln!("slot: slot.state: {e}");
-        }
-        self.card_writes.wrote("slot.state", &written);
-    }
-
-    fn persist_soon(&self) {
         if let Some(root) = self.root.as_ref().filter(|_| self.server.is_none()) {
+            self.queued_in_eject.set(self.eject_write.is_some());
             self.state_writer.save(root, &self.state);
         }
     }
@@ -11426,9 +11442,7 @@ impl App {
         self.play_log
             .add_play(platform, &stem, whole as u64, unix, month.as_deref());
         if let Some(root) = &self.root {
-            if let Err(e) = slot_store::write_play_log(root, &self.play_log) {
-                eprintln!("slot: play log: {e}");
-            }
+            self.play_writer.save(root, &self.play_log);
         }
     }
 
@@ -12263,7 +12277,12 @@ impl App {
         if !self.on_shelf() {
             return;
         }
-        self.settle_saves();
+        // the last game's save must be down before a game is read; nothing else is worth a wait
+        self.take_eject_write(true);
+        self.settle_state_push();
+        if let Some(h) = self.pending_save.take() {
+            let _ = h.join();
+        }
         let at = self.shelf().index;
         let Some((cart, platform)) = self.shelf_mut().carts.get_mut(at).map(|c| {
             c.read_header();
@@ -12338,9 +12357,13 @@ impl App {
         };
     }
 
+    /// Take the game's state and save now, and write them while the screen closes. Anything still
+    /// being written is waited for on the writing thread, so the closing animation never is.
     fn flush_eject(&mut self, stem: &str) {
-        self.settle_saves();
+        self.take_eject_write(true);
+        let earlier = self.pending_save.take();
         let (Some(root), Some(snapshot)) = (&self.root, &self.snapshot) else {
+            self.pending_save = earlier;
             return;
         };
         let began = std::time::Instant::now();
@@ -12352,8 +12375,7 @@ impl App {
             }
         };
         let got = began.elapsed();
-        self.state_writer.flush();
-        let flushed = began.elapsed();
+        let flush = self.state_writer.flusher();
         let (root, platform, core, stem, slot) = (
             root.clone(),
             self.platform,
@@ -12363,6 +12385,11 @@ impl App {
         );
         let card_writes = self.card_writes.clone();
         let write = move || {
+            if let Some(h) = earlier {
+                let _ = h.join();
+            }
+            flush();
+            let flushed = began.elapsed();
             let written = persist::eject(
                 &root,
                 platform,
@@ -12406,6 +12433,10 @@ impl App {
             if h.join().unwrap_or(false) {
                 self.state.cart = None;
                 self.state.cart_platform = None;
+                // the two writers may have landed in either order: the last word is the newest
+                if self.queued_in_eject.take() {
+                    self.persist();
+                }
             }
         }
     }
@@ -14941,6 +14972,7 @@ impl App {
             return;
         };
         self.persist();
+        self.state_writer.flush();
         self.server = Some(ServerSession::open(root, self.server_net.clone()));
     }
 
@@ -16897,8 +16929,16 @@ impl App {
         self.now().saturating_sub(self.dozed_at) >= timeout
     }
 
+    /// Everything on the card, play time included: for power off, restart and leaving slot.
+    pub fn settle_all(&mut self) {
+        self.flush_play();
+        self.settle_saves();
+        self.play_writer.flush();
+    }
+
     pub fn settle_saves(&mut self) {
         self.take_eject_write(true);
+        self.settle_state_push();
         self.state_writer.flush();
         self.shot_writer.flush();
         if let Some(h) = self.pending_save.take() {
@@ -16907,8 +16947,12 @@ impl App {
     }
 
     fn autosave(&mut self) {
+        // a slow card is still on the last one: try again soon rather than hold the game up
+        let busy = self.pending_save.as_ref().is_some_and(|h| !h.is_finished());
+        if busy && !slot_store::write_at_once() {
+            return;
+        }
         self.autosave_at = self.now() + AUTOSAVE_MS;
-        self.state_writer.flush();
         if let Some(h) = self.pending_save.take() {
             let _ = h.join();
         }
@@ -16990,6 +17034,9 @@ impl App {
         let (Some(root), Some(cart)) = (&self.root, self.seated()) else {
             return None;
         };
+        if let Some(push) = &self.state_push {
+            push.wait();
+        }
         Some(StateRing::new(root, self.platform, self.core, cart))
     }
 
@@ -17398,6 +17445,7 @@ impl App {
     }
 
     fn save_state(&mut self) {
+        self.settle_state_push();
         let (Some(ring), Some(snapshot)) = (self.ring(), &self.snapshot) else {
             return;
         };
@@ -17410,17 +17458,51 @@ impl App {
             return;
         };
         let thumb = snapshot.thumb().unwrap_or_default();
-        let stamp = free_stamp(&stamps_of(&ring), self.wall_secs());
-        let evicted = doomed(&ring);
-        let pushed = ring.push(&state, &thumb, &stamp);
-        self.card_writes.wrote("save state", &pushed);
-        if let Err(e) = pushed {
-            eprintln!("slot: save: {e}");
-            return;
+        let now = self.wall_secs();
+        self.state_push = Some(StatePush::start(move || {
+            let stamp = free_stamp(&stamps_of(&ring), now);
+            let evicted = doomed(&ring);
+            ring.push(&state, &thumb, &stamp)?;
+            Ok(PendingUndo::Save { stamp, evicted })
+        }));
+        if let Some(push) = self
+            .state_push
+            .as_ref()
+            .filter(|_| slot_store::write_at_once())
+        {
+            push.wait();
+            self.take_state_push();
         }
-        self.has_states = true;
-        self.hud.toast(Toast::StateSaved, self.now());
-        self.pending = Some((PendingUndo::Save { stamp, evicted }, self.now()));
+    }
+
+    fn settle_state_push(&mut self) {
+        if let Some(push) = &self.state_push {
+            push.wait();
+            self.take_state_push();
+        }
+    }
+
+    /// Say a state is saved once it really is on the card.
+    fn take_state_push(&mut self) {
+        let Some(done) = self.state_push.as_ref().and_then(StatePush::take) else {
+            return;
+        };
+        self.state_push = None;
+        let wrote = done
+            .as_ref()
+            .map(|_| ())
+            .map_err(|e| std::io::Error::new(e.kind(), e.to_string()));
+        self.card_writes.wrote("save state", &wrote);
+        match done {
+            Ok(undo) => {
+                self.has_states = true;
+                self.hud.toast(Toast::StateSaved, self.now());
+                if self.seated().is_some() {
+                    self.pending = Some((undo, self.now()));
+                }
+            }
+            Err(e) => eprintln!("slot: save: {e}"),
+        }
     }
 
     pub fn undo_available(&self, now: Millis) -> bool {
@@ -17547,6 +17629,7 @@ impl App {
     }
 
     pub fn undo(&mut self, now: Millis) {
+        self.settle_state_push();
         if !self.undo_available(now) {
             self.pending = None;
             return;
@@ -17758,6 +17841,40 @@ fn system_secs() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0)
+}
+
+/// A save state being written away from the thread that draws, so the game never waits on it.
+struct StatePush(Arc<(Mutex<Option<std::io::Result<PendingUndo>>>, Condvar)>);
+
+impl StatePush {
+    fn start(write: impl FnOnce() -> std::io::Result<PendingUndo> + Send + 'static) -> Self {
+        let shared = Arc::new((Mutex::new(None), Condvar::new()));
+        let theirs = shared.clone();
+        let job = move || {
+            let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(write))
+                .unwrap_or_else(|_| Err(std::io::Error::other("the writer panicked")));
+            *theirs.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(done);
+            theirs.1.notify_all();
+        };
+        if let Err(e) = std::thread::Builder::new()
+            .name("slot-save-state".into())
+            .spawn(job)
+        {
+            *shared.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(Err(e));
+        }
+        StatePush(shared)
+    }
+
+    fn wait(&self) {
+        let mut done = self.0 .0.lock().unwrap_or_else(|e| e.into_inner());
+        while done.is_none() {
+            done = self.0 .1.wait(done).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+
+    fn take(&self) -> Option<std::io::Result<PendingUndo>> {
+        self.0 .0.lock().unwrap_or_else(|e| e.into_inner()).take()
+    }
 }
 
 fn doomed(ring: &StateRing) -> Option<(String, Vec<u8>, Vec<u8>)> {

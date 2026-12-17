@@ -256,6 +256,31 @@ letter jump, another shelf, a cart turned, a page opened or closed, a setting ch
 nothing is silent, and so are a running game's buttons. Both have their own volume (Quiet / Normal /
 Loud) on top of the console's.
 
+## 10. Keeping it smooth (and how to find a hiccup)
+**Nothing the player does waits for the SD card.** One safe write takes about a third of a second on a
+real card (slot makes the card finish before it calls a write done), and the thread that draws also
+paces the game, so waiting there freezes the picture *and* the sound. Every regular write goes through
+a thread of its own: settings, favorites and the last shelf (`state_writer.rs`), play time
+(`play_writer.rs`, once a minute), save states (`StatePush` in `app.rs`; "State saved" shows once it
+really is on the card), the closing save (`flush_eject`), achievement unlocks and progress
+(`slot-ra/src/store.rs`). Power off, restart and updates call `App::settle_all`, which waits for all of
+them. `crates/slot/tests/slow_card.rs` runs slot on a pretend card that takes 400 ms per write and
+fails if anything holds a frame up: **add to it when you add something that saves.** (Other tests write
+at once, through `WRITE_AT_ONCE`, because they read the file straight after.)
+
+**The closing and opening animations** go on from where they were after a held-up frame instead of
+skipping the part that was missed (`MOVING_STEP_S` in `frontend.rs`).
+
+**`Logs/slot.log` names every hiccup:** `slot: stall: 392 ms during play (sleep 2, update 380, game 1,
+draw 4, screen 5)`. `update` = slot's own work, `game` = waiting for the emulator, `draw` = making the
+picture, `screen` = handing it to the panel. At the end of each game: `slot: audio: N dropped, M
+starved` (48,000 samples are one second).
+
+**Battery.** `slot: battery: gauge 97%, Full, 4.18 V` is logged whenever the reading changes. The
+percentage comes from the charger chip's own gauge, which can stop a few percent short; when the chip
+says it has finished charging, slot shows 100%. With the lid shut slot draws nothing until it powers
+off. The start of the log says how the processor picks its speed (`cpu ... at ... offers ...`).
+
 ## Card files at a glance (this fork's)
 | File | Made by | Holds |
 |---|---|---|

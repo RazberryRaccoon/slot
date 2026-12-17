@@ -26,6 +26,7 @@ pub mod core_picker;
 #[cfg(unix)]
 pub mod crash;
 pub mod play_time;
+pub mod play_writer;
 pub mod ui_mark;
 pub mod what_now;
 #[cfg(not(unix))]
@@ -74,6 +75,7 @@ pub mod server;
 pub mod session;
 pub mod shot_loader;
 pub mod shot_writer;
+pub mod stall;
 pub mod state_writer;
 pub mod studio;
 pub mod studio_faces;

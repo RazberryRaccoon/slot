@@ -36,6 +36,7 @@ pub fn link_port_lock() -> MutexGuard<'static, ()> {
 }
 
 pub fn tmp_root_with_carts(stems: &[&str]) -> TempDir {
+    slot_store::WRITE_AT_ONCE.store(true, std::sync::atomic::Ordering::Relaxed);
     let d = tmp_root();
     for stem in stems {
         let mut rom = vec![0u8; 0x100];
@@ -502,6 +503,7 @@ impl Platform for StubPlatform {
 }
 
 pub fn clocked(root: &Path) {
+    slot_store::WRITE_AT_ONCE.store(true, std::sync::atomic::Ordering::Relaxed);
     let mut s = slot_store::read_slot_state(root);
     s.clock_set = true;
     write_slot_state(root, &s).expect("write slot.state");

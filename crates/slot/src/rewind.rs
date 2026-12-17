@@ -121,7 +121,8 @@ impl RewindThread {
     }
 
     pub fn push(&self, state: Vec<u8>) {
-        let _ = self.tx.send(Msg::Push(state));
+        // When the worker is behind, this step back in time is skipped: the game doesn't wait.
+        let _ = self.tx.try_send(Msg::Push(state));
     }
 
     pub fn pop(&self) -> Option<Vec<u8>> {

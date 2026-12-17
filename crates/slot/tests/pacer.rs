@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use slot::pacer::Pacer;
 
@@ -94,4 +94,36 @@ mod locked {
         let now = v + PERIOD * 100 + ms(2.0);
         assert_eq!(p.plan(now), Some(v + PERIOD * 101 - WORK - MARGIN));
     }
+}
+
+/// A card write or a busy moment stalls one frame. Once it's over, the frames after it must go
+/// on at the panel's pace: the stall must not come back when it leaves the work window.
+#[test]
+fn one_long_frame_is_not_slept_through_again() {
+    let period = Duration::from_micros(16_742);
+    let mut p = Pacer::fixed(period);
+    let start = Instant::now();
+    let mut now = start;
+    p.lock_to(start);
+    let mut longest = Duration::ZERO;
+    for frame in 0..200u32 {
+        let work = match frame {
+            20 => Duration::from_millis(380),
+            _ => Duration::from_millis(5),
+        };
+        let began = p.plan(now).unwrap().max(now);
+        if frame > 20 {
+            longest = longest.max(began - now);
+        }
+        let ready = began + work;
+        let n = (ready - start).as_nanos() / period.as_nanos() + 1;
+        let shown = start + Duration::from_nanos((n * period.as_nanos()) as u64);
+        p.swapped_after(work, true, period);
+        p.lock_to(shown);
+        now = shown;
+    }
+    assert!(
+        longest < period,
+        "slept {longest:?} after the stall was over"
+    );
 }

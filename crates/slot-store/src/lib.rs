@@ -33,7 +33,7 @@ mod stamp;
 mod walkthrough;
 mod zone;
 
-pub use atomic::{atomic_write, sweep_temps};
+pub use atomic::{atomic_write, sweep_temps, write_at_once, SLOW_CARD_MS, WRITE_AT_ONCE};
 pub use bindings::{
     read_carousel, read_controls, read_shortcuts, write_carousel, write_controls, write_shortcuts,
     Binding, CarouselAction, CarouselKeys, Controls, Device, GameButton, Modifier, Shortcut,

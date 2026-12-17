@@ -5,7 +5,25 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 static SEQ: AtomicU64 = AtomicU64::new(0);
 
+/// See `write_at_once`.
+#[doc(hidden)]
+pub static WRITE_AT_ONCE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The writers finish before they return, for the tests that look at what was saved.
+#[doc(hidden)]
+pub fn write_at_once() -> bool {
+    WRITE_AT_ONCE.load(Ordering::Relaxed)
+}
+
+/// How much slower to make every write, for the tests that check nothing waits on the card.
+#[doc(hidden)]
+pub static SLOW_CARD_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let slow = SLOW_CARD_MS.load(Ordering::Relaxed);
+    if slow > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(slow));
+    }
     let tmp = temp_path(path);
     match write_then_rename(&tmp, path, bytes) {
         Ok(()) => {}

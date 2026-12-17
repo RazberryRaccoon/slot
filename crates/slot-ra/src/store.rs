@@ -132,6 +132,8 @@ impl Store {
 
     /// Note a game's counting achievements' progress (replacing its earlier line).
     pub fn set_measured(&self, game: u32, progress: &[(u32, f32)]) {
+        static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _one = ONE.lock();
         let path = self.dir.join("measured.txt");
         let text = std::fs::read_to_string(&path).unwrap_or_default();
         let mut lines: Vec<String> = text
@@ -148,7 +150,7 @@ impl Store {
         }
         let mut body = lines.join("\n");
         body.push('\n');
-        if body.trim().is_empty() && !path.exists() {
+        if body == text || (body.trim().is_empty() && !path.exists()) {
             return;
         }
         let _ = self.write_atomic(&path, body.as_bytes());
@@ -208,7 +210,8 @@ impl Store {
             .unwrap_or_default()
     }
 
-    /// Note an unlock at once (fsynced): it must survive a dead battery.
+    /// Note an unlock at once: it must survive a dead battery. The game is running, so the wait
+    /// for the card (a third of a second) is left to a thread of its own.
     pub fn record_unlock(&self, u: &LocalUnlock) -> std::io::Result<()> {
         let have = self.local_unlocks();
         if have
@@ -223,7 +226,14 @@ impl Store {
             .append(true)
             .open(self.dir.join("unlocks.txt"))?;
         f.write_all(u.line().as_bytes())?;
-        f.sync_all()
+        let sync = f.try_clone()?;
+        match std::thread::Builder::new()
+            .name("slot-unlock-sync".into())
+            .spawn(move || sync.sync_all())
+        {
+            Ok(_) => Ok(()),
+            Err(_) => f.sync_all(),
+        }
     }
 
     /// The server has this unlock now.

@@ -68,7 +68,10 @@ impl Pacer {
             return self.last_return.map(|last| last + delay);
         };
         let mut earliest = now + self.work;
-        if let Some(aimed) = self.aimed {
+        // A long frame aims far ahead. Once it's over that aim means nothing, and holding on to it
+        // would sleep through the stall a second time.
+        let next = self.vblank_after(vblank, now);
+        if let Some(aimed) = self.aimed.filter(|at| *at <= next) {
             earliest = earliest.max(aimed + self.period / 2);
         }
         let target = self.vblank_after(vblank, earliest);

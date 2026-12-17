@@ -665,3 +665,19 @@ fn one_screen_has_no_bottom_backlight_to_switch() {
         .join("class/backlight/backlight-lcd0/bl_power")
         .exists());
 }
+
+#[test]
+fn a_finished_charge_reads_full_even_where_the_gauge_stops_short() {
+    let read = |capacity: &str, status: &str| {
+        let d = sysfs_with("255", capacity, Some(status));
+        platform(&d).battery().map_or(0, |b| b.percent)
+    };
+    assert_eq!(read("97", "Full"), 100);
+    assert_eq!(read("97", "Charging"), 97, "not until the charger says so");
+    assert_eq!(read("97", "Discharging"), 97);
+    assert_eq!(
+        read("40", "Full"),
+        40,
+        "too far off to be the gauge's rounding"
+    );
+}

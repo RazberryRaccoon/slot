@@ -103,6 +103,7 @@ pub struct DevicePlatform {
     backlight: Option<Backlight>,
     max_brightness: u32,
     battery: Option<PathBuf>,
+    battery_said: std::cell::Cell<Option<(u8, Charge)>>,
     rtc: Option<PathBuf>,
     motor: Option<Motor>,
     led: Option<Led>,
@@ -172,6 +173,7 @@ impl DevicePlatform {
             backlight,
             max_brightness,
             battery,
+            battery_said: std::cell::Cell::new(None),
             rtc,
             motor,
             led,
@@ -222,11 +224,12 @@ impl DevicePlatform {
             None => "no motor".to_string(),
         };
         format!(
-            "backlight {} (0 to {}), battery {}, {}, {motor}",
+            "backlight {} (0 to {}), battery {}, {}, {motor}, {}",
             backlight,
             self.max_brightness,
             name(&self.battery, "no battery"),
             name(&self.rtc, "no rtc"),
+            cpu_speed(&self.sysfs),
         )
     }
 }
@@ -479,6 +482,31 @@ fn read_number(path: &Path) -> Option<u32> {
     fs::read_to_string(path).ok()?.trim().parse().ok()
 }
 
+/// The charger ends on voltage and current; the percentage is the gauge's own count, which can
+/// stop a little short and stay there. Once the charger calls it full, it's full.
+pub fn charged_percent(gauge: u8, charge: Charge) -> u8 {
+    const NEARLY: u8 = 90;
+    match charge {
+        Charge::Full if gauge >= NEARLY => 100,
+        _ => gauge,
+    }
+}
+
+/// How the processor picks its speed, for the log.
+fn cpu_speed(sysfs: &Path) -> String {
+    let dir = sysfs.join("devices/system/cpu/cpufreq/policy0");
+    let of = |name: &str| {
+        fs::read_to_string(dir.join(name)).map_or_else(|_| "?".into(), |t| t.trim().to_string())
+    };
+    format!(
+        "cpu {} at {} (of {}), offers {}",
+        of("scaling_governor"),
+        of("scaling_cur_freq"),
+        of("scaling_max_freq"),
+        of("scaling_available_governors")
+    )
+}
+
 fn charge_at(dir: &Path) -> Charge {
     let Ok(text) = fs::read_to_string(dir.join("status")) else {
         return Charge::Unknown;
@@ -599,11 +627,20 @@ impl Platform for DevicePlatform {
 
     fn battery(&self) -> Option<Battery> {
         let dir = self.battery.as_ref()?;
-        let percent = read_number(&dir.join("capacity"))?;
-        Some(Battery {
-            percent: percent.min(100) as u8,
-            charge: charge_at(dir),
-        })
+        let gauge = read_number(&dir.join("capacity"))?.min(100) as u8;
+        let charge = charge_at(dir);
+        let battery = Battery {
+            percent: charged_percent(gauge, charge),
+            charge,
+        };
+        if self.battery_said.replace(Some((gauge, charge))) != Some((gauge, charge)) {
+            let volts = read_number(&dir.join("voltage_now")).unwrap_or(0);
+            eprintln!(
+                "slot: battery: gauge {gauge}%, {charge:?}, {:.2} V",
+                f64::from(volts) / 1e6
+            );
+        }
+        Some(battery)
     }
 
     fn charge(&self) -> Charge {
