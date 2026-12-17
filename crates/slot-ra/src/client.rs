@@ -763,6 +763,51 @@ pub struct CoreMemory<'a> {
     pub save_ram: Option<(*mut u8, usize)>,
 }
 
+/// The running game's memory, read by RetroAchievements' addresses; no account needed. The
+/// core it was made from must outlive it.
+pub struct MemoryView(*mut c_void);
+
+impl MemoryView {
+    pub fn new(mem: &CoreMemory, console_id: u32) -> Option<MemoryView> {
+        let regions = regions_of(mem, console_id);
+        (!regions.is_null()).then_some(MemoryView(regions))
+    }
+
+    /// `len` bytes from `addr`, or nothing when the core doesn't show all of them.
+    pub fn read(&self, addr: u32, len: u32) -> Option<Vec<u8>> {
+        let mut out = vec![0u8; len as usize];
+        let got = unsafe { ffi::slot_ra_regions_read(self.0, addr, out.as_mut_ptr(), len) };
+        (got == len).then_some(out)
+    }
+}
+
+impl Drop for MemoryView {
+    fn drop(&mut self) {
+        unsafe { ffi::slot_ra_regions_free(self.0) };
+    }
+}
+
+fn regions_of(mem: &CoreMemory, console_id: u32) -> *mut c_void {
+    if let Ok(mut f) = FALLBACK.lock() {
+        *f = [(0, 0); 4];
+        if let Some((p, n)) = mem.save_ram {
+            f[0] = (p as usize, n);
+        }
+        if let Some((p, n)) = mem.system_ram {
+            f[2] = (p as usize, n);
+        }
+    }
+    let map = ffi::MemoryMap {
+        descriptors: mem.map.as_ptr(),
+        num_descriptors: mem.map.len() as u32,
+    };
+    let mmap = match mem.map.is_empty() {
+        true => ptr::null(),
+        false => &map as *const _,
+    };
+    unsafe { ffi::slot_ra_regions_new(mmap, core_memory, console_id) }
+}
+
 pub struct Ra {
     client: NonNull<ffi::rc_client_t>,
     shared: Arc<Shared>,
@@ -908,24 +953,7 @@ impl Ra {
     /// Point rc_client at the running core's memory. Call after the ROM loads, before
     /// `load_game`; the pointers must stay valid until `unload_game`.
     pub fn attach_memory(&self, mem: &CoreMemory, console_id: u32) -> bool {
-        if let Ok(mut f) = FALLBACK.lock() {
-            *f = [(0, 0); 4];
-            if let Some((p, n)) = mem.save_ram {
-                f[0] = (p as usize, n);
-            }
-            if let Some((p, n)) = mem.system_ram {
-                f[2] = (p as usize, n);
-            }
-        }
-        let map = ffi::MemoryMap {
-            descriptors: mem.map.as_ptr(),
-            num_descriptors: mem.map.len() as u32,
-        };
-        let mmap = match mem.map.is_empty() {
-            true => ptr::null(),
-            false => &map as *const _,
-        };
-        let regions = unsafe { ffi::slot_ra_regions_new(mmap, core_memory, console_id) };
+        let regions = regions_of(mem, console_id);
         let old = self.shared.regions.swap(regions, Ordering::AcqRel);
         if !old.is_null() {
             unsafe { ffi::slot_ra_regions_free(old) };

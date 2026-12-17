@@ -646,6 +646,10 @@ impl Session {
                     .then(|| crate::achievements::rom_hash(&root, platform, &stem, &rom))
                     .flatten();
                 launch("achievements hash");
+                let guide = (platform == Platform::Gba && player.is_none())
+                    .then(|| slot_store::header_code(&rom))
+                    .flatten()
+                    .and_then(|code| slot_store::walkthrough_for(&code));
                 Loaded {
                     opened,
                     rom,
@@ -656,6 +660,7 @@ impl Session {
                     resume,
                     switched,
                     ra_hash,
+                    guide,
                 }
             })
             .ok();
@@ -697,6 +702,15 @@ impl Session {
         if let Some(((hash, console), ra)) = watch {
             emu.watch_achievements(ra, console, hash);
         }
+        let guide = loaded
+            .guide
+            .filter(|_| self.app.hints_on())
+            .zip(crate::achievements::console(loaded.platform));
+        self.app.set_what_now(guide.map(|(guide, console)| {
+            let tap = crate::what_now::Tap::new(guide);
+            emu.watch_memory(console, tap.clone());
+            (guide, tap)
+        }));
         if sav_unread {
             emu.refuse_save_ram();
         }
@@ -758,6 +772,8 @@ struct Loaded {
     switched: bool,
     /// The ROM's RetroAchievements hash, when signed in.
     ra_hash: Option<String>,
+    /// The game's "What now?" guide, when slot has one.
+    guide: Option<&'static slot_store::Walkthrough>,
 }
 
 struct Opening {

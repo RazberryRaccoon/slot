@@ -21,6 +21,8 @@ pub enum QuickRow {
     GbColourCorrection,
     Game,
     ResumePowerOn,
+    /// The shelf's on/off switch for the "What now?" hints.
+    Hints,
     Rewind,
     GbPalette,
     Theme,
@@ -124,6 +126,8 @@ pub enum QuickRow {
     Blending,
     Guide,
     Achievements,
+    /// The pause menu's "What now?" page.
+    WhatNow,
     ScGuide,
     Network,
     Wifi,
@@ -151,7 +155,7 @@ pub enum QuickRow {
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 137 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 139 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -164,6 +168,7 @@ impl QuickRow {
         QuickRow::GbColourCorrection,
         QuickRow::Game,
         QuickRow::ResumePowerOn,
+        QuickRow::Hints,
         QuickRow::Rewind,
         QuickRow::GbPalette,
         QuickRow::Theme,
@@ -267,6 +272,7 @@ impl QuickRow {
         QuickRow::Blending,
         QuickRow::Guide,
         QuickRow::Achievements,
+        QuickRow::WhatNow,
         QuickRow::ScGuide,
         QuickRow::Network,
         QuickRow::Wifi,
@@ -456,7 +462,7 @@ impl QuickRow {
         QuickRow::GbStretch,
     ];
 
-    pub const GAME: [QuickRow; 7] = [
+    pub const GAME: [QuickRow; 8] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Rewind,
@@ -464,13 +470,15 @@ impl QuickRow {
         QuickRow::LeftStick,
         QuickRow::ResumeInsert,
         QuickRow::ResumePowerOn,
+        QuickRow::Hints,
     ];
 
-    pub const PLAY: [QuickRow; 10] = [
+    pub const PLAY: [QuickRow; 11] = [
         QuickRow::Resume,
         QuickRow::UndoSave,
         QuickRow::UndoLoad,
         QuickRow::UndoReset,
+        QuickRow::WhatNow,
         QuickRow::States,
         QuickRow::Screenshots,
         QuickRow::Guide,
@@ -545,7 +553,8 @@ impl QuickRow {
             | QuickRow::Rumble
             | QuickRow::LeftStick
             | QuickRow::ResumeInsert
-            | QuickRow::ResumePowerOn => &QuickRow::GAME,
+            | QuickRow::ResumePowerOn
+            | QuickRow::Hints => &QuickRow::GAME,
             QuickRow::Wallpaper
             | QuickRow::WallpaperTint
             | QuickRow::Theme
@@ -586,6 +595,7 @@ impl QuickRow {
             | QuickRow::Screenshots
             | QuickRow::Guide
             | QuickRow::Achievements
+            | QuickRow::WhatNow
             | QuickRow::Settings
             | QuickRow::ExitGame => &QuickRow::PLAY,
             QuickRow::PlayScreen | QuickRow::PlayGameplay | QuickRow::PlayControls => {
@@ -716,6 +726,7 @@ impl QuickRow {
             QuickRow::Game => "Gameplay",
             QuickRow::ResumeInsert => "Resume on Insert",
             QuickRow::ResumePowerOn => "Resume on Power On",
+            QuickRow::Hints => "What Now? Hints",
             QuickRow::Rewind => "Rewind",
             QuickRow::GbPalette => "Palette",
             QuickRow::Theme => "Theme",
@@ -733,6 +744,7 @@ impl QuickRow {
             QuickRow::Screenshots => "Screenshots",
             QuickRow::Guide => "Guide",
             QuickRow::Achievements => "Achievements",
+            QuickRow::WhatNow => "What Now?",
             QuickRow::Settings => "Settings",
             QuickRow::ExitGame => "Exit Game",
             QuickRow::General => "Shelf",
@@ -848,6 +860,7 @@ impl QuickRow {
                 | QuickRow::Screenshots
                 | QuickRow::Guide
                 | QuickRow::Achievements
+                | QuickRow::WhatNow
                 | QuickRow::Settings
                 | QuickRow::ExitGame
                 | QuickRow::PlayScreen
@@ -1015,10 +1028,11 @@ pub enum QuickValue {
     GbaShelf,
     GbcShelf,
     GbShelf,
+    HintReady,
 }
 
 impl QuickValue {
-    pub const ALL: [QuickValue; 63] = [
+    pub const ALL: [QuickValue; 64] = [
         QuickValue::Speed1_5,
         QuickValue::Speed2,
         QuickValue::Speed3,
@@ -1082,6 +1096,7 @@ impl QuickValue {
         QuickValue::GbaShelf,
         QuickValue::GbcShelf,
         QuickValue::GbShelf,
+        QuickValue::HintReady,
     ];
 
     pub const LEVELS: [QuickValue; 16] = [
@@ -1147,6 +1162,7 @@ impl QuickValue {
             QuickValue::GbaShelf => "GBA",
             QuickValue::GbcShelf => "GBC",
             QuickValue::GbShelf => "GB",
+            QuickValue::HintReady => "A hint is ready",
             QuickValue::Low => "25%",
             QuickValue::Medium => "45%",
             QuickValue::High => "65%",
@@ -1238,6 +1254,7 @@ const GAME_SCRIM: f32 = 0.8;
 pub(crate) const TYPE_DROP: f32 = 4.0;
 pub(crate) const LEGEND_Y: f32 = 427.0;
 pub(crate) const DIM_INK: [u8; 3] = [0x9a, 0x9a, 0xa4];
+pub(crate) const GOLD: [u8; 3] = [0xf0, 0xc4, 0x4c];
 const DESCRIPTION_PX: f32 = 16.0;
 const DESCRIPTION_GAP: f32 = 8.0;
 const PANEL_GAP: f32 = 12.0;
@@ -1289,6 +1306,19 @@ pub fn quick_pointer_face() -> UndoFace {
         w: w as u32,
         h: h as u32,
     }
+}
+
+/// "What Now?" when a hint is ready: gold, so it catches the eye without getting in the way.
+pub fn hint_label_face() -> UndoFace {
+    quick_text_face(QuickRow::WhatNow.label(), GOLD)
+}
+
+/// ... and its "A hint is ready", smaller.
+pub fn hint_value_face() -> UndoFace {
+    let full = quick_text_face(QuickValue::HintReady.text(), GOLD);
+    let (w, h) = (full.w * 3 / 5, full.h * 3 / 5);
+    let rgba = crate::art::cover_rgba(&full.rgba, full.w, full.h, w, h).unwrap_or_default();
+    UndoFace { rgba, w, h }
 }
 
 pub fn quick_value_face(text: &str, lit: bool) -> UndoFace {
@@ -1376,6 +1406,19 @@ pub fn quick_legend_faces(ink: [u8; 3]) -> [UndoFace; 8] {
 /// "Y Peek", for the Achievements page's hidden story milestones.
 pub fn peek_legend(ink: [u8; 3]) -> UndoFace {
     with_hint(button_face(ButtonLegend::Y), "Peek", Some(ink), false)
+}
+
+/// "A Show" and "Y Hint is wrong", for the What now? page.
+pub fn what_now_legends(ink: [u8; 3]) -> [UndoFace; 2] {
+    [
+        with_hint(button_face(ButtonLegend::A), "Show", Some(ink), false),
+        with_hint(
+            button_face(ButtonLegend::Y),
+            "Hint is wrong",
+            Some(ink),
+            false,
+        ),
+    ]
 }
 
 pub fn picking_legend_faces(ink: [u8; 3]) -> [UndoFace; 8] {
@@ -1722,6 +1765,8 @@ pub struct QuickMenuFaces {
     pub legend: [(TexId, u32); 8],
     pub legend_light: [(TexId, u32); 8],
     pub descriptions: [(TexId, u32, u32); 2],
+    /// "What Now?" and "A hint is ready" in gold.
+    pub hint: Option<[(TexId, u32, u32); 2]>,
 }
 
 pub struct QuickMenu<'a> {
@@ -1790,7 +1835,14 @@ impl QuickMenu<'_> {
             let y = quick_row_top_at(self.canvas, row, self.row, self.hidden) + TYPE_DROP;
             let lit = row == self.row;
             let mut label_end = QUICK_LABEL_X;
-            if let Some(&(tex, w, h)) = faces.labels.get(row.index()).map(|l| &l[lit as usize]) {
+            let hint = faces
+                .hint
+                .filter(|_| self.values[row.index()] == Some(QuickValue::HintReady));
+            let label = match hint {
+                Some([gold, _]) => Some(gold),
+                None => faces.labels.get(row.index()).map(|l| l[lit as usize]),
+            };
+            if let Some((tex, w, h)) = label {
                 let x = match row.centred() {
                     true => self.canvas.centred(main_w as f32),
                     false => QUICK_LABEL_X - pad,
@@ -1828,6 +1880,7 @@ impl QuickMenu<'_> {
                     .bound
                     .and_then(|b| b.get(row.index()).copied().flatten())
                     .map(|c| c[lit as usize]),
+                QuickRow::WhatNow => hint.map(|h| h[1]),
                 _ => self.values[row.index()]
                     .and_then(|v| faces.values.get(v.index()))
                     .map(|v| v[lit as usize]),
@@ -1835,6 +1888,11 @@ impl QuickMenu<'_> {
             let Some((tex, w, h)) = value else {
                 continue;
             };
+            if let (QuickRow::WhatNow, Some(_)) = (row, hint) {
+                let (x, up) = (right - w as f32 + pad * 0.6, (MENU_H - h) as f32 / 2.0);
+                push(out, tex, x, y + up, w, h);
+                continue;
+            }
             let room = right - label_end - QUICK_VALUE_GAP;
             let s = (room / (w as f32 - 2.0 * pad)).clamp(VALUE_MIN_SCALE, 1.0);
             let (sw, sh) = (w as f32 * s, h as f32 * s);
@@ -1943,6 +2001,8 @@ fn scrolls(page: &[QuickRow]) -> bool {
         &QuickRow::GENERAL,
         &QuickRow::PLAY_SCREEN,
         &QuickRow::SYSTEM,
+        &QuickRow::PLAY,
+        &QuickRow::GAME,
     ]
     .contains(&page)
 }
@@ -1956,9 +2016,11 @@ pub fn legend_y(canvas: Canvas) -> f32 {
 }
 
 fn visible(canvas: Canvas, page: &[QuickRow]) -> usize {
-    match page == QuickRow::PLAY_SCREEN {
-        true => PANEL_VISIBLE,
-        false => visible_rows(canvas),
+    match page {
+        p if p == QuickRow::PLAY_SCREEN => PANEL_VISIBLE,
+        // these fit one more before they need to scroll
+        p if p == QuickRow::PLAY || p == QuickRow::GAME => visible_rows(canvas) + 1,
+        _ => visible_rows(canvas),
     }
 }
 

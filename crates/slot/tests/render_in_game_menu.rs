@@ -461,3 +461,120 @@ fn the_achievements_page_renders_over_the_game() {
         "B goes back to the menu"
     );
 }
+
+/// "What now?" from the pause menu: the gold row, the three levels, and reporting a hint. The
+/// memory is a made-up save two dungeons into the story.
+#[test]
+fn the_what_now_page_renders_over_the_game() {
+    let Ok(surface) = HeadlessSurface::new() else {
+        return;
+    };
+    let Ok(mut c) = Compositor::new(&surface) else {
+        return;
+    };
+    let d = tmp_root_with_carts(&["Emerald", "Minish"]);
+    clocked(d.path());
+    let rom = common::rom_path(&d, "Minish");
+    let mut bytes = std::fs::read(&rom).unwrap();
+    bytes[0xac..0xb0].copy_from_slice(b"BZME");
+    std::fs::write(&rom, bytes).unwrap();
+    // two hours in, and on this same step since ten minutes in
+    std::fs::write(
+        d.path().join("Saves/play_log.txt"),
+        "GBA/Minish\tseconds=7200\tsessions=2\n",
+    )
+    .unwrap();
+    std::fs::write(
+        d.path().join("Saves/guide_steps.txt"),
+        "GBA\tMinish\tshoe-minish\t600\n",
+    )
+    .unwrap();
+    std::fs::write(d.path().join("Saves/hltb.txt"), "GBA/Minish\tmain=15.5\n").unwrap();
+    let mut f = Frontend::boot(Box::new(SimPlatform::at(d.path().to_path_buf())));
+    f.upload_faces(&mut c);
+    let mut input = Script(VecDeque::new());
+    run_for(&mut f, &mut input, 0.5);
+    if f.app().selected_stem() != Some("Minish") {
+        tap(&mut f, &mut input, Btn::Right);
+        run_for(&mut f, &mut input, 1.0);
+    }
+    tap(&mut f, &mut input, Btn::A);
+    run_for(&mut f, &mut input, 4.0);
+    let tapped = f
+        .app()
+        .what_now()
+        .expect("the game has a guide")
+        .tap()
+        .clone();
+    for _ in 0..3 {
+        tapped.put(common::minish_two_dungeons_in());
+        run_for(&mut f, &mut input, 0.1);
+    }
+    let step = f.app().what_now().and_then(|w| w.step()).map(|s| &s.id[..]);
+    assert_eq!(step, Some("shoe-minish"));
+    tap(&mut f, &mut input, Btn::Menu);
+    run_for(&mut f, &mut input, 0.5);
+    assert_eq!(
+        f.app().quick_value(QuickRow::WhatNow),
+        Some(slot_ui::QuickValue::HintReady)
+    );
+    composed(&mut f, &mut c, "what-now-row");
+    tap(&mut f, &mut input, Btn::Down);
+    assert_eq!(f.app().in_game_menu(), Some(QuickRow::WhatNow));
+    tap(&mut f, &mut input, Btn::A);
+    run_for(&mut f, &mut input, 0.3);
+    let goal = composed(&mut f, &mut c, "what-now-goal");
+    tap(&mut f, &mut input, Btn::A);
+    run_for(&mut f, &mut input, 0.3);
+    let nudge = composed(&mut f, &mut c, "what-now-nudge");
+    assert_ne!(goal, nudge, "A showed the nudge");
+    tap(&mut f, &mut input, Btn::A);
+    run_for(&mut f, &mut input, 0.3);
+    let steps = composed(&mut f, &mut c, "what-now-steps");
+    assert_ne!(nudge, steps, "A again showed the steps");
+    tap(&mut f, &mut input, Btn::Y);
+    run_for(&mut f, &mut input, 0.3);
+    composed(&mut f, &mut c, "what-now-reported");
+    let report = std::fs::read_to_string(d.path().join("Saves/guide_reports.txt")).unwrap();
+    assert!(report.contains("step shoe-minish"), "{report}");
+    tap(&mut f, &mut input, Btn::B);
+    run_for(&mut f, &mut input, 0.3);
+    assert!(!f.app().what_now_open());
+    assert_eq!(f.app().in_game_menu(), Some(QuickRow::WhatNow));
+    // asked for already, so it isn't offered again
+    assert_eq!(f.app().quick_value(QuickRow::WhatNow), None);
+    composed(&mut f, &mut c, "what-now-row-after");
+    tap(&mut f, &mut input, Btn::Menu);
+    run_for(&mut f, &mut input, 0.3);
+
+    // a long route in a dungeon: it scrolls, and the last step can be reached
+    let mut deep = common::minish_two_dungeons_in();
+    for bit in [0x55c, 0x5c0 + 0x2e, 0x260 + 0x1d, 0x4] {
+        deep.0[1].1[0x25c + bit / 8] |= 1 << (bit % 8);
+    }
+    for bit in [4usize, 0x680 + 0x41] {
+        deep.0[1].1[0x25c + bit / 8] |= 1 << (bit % 8);
+    }
+    for item in [0x13, 0x14, 0x15, 0x17, 0x42, 0x46, 4] {
+        deep.0[1].1[0xf2 + item / 4] |= 1 << (item % 4 * 2);
+    }
+    for _ in 0..3 {
+        tapped.put(deep.clone());
+        run_for(&mut f, &mut input, 0.1);
+    }
+    let step = f.app().what_now().and_then(|w| w.step()).map(|s| &s.id[..]);
+    assert_eq!(step, Some("pow-minish-key"));
+    tap(&mut f, &mut input, Btn::Menu);
+    run_for(&mut f, &mut input, 0.3);
+    tap(&mut f, &mut input, Btn::Down);
+    tap(&mut f, &mut input, Btn::A);
+    tap(&mut f, &mut input, Btn::Down);
+    tap(&mut f, &mut input, Btn::A);
+    run_for(&mut f, &mut input, 0.3);
+    composed(&mut f, &mut c, "what-now-long");
+    for _ in 0..6 {
+        tap(&mut f, &mut input, Btn::Down);
+    }
+    run_for(&mut f, &mut input, 0.3);
+    composed(&mut f, &mut c, "what-now-long-end");
+}

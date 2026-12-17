@@ -38,6 +38,7 @@ mod shell;
 mod shot_viewer;
 mod silhouette;
 mod slot_chrome;
+mod what_now_page;
 #[cfg(feature = "nds")]
 pub use box_screen::BoxScreen;
 pub mod hand;
@@ -136,13 +137,14 @@ pub use polaroids::{
 pub use power_menu::{heading_face, menu_detail_face, menu_face, PowerChoice, MENU_PAD};
 pub use quick_menu::{
     add_legend, clock_legend_faces, core_button_legends, delete_legends, draw_menu_ground,
-    fetch_choice_legends, fetch_legends, fetch_skip_legend, link_button_legends, peek_legend,
-    picking_legend_faces, print_stop_legend, prompt_legends, quick_description_face,
-    quick_label_face, quick_legend_faces, quick_placeholder_face, quick_pointer_face,
-    quick_row_top, quick_row_top_at, quick_scroll, quick_value_face, quick_warning_value_face,
-    quick_window, repair_legends, small_prompt_legends, studio_legend, update_legends,
-    visible_rows, MenuGround, QuickMenu, QuickMenuFaces, QuickRow, QuickScroll, QuickValue,
-    StudioGlyph, QUICK_EDGE, QUICK_LABEL_X, QUICK_PITCH, QUICK_VISIBLE,
+    fetch_choice_legends, fetch_legends, fetch_skip_legend, hint_label_face, hint_value_face,
+    link_button_legends, peek_legend, picking_legend_faces, print_stop_legend, prompt_legends,
+    quick_description_face, quick_label_face, quick_legend_faces, quick_placeholder_face,
+    quick_pointer_face, quick_row_top, quick_row_top_at, quick_scroll, quick_value_face,
+    quick_warning_value_face, quick_window, repair_legends, small_prompt_legends, studio_legend,
+    update_legends, visible_rows, what_now_legends, MenuGround, QuickMenu, QuickMenuFaces,
+    QuickRow, QuickScroll, QuickValue, StudioGlyph, QUICK_EDGE, QUICK_LABEL_X, QUICK_PITCH,
+    QUICK_VISIBLE,
 };
 pub use rebuild::{headline_face, rebuild_count_face, rebuild_title_face, RebuildScreen};
 pub use receipt::{receipt_blank, receipt_face, ReceiptText};
@@ -172,3 +174,5 @@ pub use sticker::{
     DS_CREDITS, DS_STICKER_H, DS_STICKER_W, HOME, ORIGIN, STICKER_H, STICKER_W,
 };
 pub use toast::{toast_box, toast_face, toast_face_text, toast_rect, Toast};
+
+pub use what_now_page::{what_now_face, what_now_max_top, WhatNowBody, WhatNowView};

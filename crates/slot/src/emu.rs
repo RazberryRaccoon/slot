@@ -88,6 +88,8 @@ enum Cmd {
     Reset,
     /// Watch this game for RetroAchievements: (client, RA console id, ROM hash).
     Achievements(Arc<slot_ra::Ra>, u32, String),
+    /// Copy parts of the game's memory for "What now?": (RA console id, what and where to).
+    Watch(u32, Arc<crate::what_now::Tap>),
 }
 
 struct Shared {
@@ -180,6 +182,11 @@ impl EmuHandle {
     /// the core's memory, loads the game's achievements and checks them every frame.
     pub fn watch_achievements(&self, ra: Arc<slot_ra::Ra>, console: u32, hash: String) {
         let _ = self.cmds.send(Cmd::Achievements(ra, console, hash));
+    }
+
+    /// Copy the parts of the game's memory "What now?" reads, twice a second.
+    pub fn watch_memory(&self, console: u32, tap: Arc<crate::what_now::Tap>) {
+        let _ = self.cmds.send(Cmd::Watch(console, tap));
     }
 
     pub fn refuse_save_ram(&self) {
@@ -567,6 +574,39 @@ impl Drop for EmuHandle {
     }
 }
 
+/// The core's memory as it announced it. mGBA only announces it once it has truly started (its
+/// first frame, or a state going in or out), which on a fresh start is after we ask, so a state
+/// taken and dropped here makes it. Without that, achievements watch the wrong memory.
+fn memory_map(core: &mut dyn RetroCore) -> Vec<slot_ra::MemoryDescriptor> {
+    if core.memory_map().is_empty() {
+        let _ = core.serialize();
+    }
+    core.memory_map()
+        .into_iter()
+        .map(|d| slot_ra::MemoryDescriptor {
+            flags: d.flags,
+            ptr: d.ptr,
+            offset: d.offset,
+            start: d.start,
+            select: d.select,
+            disconnect: d.disconnect,
+            len: d.len,
+            addrspace: std::ptr::null(),
+        })
+        .collect()
+}
+
+fn core_memory<'a>(
+    core: &mut dyn RetroCore,
+    map: &'a [slot_ra::MemoryDescriptor],
+) -> slot_ra::CoreMemory<'a> {
+    slot_ra::CoreMemory {
+        map,
+        system_ram: core.memory_region(2),
+        save_ram: core.memory_region(0),
+    }
+}
+
 struct Worker {
     frames: Arc<Frames>,
     shared: Arc<Shared>,
@@ -671,9 +711,19 @@ impl Worker {
         let mut cable_wait = Duration::ZERO;
         let mut ff = (0u32, 0u32, Duration::ZERO, Instant::now());
         let mut owed = 0u32;
+        // after `core`, so it's dropped before the memory it looks at
+        let mut watch = None;
+        let mut watched = Instant::now();
         while !self.shared.stop.load(Ordering::Relaxed) {
             for cmd in self.cmds.try_iter() {
-                self.apply(cmd, core.as_mut(), &mut transport, &mut cable, &link);
+                self.apply(
+                    cmd,
+                    core.as_mut(),
+                    &mut transport,
+                    &mut cable,
+                    &link,
+                    &mut watch,
+                );
             }
 
             if let Some(t) = transport.as_mut() {
@@ -898,6 +948,12 @@ impl Worker {
                 flush_outbound(&mut transport, &link);
                 self.publish(core.video_xrgb8888());
                 self.frame_done(served);
+                if let Some((view, tap)) = &watch {
+                    if watched.elapsed() >= crate::what_now::LOOK_EVERY {
+                        watched = Instant::now();
+                        tap.look(view);
+                    }
+                }
 
                 since_snapshot += 1;
                 if cable.is_some()
@@ -972,7 +1028,14 @@ impl Worker {
                         }
                         Wait::Request => {
                             for cmd in self.cmds.try_iter() {
-                                self.apply(cmd, core.as_mut(), &mut transport, &mut cable, &link);
+                                self.apply(
+                                    cmd,
+                                    core.as_mut(),
+                                    &mut transport,
+                                    &mut cable,
+                                    &link,
+                                    &mut watch,
+                                );
                             }
                             continue;
                         }
@@ -995,7 +1058,14 @@ impl Worker {
             }
         }
         for cmd in self.cmds.try_iter() {
-            self.apply(cmd, core.as_mut(), &mut transport, &mut cable, &link);
+            self.apply(
+                cmd,
+                core.as_mut(),
+                &mut transport,
+                &mut cable,
+                &link,
+                &mut watch,
+            );
         }
         // before the core (and the memory rc_client reads) goes away
         if let Some(ra) = self.shared.ra.lock().ok().and_then(|mut r| r.take()) {
@@ -1016,6 +1086,7 @@ impl Worker {
         transport: &mut Option<Box<dyn LinkChannel>>,
         cable: &mut Option<Cable>,
         link: &Link,
+        watch: &mut Option<(slot_ra::MemoryView, Arc<crate::what_now::Tap>)>,
     ) {
         match cmd {
             Cmd::Save(reply) => match core.serialize() {
@@ -1088,25 +1159,8 @@ impl Worker {
                 core.set_option(&key, &value);
             }
             Cmd::Achievements(ra, console, hash) => {
-                let map: Vec<slot_ra::MemoryDescriptor> = core
-                    .memory_map()
-                    .into_iter()
-                    .map(|d| slot_ra::MemoryDescriptor {
-                        flags: d.flags,
-                        ptr: d.ptr,
-                        offset: d.offset,
-                        start: d.start,
-                        select: d.select,
-                        disconnect: d.disconnect,
-                        len: d.len,
-                        addrspace: std::ptr::null(),
-                    })
-                    .collect();
-                let mem = slot_ra::CoreMemory {
-                    map: &map,
-                    system_ram: core.memory_region(2),
-                    save_ram: core.memory_region(0),
-                };
+                let map = memory_map(core);
+                let mem = core_memory(core, &map);
                 match ra.attach_memory(&mem, console) {
                     true => {
                         eprintln!("slot: achievements: watching ({} map entries)", map.len());
@@ -1116,6 +1170,13 @@ impl Worker {
                         }
                     }
                     false => eprintln!("slot: achievements: the core showed no memory"),
+                }
+            }
+            Cmd::Watch(console, tap) => {
+                let map = memory_map(core);
+                match slot_ra::MemoryView::new(&core_memory(core, &map), console) {
+                    Some(view) => *watch = Some((view, tap)),
+                    None => eprintln!("slot: what now: the core showed no memory"),
                 }
             }
             Cmd::Reset => {

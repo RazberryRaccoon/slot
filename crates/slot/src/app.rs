@@ -817,6 +817,10 @@ pub struct App {
     in_game_menu: Option<QuickRow>,
     /// The in-game menu's Achievements page, while it's open.
     ach_page: Option<crate::ach_page::AchPage>,
+    /// The running game's "What now?" guide, when it has one and the hints are on.
+    what_now: Option<crate::what_now::WhatNow>,
+    /// "A Show" and "Y Hint is wrong", each [dark, light].
+    what_now_legends: Option<[[(TexId, u32); 2]; 2]>,
     /// "Y Peek" for its footer, dark and light.
     ach_peek_legend: Option<[(TexId, u32); 2]>,
     footer: f32,
@@ -1373,6 +1377,8 @@ impl App {
             bezel_column: Vec::new(),
             in_game_menu: None,
             ach_page: None,
+            what_now: None,
+            what_now_legends: None,
             ach_peek_legend: None,
             footer: 0.0,
             footer_row: None,
@@ -2866,6 +2872,11 @@ impl App {
         if !self.has_achievement_list() || self.link_active() {
             hidden.push(QuickRow::Achievements);
         }
+        if self.what_now.is_none() || self.link_active() {
+            hidden.push(QuickRow::WhatNow);
+        }
+        // switched on the shelf: it decides whether the next game is watched at all
+        hidden.push(QuickRow::Hints);
         let offer = match self.undo_available(self.now()) {
             true => self.pending.as_ref().map(|(what, _)| what),
             false => None,
@@ -3030,6 +3041,8 @@ impl App {
             QuickRow::LeftStick => Some(QuickValue::flag(self.state.left_stick_dpad)),
             QuickRow::ResumeInsert => Some(QuickValue::flag(self.state.resume_insert)),
             QuickRow::ResumePowerOn => Some(QuickValue::flag(self.state.resume_power_on)),
+            QuickRow::Hints => Some(QuickValue::flag(self.state.what_now)),
+            QuickRow::WhatNow => self.hint_ready().then_some(QuickValue::HintReady),
             QuickRow::Rewind => Some(QuickValue::flag(self.state.rewind)),
             QuickRow::Recents => Some(if self.state.show_recents {
                 QuickValue::Show
@@ -6576,6 +6589,12 @@ impl App {
             (true, false) => self.ach_page = None,
             _ => {}
         }
+        if self.what_now_open() {
+            match row == QuickRow::WhatNow {
+                true => return self.what_now_input(action),
+                false => self.close_what_now(),
+            }
+        }
         let hidden = self.in_game_hidden();
         let hidden = &hidden[..];
         if row.binds() {
@@ -6614,6 +6633,7 @@ impl App {
             QuickRow::Screenshots => self.open_shots(),
             QuickRow::Guide => self.open_guide(),
             QuickRow::Achievements => self.open_achievements(),
+            QuickRow::WhatNow => self.open_what_now(),
             QuickRow::ExitGame => self.eject(),
             _ => {
                 if let Some(child) = row.child() {
@@ -6662,6 +6682,139 @@ impl App {
     /// The game's achievement list is loaded (from the server or the card's copy).
     fn has_achievement_list(&self) -> bool {
         self.ra.as_ref().is_some_and(|ra| ra.summary().total > 0)
+    }
+
+    /// Whether the next game's story is followed for hints (Settings > Gameplay, on the shelf).
+    pub fn hints_on(&self) -> bool {
+        self.state.what_now
+    }
+
+    /// The game that's starting has this guide (or none): called as its core is made.
+    pub fn set_what_now(
+        &mut self,
+        guide: Option<(
+            &'static slot_store::Walkthrough,
+            std::sync::Arc<crate::what_now::Tap>,
+        )>,
+    ) {
+        let cart = self
+            .seated_cart()
+            .map(|c| (c.platform.hardware(), c.stem.clone()));
+        self.what_now = guide.zip(cart).map(|((guide, tap), (platform, stem))| {
+            crate::what_now::WhatNow::new(
+                guide,
+                tap,
+                self.root.as_deref(),
+                platform.dir_name(),
+                &stem,
+            )
+        });
+    }
+
+    fn seated_play_secs(&self) -> u64 {
+        self.seated_cart().map_or(0, |c| self.seated_secs(c))
+    }
+
+    fn step_what_now(&mut self) {
+        if self.what_now.is_none() || self.in_game_menu.is_some() {
+            return;
+        }
+        let secs = self.seated_play_secs();
+        if let Some(w) = &mut self.what_now {
+            w.tick(secs);
+        }
+    }
+
+    fn hint_ready(&self) -> bool {
+        let secs = self.seated_play_secs();
+        self.what_now.as_ref().is_some_and(|w| w.hint_ready(secs))
+    }
+
+    fn open_what_now(&mut self) {
+        let Some(cart) = self.seated_cart().cloned() else {
+            return self.refuse();
+        };
+        let story = self.story(&cart);
+        let secs = self.seated_secs(&cart);
+        let line = match self.hltb.get(cart.platform, &cart.stem) {
+            Some(h) if h.main > 0.0 => {
+                let along = slot_store::estimate(h, secs, story).along;
+                let next = story.and_then(|s| s.next_share).map(|n| n * h.main - along);
+                // once the story's done the estimate moves on to the extras, the bar stays full
+                let share = match story.is_some_and(|s| s.done()) {
+                    true => 1.0,
+                    false => along / h.main,
+                };
+                let left = slot_store::time_left_text(h, secs, story);
+                crate::what_now::StoryLine::new(
+                    share,
+                    left.replace(" of story left", " left"),
+                    next,
+                )
+            }
+            _ => {
+                let share = self.what_now.as_ref().map_or(0.0, |w| w.share());
+                crate::what_now::StoryLine::new(share, String::new(), None)
+            }
+        };
+        match &mut self.what_now {
+            Some(w) => w.open(line),
+            None => self.refuse(),
+        }
+    }
+
+    pub fn what_now_open(&self) -> bool {
+        self.what_now.as_ref().is_some_and(|w| w.page.is_some())
+    }
+
+    #[doc(hidden)]
+    pub fn what_now(&self) -> Option<&crate::what_now::WhatNow> {
+        self.what_now.as_ref()
+    }
+
+    fn close_what_now(&mut self) {
+        if let Some(w) = &mut self.what_now {
+            w.page = None;
+        }
+    }
+
+    fn what_now_input(&mut self, action: Action) {
+        let (w, h) = self.ach_face_size();
+        let secs = self.seated_play_secs();
+        let when = slot_store::format_stamp(self.wall_secs());
+        let Some(page) = self.what_now.as_mut() else {
+            return;
+        };
+        let did = match action {
+            Action::GbaDown(dir @ (Btn::Up | Btn::Down)) => {
+                let max_top = page.max_top(w, h);
+                page.step_by(dir == Btn::Down, max_top);
+                true
+            }
+            Action::GbaDown(Btn::A) => page.show(),
+            Action::GbaDown(Btn::Y) => page.report(secs, &when),
+            Action::GbaDown(Btn::B) => return self.close_what_now(),
+            Action::QuickMenu => return self.tap_in_game_menu(None),
+            _ => return,
+        };
+        if !did {
+            self.refuse();
+        }
+    }
+
+    /// The What now? page wants drawing (again).
+    pub fn what_now_wanted(&mut self) -> Option<&mut crate::what_now::WhatNow> {
+        self.what_now
+            .as_mut()
+            .filter(|w| w.page.as_ref().is_some_and(|p| p.dirty || p.face.is_none()))
+    }
+
+    pub fn what_now_legends_wanted(&self) -> bool {
+        self.what_now_open() && self.what_now_legends.is_none()
+    }
+
+    pub fn set_what_now_legends(&mut self, faces: [[(TexId, u32); 2]; 2]) {
+        self.what_now_legends = Some(faces);
     }
 
     fn open_achievements(&mut self) {
@@ -6785,12 +6938,14 @@ impl App {
     fn ach_page_face(&self, row: QuickRow) -> Option<(TexId, u32, u32)> {
         match row {
             QuickRow::Achievements => self.ach_page.as_ref()?.face,
+            QuickRow::WhatNow => self.what_now.as_ref()?.page.as_ref()?.face,
             _ => None,
         }
     }
 
     fn tap_in_game_menu(&mut self, to: Option<QuickRow>) {
         self.ach_page = None;
+        self.close_what_now();
         if to.is_some() && self.in_game_menu.is_none() {
             self.note_measured();
             self.refresh_albums();
@@ -6916,6 +7071,7 @@ impl App {
             | QuickRow::PlayContrast
             | QuickRow::ResumeInsert
             | QuickRow::ResumePowerOn
+            | QuickRow::Hints
             | QuickRow::Rewind
             | QuickRow::FastForward
             | QuickRow::FastForwardSound
@@ -6946,6 +7102,7 @@ impl App {
             | QuickRow::Screenshots
             | QuickRow::Guide
             | QuickRow::Achievements
+            | QuickRow::WhatNow
             | QuickRow::Settings
             | QuickRow::ExitGame
             | QuickRow::PlayScreen
@@ -7217,6 +7374,7 @@ impl App {
             QuickRow::LeftStick => s.left_stick_dpad = !s.left_stick_dpad,
             QuickRow::ResumeInsert => s.resume_insert = !s.resume_insert,
             QuickRow::ResumePowerOn => s.resume_power_on = !s.resume_power_on,
+            QuickRow::Hints => s.what_now = !s.what_now,
             QuickRow::Rewind => s.rewind = !s.rewind,
             QuickRow::GbaBlending => {
                 s.blending_gba = s.blending_gba.step(&Blending::ALL, right);
@@ -7258,6 +7416,7 @@ impl App {
             | QuickRow::Screenshots
             | QuickRow::Guide
             | QuickRow::Achievements
+            | QuickRow::WhatNow
             | QuickRow::Settings
             | QuickRow::ExitGame
             | QuickRow::PlayScreen
@@ -8010,6 +8169,7 @@ impl App {
         self.step_server();
         self.step_report();
         self.step_achievements();
+        self.step_what_now();
         self.take_art_events();
         self.take_romm_events();
         self.romm_tick(self.now());
@@ -9100,7 +9260,11 @@ impl App {
                 }
                 .draw(out);
             }
-            if row.page() != QuickRow::PLAY_SCREEN && !self.two_panels && self.ach_page.is_none() {
+            if row.page() != QuickRow::PLAY_SCREEN
+                && !self.two_panels
+                && self.ach_page.is_none()
+                && !self.what_now_open()
+            {
                 slot_ui::draw_corners(
                     self.canvas(),
                     self.gauge(),
@@ -9314,6 +9478,18 @@ impl App {
             });
             if let (true, Some(peek)) = (peekable, self.ach_peek_legend) {
                 self.draw_side_legend(peek[self.light() as usize], true, y, out);
+            }
+            return;
+        }
+        if self.what_now_open() && row == QuickRow::WhatNow {
+            self.draw_side_legend(back, false, y, out);
+            if let (Some(w), Some([show, wrong])) = (&self.what_now, self.what_now_legends) {
+                let light = self.light() as usize;
+                match (w.choices().is_empty(), w.may_report()) {
+                    (false, _) => self.draw_side_legend(show[light], true, y, out),
+                    (true, true) => self.draw_side_legend(wrong[light], true, y, out),
+                    _ => {}
+                }
             }
             return;
         }

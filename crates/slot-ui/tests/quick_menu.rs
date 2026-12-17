@@ -175,7 +175,8 @@ fn the_rows_run_in_the_order_the_user_chose() {
             "Rumble",
             "Left Stick as D-Pad",
             "Resume on Insert",
-            "Resume on Power On"
+            "Resume on Power On",
+            "What Now? Hints"
         ]
     );
     let opens: Vec<QuickRow> = QuickRow::ALL.into_iter().filter(|r| r.opens()).collect();
@@ -212,6 +213,7 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::UndoLoad,
             QuickRow::Guide,
             QuickRow::Achievements,
+            QuickRow::WhatNow,
             QuickRow::Network,
             QuickRow::Wifi,
             QuickRow::Networks,
@@ -332,6 +334,7 @@ fn the_values_read_as_the_menu_prints_them() {
             "GBA",
             "GBC",
             "GB",
+            "A hint is ready",
         ]
     );
     assert_eq!(QuickValue::flag(true), QuickValue::On);
@@ -414,6 +417,7 @@ fn the_in_game_pages_hold_their_rows_in_order() {
             QuickRow::UndoSave,
             QuickRow::UndoLoad,
             QuickRow::UndoReset,
+            QuickRow::WhatNow,
             QuickRow::States,
             QuickRow::Screenshots,
             QuickRow::Guide,
@@ -614,8 +618,13 @@ fn a_scroll_bar_shows_only_on_a_page_with_rows_out_of_sight() {
         "nine rows in three still scroll"
     );
     assert_eq!(
-        slot_ui::quick_scroll(slot_ui::Canvas::FRAMED, QuickRow::Rumble, &[]),
-        None
+        slot_ui::quick_scroll(
+            slot_ui::Canvas::FRAMED,
+            QuickRow::Rumble,
+            &[QuickRow::LeftStick]
+        ),
+        None,
+        "seven fit; only a device with a stick has the eighth"
     );
     assert!(slot_ui::quick_scroll(slot_ui::Canvas::FRAMED, QuickRow::GameUp, &[]).is_some());
 }

@@ -1050,6 +1050,7 @@ impl Frontend {
             .map(|v| v.map(&mut up))
             .collect();
         let descriptions = faces.descriptions.map(&mut up);
+        let hint = faces.hint.map(&mut up);
         let mut pack_legend = |faces: [UndoFace; 8]| {
             faces.map(|f| {
                 let (tex, w, _) = up(f);
@@ -1108,6 +1109,7 @@ impl Frontend {
             legend,
             legend_light,
             descriptions,
+            hint: Some(hint),
         });
         app.set_core_part_faces(sockets, chips, blank, shadow);
         app.set_core_gb_part_faces(gb_sockets, gb_chips, gb_blank);
@@ -1312,6 +1314,7 @@ impl Frontend {
         sync_cart_backs(self.session.app_mut(), compositor);
         sync_play_note(self.session.app_mut(), compositor);
         sync_ach_page(self.session.app_mut(), compositor);
+        sync_what_now(self.session.app_mut(), compositor);
         sync_update(self.session.app_mut(), compositor, &mut self.update_text);
         sync_fetch_art(self.session.app_mut(), compositor, &mut self.fetch_sync);
         sync_studio(self.session.app_mut(), compositor, &mut self.studio_sync);
@@ -1685,6 +1688,7 @@ struct UiFaces {
     quick_legend: [UndoFace; 8],
     quick_legend_light: [UndoFace; 8],
     descriptions: [UndoFace; 2],
+    hint: [UndoFace; 2],
     sockets: Vec<CartFace>,
     chips: Vec<CartFace>,
     blank_chip: CartFace,
@@ -1745,6 +1749,7 @@ impl UiFaces {
                 .collect(),
             quick_legend: quick_legend_faces(footer_ink(false)),
             quick_legend_light: quick_legend_faces(footer_ink(true)),
+            hint: [slot_ui::hint_label_face(), slot_ui::hint_value_face()],
             descriptions: [
                 quick_description_face(&["Supports single button and MENU+button."]),
                 quick_description_face(&["Supports single button and two button chords."]),
@@ -2892,6 +2897,35 @@ fn sync_ach_page(app: &mut App, compositor: &mut Compositor) {
             face.h,
         ),
     });
+    page.dirty = false;
+}
+
+/// The "What now?" page, drawn again when something on it changes.
+fn sync_what_now(app: &mut App, compositor: &mut Compositor) {
+    if app.what_now_legends_wanted() {
+        let mut up = |face: slot_ui::UndoFace| {
+            (
+                compositor.create_texture(face.w, face.h, &face.rgba),
+                face.w,
+            )
+        };
+        let [show, wrong] = slot_ui::what_now_legends(footer_ink(false)).map(&mut up);
+        let [show_light, wrong_light] = slot_ui::what_now_legends(footer_ink(true)).map(&mut up);
+        app.set_what_now_legends([[show, show_light], [wrong, wrong_light]]);
+    }
+    let (w, h) = app.ach_face_size();
+    let Some(now) = app.what_now_wanted() else {
+        return;
+    };
+    let face = now.draw(w, h);
+    let Some(page) = now.page.as_mut() else {
+        return;
+    };
+    page.face = Some((
+        compositor.create_texture(face.w, face.h, &face.rgba),
+        face.w,
+        face.h,
+    ));
     page.dirty = false;
 }
 

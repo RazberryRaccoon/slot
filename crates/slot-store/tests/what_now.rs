@@ -1,0 +1,116 @@
+//! The guides slot ships with: they parse, read well, and follow a real playthrough's marks.
+
+use slot_store::{walkthrough_for, walkthroughs, Snapshot, Spot, Walkthrough};
+
+fn minish() -> &'static Walkthrough {
+    walkthrough_for("BZME").expect("The Minish Cap has a guide")
+}
+
+/// The Minish Cap's memory while playing, with these event flags ("bank", "flag") and items.
+fn playing(flags: &[(usize, u32)], items: &[u32]) -> Snapshot {
+    const BANKS: [u32; 11] = [
+        0, 0x100, 0x200, 0x300, 0x400, 0x500, 0x5C0, 0x680, 0x740, 0x800, 0x8C0,
+    ];
+    let mut save = vec![0u8; 0x4B4];
+    save[1] = 1;
+    for (bank, flag) in flags {
+        let bit = BANKS[*bank] + flag;
+        save[0x25C + (bit / 8) as usize] |= 1 << (bit % 8);
+    }
+    for i in items {
+        save[0xF2 + (i / 4) as usize] |= 1 << (i % 4 * 2);
+    }
+    let mut main = vec![0u8; 16];
+    main[2] = 2;
+    Snapshot(vec![(0x1000, main), (0xAA40, save)])
+}
+
+fn at(w: &Walkthrough, m: &Snapshot) -> String {
+    match w.spot(m) {
+        Spot::Step(i) => w.steps[i].id.clone(),
+        other => format!("{other:?}"),
+    }
+}
+
+#[test]
+fn every_guide_parses() {
+    assert_eq!(walkthroughs().len(), 1);
+    assert!(walkthrough_for("AXVE").is_none());
+}
+
+#[test]
+fn hints_are_short_enough_to_read_on_the_handheld() {
+    for w in walkthroughs() {
+        for s in &w.steps {
+            assert!(s.goal.len() <= 110, "{}: goal", s.id);
+            assert!(s.nudge.len() <= 190, "{}: nudge", s.id);
+            assert!(s.got.len() <= 48, "{}: got", s.id);
+            assert!(s.place.len() <= 24, "{}: place", s.id);
+            assert!((1..=7).contains(&s.route.len()), "{}: route", s.id);
+            for line in &s.route {
+                assert!(line.len() <= 230, "{}: {line}", s.id);
+            }
+            for t in s.route.iter().chain([&s.goal, &s.nudge, &s.got]) {
+                assert!(t.is_ascii(), "{}: {t}", s.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_new_file_starts_at_the_festival_and_the_title_screen_has_no_step() {
+    let w = minish();
+    assert_eq!(at(w, &playing(&[], &[])), "festival");
+    let mut title = playing(&[], &[]);
+    title.0[0].1[2] = 0;
+    assert_eq!(w.spot(&title), Spot::NotPlaying);
+}
+
+/// Two dungeons in, the sword has two elements, the King's been seen, Rem is asleep.
+#[test]
+fn two_dungeons_in_the_shoemaker_comes_next() {
+    let flags = [
+        (0, 0x15),
+        (0, 0x14),
+        (0, 2),
+        (0, 3),
+        (0, 0x1e),
+        (1, 0x9c),
+        (2, 0x61),
+        (2, 0x7e),
+    ];
+    let items = [1, 2, 3, 7, 0x11, 0x12, 0x40, 0x41, 0x44, 0x48];
+    assert_eq!(at(minish(), &playing(&flags, &items)), "shoe-minish");
+}
+
+#[test]
+fn castle_towers_can_be_done_in_any_order() {
+    let w = minish();
+    let darknut = (10, 0x48);
+    assert_eq!(at(w, &playing(&[darknut], &[6])), "dhc-key-nw");
+    assert_eq!(at(w, &playing(&[darknut, (10, 0x41)], &[6])), "dhc-key-nw");
+    let three = [darknut, (10, 0x3e), (10, 0x3f), (10, 0x41)];
+    assert_eq!(at(w, &playing(&three, &[6])), "dhc-key-sw");
+    assert_eq!(w.spot(&playing(&[(0, 0x55)], &[6])), Spot::Finished);
+}
+
+/// Where a real Minish Cap save stands: WHAT_NOW_SAVE=path (8 KB, as slot keeps it).
+/// Run with --no-capture to read the answer.
+#[test]
+fn a_save_from_the_card_has_a_step() {
+    let Ok(path) = std::env::var("WHAT_NOW_SAVE") else {
+        return;
+    };
+    let mut sav = std::fs::read(path).unwrap();
+    // the cartridge's memory keeps each eight bytes back to front
+    sav.chunks_mut(8).for_each(<[u8]>::reverse);
+    let mut main = vec![0u8; 16];
+    main[2] = 2;
+    let m = Snapshot(vec![
+        (0x1000, main),
+        (0xAA40, sav[0x80..0x80 + 0x4B4].to_vec()),
+    ]);
+    println!("last: {:?}", minish().last_done(&m).map(|s| &s.got));
+    println!("now: {}", at(minish(), &m));
+    assert_ne!(minish().spot(&m), Spot::NotPlaying);
+}

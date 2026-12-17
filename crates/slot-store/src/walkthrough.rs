@@ -1,0 +1,496 @@
+//! "What now?": where you are in a game's story, read from the game's own memory, and what to
+//! do next. One plain text file per game in `crates/slot-store/guides/`, built into slot.
+//!
+//! A guide file, line by line (`#` starts a comment line):
+//!
+//! ```text
+//! game BZME                 the GBA header codes it's for (several, split by spaces)
+//! name The Minish Cap
+//! bytes save 0xAA40         "save.8" is the byte 8 (hex) past 0xAA40
+//! bits  f0 0xAC9C 1         "f0.14" is bit 14 (hex) of the bits from 0xAC9C
+//! bits  item 0xAB32 2       the same, two bits each
+//! ready main.2=2 & save.1   when there is a story to follow at all
+//!
+//! step grip-ring            one step of the story; "step x loose" when the order is up to you
+//! place Mt. Crenel
+//! done item.44              met = this step is behind you
+//! hours 2.75                when players usually have it behind them
+//! got bought the Grip Ring  "You last: ..."
+//! goal / nudge / bring      the three levels of help; bring is optional
+//! do Go east...             one line of the route each
+//! finished You've won.      what to say once every step is done
+//! ```
+//!
+//! Conditions: `a`, `!a`, `a=2`, `a>=3`, joined with `&` and `|` (`&` first). Addresses are
+//! RetroAchievements' (GBA: 0x03000000 is 0x0000, 0x02000000 is 0x8000).
+//!
+//! Where you are: the first step not done after the last one done that isn't `loose`. So a step
+//! whose mark is missing (an older save, a sequence break) can't hold you back, and one you may
+//! do in any order still shows up while you're among its neighbours.
+
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+const FILES: &[&str] = &[include_str!("../guides/minish-cap.txt")];
+
+/// Bytes of the running game's memory, read together.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Snapshot(pub Vec<(u32, Vec<u8>)>);
+
+impl Snapshot {
+    pub fn byte(&self, addr: u32) -> Option<u8> {
+        self.0.iter().find_map(|(at, bytes)| {
+            let i = addr.checked_sub(*at)? as usize;
+            bytes.get(i).copied()
+        })
+    }
+
+    /// One line for a report: "0aa40:00010000...".
+    pub fn hex(&self) -> String {
+        let runs: Vec<String> = self
+            .0
+            .iter()
+            .map(|(at, b)| {
+                let bytes: String = b.iter().map(|b| format!("{b:02x}")).collect();
+                format!("{at:05x}:{bytes}")
+            })
+            .collect();
+        runs.join(" ")
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Test {
+    Set,
+    Clear,
+    Is(u8),
+    AtLeast(u8),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct Term {
+    addr: u32,
+    shift: u32,
+    mask: u8,
+    test: Test,
+}
+
+impl Term {
+    fn met(&self, m: &Snapshot) -> bool {
+        let Some(byte) = m.byte(self.addr) else {
+            return false;
+        };
+        let v = (byte >> self.shift) & self.mask;
+        match self.test {
+            Test::Set => v != 0,
+            Test::Clear => v == 0,
+            Test::Is(n) => v == n,
+            Test::AtLeast(n) => v >= n,
+        }
+    }
+}
+
+/// Any of these, each needing all of its terms.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Condition(Vec<Vec<Term>>);
+
+impl Condition {
+    fn met(&self, m: &Snapshot) -> bool {
+        self.0.iter().any(|all| all.iter().all(|t| t.met(m)))
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Step {
+    pub id: String,
+    pub place: String,
+    done: Condition,
+    loose: bool,
+    /// Hours in when players usually have this behind them.
+    pub hours: f32,
+    pub got: String,
+    pub goal: String,
+    pub nudge: String,
+    pub bring: Option<String>,
+    pub route: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Walkthrough {
+    pub codes: Vec<String>,
+    pub name: String,
+    ready: Condition,
+    pub steps: Vec<Step>,
+    pub finished: String,
+}
+
+/// Where the story stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spot {
+    /// The title screen, or a file that hasn't begun.
+    NotPlaying,
+    Step(usize),
+    Finished,
+}
+
+impl Walkthrough {
+    pub fn spot(&self, m: &Snapshot) -> Spot {
+        if !self.ready.met(m) {
+            return Spot::NotPlaying;
+        }
+        let done: Vec<bool> = self.steps.iter().map(|s| s.done.met(m)).collect();
+        let from = (0..done.len())
+            .rev()
+            .find(|i| done[*i] && !self.steps[*i].loose)
+            .map_or(0, |i| i + 1);
+        match (from..done.len()).find(|i| !done[*i]) {
+            Some(i) => Spot::Step(i),
+            None => Spot::Finished,
+        }
+    }
+
+    /// The furthest step behind you.
+    pub fn last_done(&self, m: &Snapshot) -> Option<&Step> {
+        self.steps.iter().rev().find(|s| s.done.met(m))
+    }
+
+    pub fn find(&self, id: &str) -> Option<&Step> {
+        self.steps.iter().find(|s| s.id == id)
+    }
+
+    /// Hours players usually spend on step `i`.
+    pub fn usual(&self, i: usize) -> f32 {
+        let before = match i {
+            0 => 0.0,
+            i => self.steps[i - 1].hours,
+        };
+        self.steps.get(i).map_or(0.0, |s| s.hours - before)
+    }
+
+    /// Share of the story behind you at `spot` (0-1), by the usual hours.
+    pub fn share(&self, spot: Spot) -> f32 {
+        let all = self.steps.last().map_or(0.0, |s| s.hours);
+        match spot {
+            Spot::Finished => 1.0,
+            Spot::Step(i) if i > 0 && all > 0.0 => self.steps[i - 1].hours / all,
+            _ => 0.0,
+        }
+    }
+
+    /// The runs of memory every condition needs: (address, length).
+    pub fn watches(&self) -> Vec<(u32, u32)> {
+        let mut at: Vec<u32> = std::iter::once(&self.ready)
+            .chain(self.steps.iter().map(|s| &s.done))
+            .flat_map(|c| c.0.iter().flatten().map(|t| t.addr))
+            .collect();
+        at.sort_unstable();
+        at.dedup();
+        let mut runs: Vec<(u32, u32)> = Vec::new();
+        for a in at {
+            match runs.last_mut() {
+                Some((from, len)) if a < *from + *len + 32 => *len = a - *from + 1,
+                _ => runs.push((a, 1)),
+            }
+        }
+        runs
+    }
+
+    pub fn parse(text: &str) -> Result<Walkthrough, String> {
+        let mut w = Walkthrough::default();
+        let mut arrays: Vec<(String, u32, u32)> = Vec::new();
+        for (n, line) in text.lines().enumerate() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let bad = |why: &str| format!("line {}: {why}: {line}", n + 1);
+            let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
+            let rest = rest.trim();
+            match word {
+                "game" => w.codes = rest.split_whitespace().map(String::from).collect(),
+                "name" => w.name = rest.into(),
+                "finished" => w.finished = rest.into(),
+                "bytes" | "bits" => {
+                    let p: Vec<&str> = rest.split_whitespace().collect();
+                    let width = match (word, p.get(2)) {
+                        ("bytes", None) => Some(8),
+                        ("bits", Some(b)) => b.parse().ok().filter(|b| [1, 2, 4].contains(b)),
+                        _ => None,
+                    };
+                    let base = p.get(1).and_then(|b| hex(b));
+                    match (p.first(), base, width) {
+                        (Some(name), Some(base), Some(width)) => {
+                            arrays.push((name.to_string(), base, width))
+                        }
+                        _ => return Err(bad("not an array")),
+                    }
+                }
+                "ready" => w.ready = condition(rest, &arrays).map_err(|e| bad(&e))?,
+                "step" => {
+                    let (id, loose) = match rest.split_once(' ') {
+                        Some((id, "loose")) => (id, true),
+                        None if !rest.is_empty() => (rest, false),
+                        _ => return Err(bad("step id?")),
+                    };
+                    if w.find(id).is_some() {
+                        return Err(bad("there already is a step called that"));
+                    }
+                    w.steps.push(Step {
+                        id: id.into(),
+                        loose,
+                        ..Step::default()
+                    });
+                }
+                _ => {
+                    let s = w.steps.last_mut().ok_or_else(|| bad("before any step"))?;
+                    match word {
+                        "place" => s.place = rest.into(),
+                        "done" => s.done = condition(rest, &arrays).map_err(|e| bad(&e))?,
+                        "hours" => s.hours = rest.parse().map_err(|_| bad("not a number"))?,
+                        "got" => s.got = rest.into(),
+                        "goal" => s.goal = rest.into(),
+                        "nudge" => s.nudge = rest.into(),
+                        "bring" => s.bring = Some(rest.into()),
+                        "do" => s.route.push(rest.into()),
+                        _ => return Err(bad("unknown word")),
+                    }
+                }
+            }
+        }
+        let mut hours = 0.0;
+        for s in &w.steps {
+            let whole = !s.done.0.is_empty()
+                && !s.route.is_empty()
+                && [&s.place, &s.got, &s.goal, &s.nudge]
+                    .iter()
+                    .all(|t| !t.is_empty());
+            if !whole {
+                return Err(format!("step {} is missing something", s.id));
+            }
+            if s.hours <= hours {
+                return Err(format!("step {}: hours must go up", s.id));
+            }
+            hours = s.hours;
+        }
+        match w.codes.is_empty() || w.ready.0.is_empty() || w.steps.is_empty() {
+            true => Err("no game, ready or steps".into()),
+            false => Ok(w),
+        }
+    }
+}
+
+fn hex(s: &str) -> Option<u32> {
+    u32::from_str_radix(s.strip_prefix("0x").unwrap_or(s), 16).ok()
+}
+
+fn condition(text: &str, arrays: &[(String, u32, u32)]) -> Result<Condition, String> {
+    let any = text
+        .split('|')
+        .map(|all| all.split('&').map(|t| term(t.trim(), arrays)).collect())
+        .collect::<Result<_, String>>()?;
+    Ok(Condition(any))
+}
+
+fn term(text: &str, arrays: &[(String, u32, u32)]) -> Result<Term, String> {
+    let number = |s: &str| s.parse::<u8>().map_err(|_| format!("not a number: {s}"));
+    let (what, test) = if let Some(rest) = text.strip_prefix('!') {
+        (rest, Test::Clear)
+    } else if let Some((a, b)) = text.split_once(">=") {
+        (a, Test::AtLeast(number(b)?))
+    } else if let Some((a, b)) = text.split_once('=') {
+        (a, Test::Is(number(b)?))
+    } else {
+        (text, Test::Set)
+    };
+    let found = what.split_once('.').and_then(|(name, i)| {
+        let (_, base, width) = arrays.iter().find(|(n, ..)| n == name)?;
+        let bit = hex(i)? * width;
+        Some(Term {
+            addr: base + bit / 8,
+            shift: bit % 8,
+            mask: ((1u16 << width) - 1) as u8,
+            test,
+        })
+    });
+    found.ok_or_else(|| format!("don't know {what}"))
+}
+
+/// Every guide slot comes with.
+pub fn walkthroughs() -> &'static [Walkthrough] {
+    static ALL: OnceLock<Vec<Walkthrough>> = OnceLock::new();
+    ALL.get_or_init(|| {
+        FILES
+            .iter()
+            .filter_map(|text| {
+                Walkthrough::parse(text)
+                    .map_err(|e| eprintln!("slot: what now: {e}"))
+                    .ok()
+            })
+            .collect()
+    })
+}
+
+/// The guide for a GBA game, by the code in its header, so a renamed or patched ROM still has it.
+pub fn walkthrough_for(code: &str) -> Option<&'static Walkthrough> {
+    walkthroughs()
+        .iter()
+        .find(|w| w.codes.iter().any(|c| c == code))
+}
+
+/// `Saves/guide_steps.txt`: the step you're on in each game and your play time when it began,
+/// so slot can tell when you've been on one part a long while. One "system TAB game TAB step
+/// TAB seconds" per line.
+pub const GUIDE_STEPS_FILE: &str = "guide_steps.txt";
+/// `Saves/guide_reports.txt`: hints you marked as wrong, with what the game's memory said.
+pub const GUIDE_REPORTS_FILE: &str = "guide_reports.txt";
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct StepSince {
+    pub step: String,
+    pub secs: u64,
+}
+
+fn saves(root: &Path, file: &str) -> PathBuf {
+    root.join("Saves").join(file)
+}
+
+pub fn read_guide_step(root: &Path, system: &str, stem: &str) -> Option<StepSince> {
+    let text = std::fs::read_to_string(saves(root, GUIDE_STEPS_FILE)).ok()?;
+    text.lines().find_map(|l| {
+        let p: Vec<&str> = l.split('\t').collect();
+        match p[..] {
+            [sys, s, step, secs] if sys == system && s == stem => Some(StepSince {
+                step: step.into(),
+                secs: secs.trim().parse().ok()?,
+            }),
+            _ => None,
+        }
+    })
+}
+
+pub fn write_guide_step(
+    root: &Path,
+    system: &str,
+    stem: &str,
+    since: &StepSince,
+) -> std::io::Result<()> {
+    let path = saves(root, GUIDE_STEPS_FILE);
+    let key = format!("{system}\t{stem}\t");
+    let mut text: String = std::fs::read_to_string(&path)
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.starts_with(&key))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    text.push_str(&format!("{key}{}\t{}\n", since.step, since.secs));
+    crate::atomic_write(&path, text.as_bytes())
+}
+
+/// Add a wrong hint to the list on the card.
+pub fn report_hint(root: &Path, line: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(saves(root, GUIDE_REPORTS_FILE))?;
+    writeln!(f, "{line}")?;
+    f.sync_all()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SMALL: &str = "\
+game AAAA
+name Small
+bytes s 0x10
+bits f 0x20 1
+bits i 0x30 2
+ready s.0=2 & s.1
+step a
+place Here
+done f.9
+hours 1
+got did a
+goal Do a.
+nudge Think a.
+do Go.
+step b loose
+place Here
+done i.5>=2 | f.3 & !f.4
+hours 2
+got did b
+goal Do b.
+nudge Think b.
+do Go.
+step c
+place There
+done f.a
+hours 3
+got did c
+goal Do c.
+nudge Think c.
+do Go.
+finished Done.
+";
+
+    fn small() -> Walkthrough {
+        Walkthrough::parse(SMALL).unwrap()
+    }
+
+    fn mem(set: &[(u32, u8)]) -> Snapshot {
+        let mut m = vec![0u8; 0x40];
+        (m[0x10], m[0x11]) = (2, 1);
+        for (a, b) in set {
+            m[*a as usize] = *b;
+        }
+        Snapshot(vec![(0, m)])
+    }
+
+    #[test]
+    fn the_spot_is_the_first_open_step_after_the_last_fixed_one() {
+        let w = small();
+        assert_eq!(w.spot(&mem(&[(0x10, 1)])), Spot::NotPlaying);
+        assert_eq!(w.spot(&Snapshot::default()), Spot::NotPlaying);
+        assert_eq!(w.spot(&mem(&[])), Spot::Step(0));
+        // a loose step done early doesn't hide the one before it
+        assert_eq!(w.spot(&mem(&[(0x31, 0x08)])), Spot::Step(0));
+        assert_eq!(w.spot(&mem(&[(0x21, 2)])), Spot::Step(1));
+        assert_eq!(w.spot(&mem(&[(0x21, 2), (0x31, 0x08)])), Spot::Step(2));
+        assert_eq!(w.spot(&mem(&[(0x21, 2), (0x20, 0x08)])), Spot::Step(2));
+        assert_eq!(w.spot(&mem(&[(0x21, 2), (0x20, 0x18)])), Spot::Step(1));
+        // a missed mark can't hold you back
+        assert_eq!(w.spot(&mem(&[(0x21, 4)])), Spot::Finished);
+    }
+
+    #[test]
+    fn watches_cover_every_condition() {
+        assert_eq!(small().watches(), vec![(0x10, 0x22)]);
+    }
+
+    #[test]
+    fn mistakes_are_told_by_line() {
+        let wrong = SMALL.replace("f.9", "g.9");
+        assert!(Walkthrough::parse(&wrong).unwrap_err().contains("g.9"));
+        assert!(Walkthrough::parse(&SMALL.replace("goal Do c.\n", "")).is_err());
+        assert!(Walkthrough::parse(&SMALL.replace("hours 3", "hours 2")).is_err());
+    }
+
+    #[test]
+    fn steps_are_remembered_per_game() {
+        let dir = std::env::temp_dir().join(format!("slot-guide-steps-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("Saves")).unwrap();
+        let s = |step: &str, secs| StepSince {
+            step: step.into(),
+            secs,
+        };
+        write_guide_step(&dir, "GBA", "One (USA)", &s("a", 5)).unwrap();
+        write_guide_step(&dir, "GBA", "Two", &s("b", 6)).unwrap();
+        write_guide_step(&dir, "GBA", "One (USA)", &s("c", 7)).unwrap();
+        assert_eq!(read_guide_step(&dir, "GBA", "One (USA)"), Some(s("c", 7)));
+        assert_eq!(read_guide_step(&dir, "GBA", "Two"), Some(s("b", 6)));
+        assert_eq!(read_guide_step(&dir, "GBA", "One"), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

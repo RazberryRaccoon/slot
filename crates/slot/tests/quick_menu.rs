@@ -377,6 +377,13 @@ fn the_game_page_flips_rewind_and_both_resume_rows_and_saves_each() {
         a.quick_value(QuickRow::ResumePowerOn),
         Some(QuickValue::Off)
     );
+    press(&mut a, Btn::Down);
+    assert_eq!(a.quick_menu(), Some(QuickRow::Hints));
+    assert_eq!(a.quick_value(QuickRow::Hints), Some(QuickValue::On));
+    press(&mut a, Btn::Right);
+    assert!(!a.hints_on(), "the What now? hints go off from the shelf");
+    assert!(!slot_store::read_slot_state(d.path()).what_now);
+    press(&mut a, Btn::Up);
     press(&mut a, Btn::Up);
     press(&mut a, Btn::Left);
     assert_eq!(card(&d), (true, false, false));
@@ -908,6 +915,7 @@ fn fake_faces(a: &mut App) {
             (id(407), 90),
         ],
         descriptions: [(id(410), 300, 44), (id(411), 340, 44)],
+        hint: None,
     });
     a.set_quick_clock_faces((id(500), 150, 40), (id(501), 150, 40));
     a.set_clock_legend_faces(
@@ -1370,6 +1378,7 @@ fn no_row_in_hand_runs_its_value_into_its_label() {
             (id(407), 90),
         ],
         descriptions: [(id(410), 300, 44), (id(411), 340, 44)],
+        hint: None,
     });
     for page in [
         &QuickRow::SCREEN_GBA[..],

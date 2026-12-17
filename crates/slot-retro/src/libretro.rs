@@ -687,7 +687,11 @@ impl RetroCore for LibretroCore {
         {
             return Ok(buf);
         }
-        let size = unsafe { (self.api.serialize_size)() };
+        let size = {
+            // mGBA finishes starting in here, and announces its memory map as it does
+            let _a = Active::bind(&mut self.host);
+            unsafe { (self.api.serialize_size)() }
+        };
         self.state_size = (size > 0).then_some((size, chip));
         if size == 0 {
             return Err(CoreError::State("core reports no state".into()));

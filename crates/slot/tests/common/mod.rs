@@ -94,7 +94,7 @@ fn tmp_root() -> TempDir {
     d
 }
 
-fn rom_path(d: &TempDir, stem: &str) -> PathBuf {
+pub fn rom_path(d: &TempDir, stem: &str) -> PathBuf {
     cart_path(d, CartPlatform::Gba, stem)
 }
 
@@ -765,4 +765,20 @@ pub fn plain_wallpaper(root: &Path) {
     let mut s = slot_store::read_slot_state(root);
     s.wallpaper = slot_store::WallpaperPick::None;
     write_slot_state(root, &s).unwrap();
+}
+
+/// The Minish Cap's watched memory two dungeons in: Rem the shoemaker is asleep.
+pub fn minish_two_dungeons_in() -> slot_store::Snapshot {
+    let mut save = vec![0u8; 0x4b4];
+    save[1] = 1;
+    let flags = [0x15, 0x14, 2, 3, 0x1e, 0x19c, 0x261, 0x27e];
+    for bit in flags {
+        save[0x25c + bit / 8] |= 1 << (bit % 8);
+    }
+    for item in [1, 2, 3, 7, 0x11, 0x12, 0x40, 0x41, 0x44, 0x48] {
+        save[0xf2 + item / 4] |= 1 << (item % 4 * 2);
+    }
+    let mut main = vec![0u8; 16];
+    main[2] = 2;
+    slot_store::Snapshot(vec![(0x1000, main), (0xaa40, save)])
 }

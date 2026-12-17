@@ -356,10 +356,10 @@ fn trail(c: &mut Canvas, x0: f32, x1: f32, t: &AchTrail) {
     }
 }
 
-struct Canvas<'a> {
-    rgba: &'a mut [u8],
-    w: u32,
-    h: u32,
+pub(crate) struct Canvas<'a> {
+    pub rgba: &'a mut [u8],
+    pub w: u32,
+    pub h: u32,
 }
 
 impl Canvas<'_> {
@@ -403,7 +403,7 @@ impl Canvas<'_> {
         }
     }
 
-    fn rect(&mut self, x: u32, y: u32, w: u32, h: u32, ink: [u8; 3], a: u8) {
+    pub fn rect(&mut self, x: u32, y: u32, w: u32, h: u32, ink: [u8; 3], a: u8) {
         for yy in y..(y + h).min(self.h) {
             for xx in x..(x + w).min(self.w) {
                 let at = ((yy * self.w + xx) * 4) as usize;
@@ -413,7 +413,7 @@ impl Canvas<'_> {
     }
 
     /// Lay RGBA `src` over the page at (x, y), `alpha` times its own.
-    fn over(&mut self, src: &[u8], sw: u32, sh: u32, x: u32, y: u32, alpha: u8) {
+    pub fn over(&mut self, src: &[u8], sw: u32, sh: u32, x: u32, y: u32, alpha: u8) {
         for yy in 0..sh {
             for xx in 0..sw {
                 let (dx, dy) = (x + xx, y + yy);
@@ -434,7 +434,7 @@ impl Canvas<'_> {
     /// One line in the menu's type, fitted between `max_px` and `min_px`, cut with "..." if
     /// still too long. Returns where it ends.
     #[allow(clippy::too_many_arguments)]
-    fn text(
+    pub fn text(
         &mut self,
         x: u32,
         y: u32,

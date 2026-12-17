@@ -98,6 +98,8 @@ fn screen_shows_the_palette_only_when_palettes_are_live() {
         QuickRow::Screenshots,
         QuickRow::Guide,
         QuickRow::Achievements,
+        QuickRow::WhatNow,
+        QuickRow::Hints,
         QuickRow::UndoSave,
         QuickRow::UndoLoad,
         QuickRow::UndoReset,
@@ -659,6 +661,7 @@ fn menu_faces(a: &mut App) {
             (id(407), 90),
         ],
         descriptions: [(id(410), 300, 44), (id(411), 340, 44)],
+        hint: None,
     });
 }
 

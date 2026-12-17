@@ -1,0 +1,1395 @@
+# What now? guide: The Legend of Zelda: The Minish Cap (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Addresses are RetroAchievements-style: the GBA's fast memory at 0x0000,
+# its main memory (0x02000000) at 0x8000. The save the game is playing from
+# sits at 0x02002A40, which is 0xAA40 here. f0..f10 are the game's own
+# event-flag banks; "item" holds two bits for each item, 0 = never had it.
+
+game BZME
+name The Minish Cap
+
+bytes main 0x1000
+bytes save 0xAA40
+bits f0 0xAC9C 1
+bits f1 0xACBC 1
+bits f2 0xACDC 1
+bits f3 0xACFC 1
+bits f4 0xAD1C 1
+bits f5 0xAD3C 1
+bits f6 0xAD54 1
+bits f7 0xAD6C 1
+bits f8 0xAD84 1
+bits f9 0xAD9C 1
+bits f10 0xADB4 1
+bits item 0xAB32 2
+
+# Playing, game over or credits (not the title or file screen), with a file that has begun.
+ready main.2=2 & save.1 | main.2=3 & save.1 | main.2=4 & save.1
+
+# ---------------------------------------------------------------- opening
+
+step festival
+place Hyrule Town
+done f0.15
+hours 0.3
+got were sent out by the King
+goal Take Smith's sword to the castle, with Zelda along for the festival.
+nudge Zelda wants to see every stall before she'll go anywhere. Keep talking to her wherever she stops.
+do Take the sword from Smith downstairs, then follow Zelda north into town.
+do In the square, talk to Zelda at each stall she runs to until she wins you a shield.
+do Walk north with her. When a scrub blocks the way, hold up the shield to knock its shot back.
+do At the castle, walk up to the minister.
+do After the ceremony, leave the bedroom and talk to the King and Smith.
+
+step ezlo
+place Minish Woods
+done f0.14
+hours 0.4
+got met Ezlo
+goal Reach the Minish Woods, and help whoever is calling out.
+nudge The woods are far to the southeast. Most roads out of town are shut, but the bushes on the east side aren't.
+do From the castle go south into town, then leave by the east side, cutting the small trees in the way.
+do Cross Lon Lon Ranch to the south, go down into the Eastern Hills, then east into the woods.
+do Follow the path through the woods until you hear a cry for help.
+do Go back to the last fork and beat the two Octoroks bothering the green creature.
+do Keep walking around until he jumps onto your head.
+
+step jabbernut
+place Minish Village
+done item.5b
+hours 0.5
+got learned to speak Minish
+goal Find the tiny village in the woods, and a way to understand its people.
+nudge A sparkling tree stump makes you small. In the village, one person speaks your language, and a house made from a barrel holds the rest.
+do Go to the sparkling tree stump in the woods, step on it and press R to shrink.
+do Go west through the hollow log, ride a lily pad to the north side, and keep north into the village.
+do Cross the bridge at the north end and talk to Festari in the blue-roofed house.
+do In the southeast, go into the barrel house by the bridge to its roof.
+do Push a crate aside, walk up to the Jabber Nut and press R to eat it.
+
+step elder
+place Minish Village
+done f2.82
+hours 0.6
+got got the Elder's blessing
+goal Ask the village Elder how to mend the broken blade.
+nudge The Elder lives just west of Festari. Once he's explained, Festari is the one who can let you through.
+do From Festari's house, go west to the Elder's small house and talk to him.
+do Go back to Festari and talk to him again. He'll stand aside.
+do Leave by the door behind him.
+
+# ------------------------------------------------------- Deepwood Shrine
+
+step dws-statues
+place Deepwood Shrine
+done f5.27 | f5.30 | item.11
+hours 0.75
+got found a key in Deepwood Shrine
+goal Work your way west through Deepwood Shrine and find a key.
+nudge Pull things. Levers, mushrooms and statues all move, and the further you pull a mushroom the further you fly.
+do From the village's north door, walk north to the shrine. Inside, push the front totem left and go north.
+do Step on the four switches by the torches for a key, then unlock the door to the north.
+do Pull the lever in the northeast corner for a bridge, then pull the mushroom east and let go to fly across. Go north.
+do Burn the vines off the barrel with the floor switches on both sides of it. On the west side, push the totem onto one switch and stand on the other.
+do Roll the barrel until its way out is at the southwest, and go west. A short pull on the mushroom lands you on the strip in the middle. Go west again.
+do Push the pot onto the switch for a bridge, then go south. Pull the two statues onto the two switches and open the chest.
+
+step dws-mulldozers
+place Deepwood Shrine
+done f5.30 | item.11
+hours 0.85
+got beat the Mulldozers
+goal Get past the locked door on the east side of the barrel.
+nudge The barrel has more than one way out. Turn it again, with your key in hand.
+do Go back to the room with the barrel and roll it until its way out is at the northeast.
+do Use the key on the east door.
+do Pull the mushroom a short way to land on the island. Step on the switch, then pull it all the way north to fly to the south side.
+do Go east. Pull the statue off the switch, push the other statue onto it, and go north.
+do Beat the three Mulldozers and take the key.
+
+step gust-jar
+place Deepwood Shrine
+done item.11
+hours 0.95
+got got the Gust Jar
+goal Use the new key to face what's guarding this shrine's treasure.
+nudge Its front is all show. Hit its nose, then run for the other end.
+do From the Mulldozer room go west, up the stairs, then north.
+do Drop off the ledge and go through the door, then up and through the west door.
+do Go to the west side of the next room and unlock the door.
+do Hit Madderpillar on the nose, then run round and hit the heart on its tail.
+do Keep clear while it's red and racing about. Repeat until it's beaten, then open the chest.
+
+step dws-bigkey
+place Deepwood Shrine
+done f5.3f | item.40
+hours 1.1
+got got the shrine's Big Key
+goal Find the Big Key on the lower floor.
+nudge The Gust Jar clears webs, and there's one inside the barrel. It also makes a good engine for a lily pad.
+bring Gust Jar
+do Clear the web on the east door with the Gust Jar, then go back into the barrel.
+do Clear the web inside, roll it to the bottom, and drop through.
+do Suck a lily pad towards you, step on, and blow the opposite way to steer. Go down the waterfall and take the east branch.
+do Climb the steps and push a pot onto the switch to open the gate. Ride on through it.
+do Open the small-key chest. If it isn't there, push a pot onto the switch to the north first.
+do Ride back to the fork, go up the other branch and unlock the door. Suck each mushroom to you to hop to the big chest.
+
+step earth-element
+place Deepwood Shrine
+done item.40 | f0.2
+hours 1.25
+got won the Earth Element
+goal Open the big door and beat the shrine's boss.
+nudge It isn't a giant Chuchu. You're just very small. Its feet are the weak spot, and you have something that pulls.
+bring Gust Jar
+do Step on the warp tile by the Big Key chest to get back to the entrance.
+do Clear the web in the northeast corner and go up the stairs.
+do Suck the mushroom to cross west, then do it again from the south to cross north. Unlock the big door.
+do Stay close and hold the Gust Jar on the Chuchu's base until it topples, then hit its head with your sword.
+do Repeat until it's beaten and take the Earth Element.
+
+# ---------------------------------------------------- on to Mt. Crenel
+
+step bombs
+place Minish Village
+done item.7 | item.8
+hours 1.35
+got got the Bomb Bag
+goal See the Elder again, then pick up something to clear rocks with.
+nudge The way out he opens for you passes a small house. Someone in there likes things that go bang.
+do Walk south from the shrine to the village and talk to the Elder in the northwest.
+do Leave by the door he opens and go west through the log.
+do Before growing back, go into the little house just to the north.
+do Talk to the Minish inside for a Bomb Bag and bombs.
+
+step spin-attack
+place Hyrule Town
+done item.48
+hours 1.55
+got learned the Spin Attack
+goal Get back to Hyrule Town and learn a new sword move.
+nudge The road west is guarded, and the guard only lets real swordsmen by. There's a teacher near the south gate.
+bring Bombs
+do Grow back at the stump near the bomb maker's house, cross the bridge to the west and go south.
+do Bomb the cracked rocks and leave the woods.
+do Go north through the fields and up into Hyrule Town. The music man at the gate gives you a Kinstone bag.
+do Go into the log cabin just west of the south gate and talk to Swiftblade.
+do Hold the sword button to charge, then let go to finish the lesson.
+
+step west-gate
+place Hyrule Town
+done f1.ce | f0.5a | f1.4f
+hours 1.65
+got were let out of the west gate
+goal Show the guard at the west gate what you've learned.
+nudge He's at the northwest edge of town, and he wants to see that new move.
+bring 20 rupees for the next bit
+do Walk to the northwest way out of Hyrule Town.
+do Talk to the guard, then hold the sword button and let go for a Spin Attack.
+do Head out west into Trilby Highlands.
+
+step bottle loose
+place Trilby Highlands
+done f0.5a | f1.4f
+hours 1.8
+got bought an empty bottle
+goal Find something to carry water in.
+nudge Look for a ladder among the trees in the southwest. One wall down there doesn't match the others.
+bring Bombs, shield, 20 rupees
+do In Trilby Highlands, go to the southwest and climb down the ladder.
+do Bomb the wall between the two torches on the right.
+do Inside, use your shield to knock the scrub's shot back at it.
+do Talk to it and buy the bottle for 20 rupees.
+
+step first-bean
+place Mt. Crenel's Base
+done f1.4f
+hours 1.95
+got grew the first vine
+goal Find a way up the cliffs at the foot of Mt. Crenel.
+nudge The small sprout by the cliff is thirsty.
+bring Empty bottle
+do Climb out of the scrub's hole, go north, then west over the short bridge to Mt. Crenel's Base.
+do Stand at the edge of the pond in the south and use the bottle to fill it.
+do Use the full bottle on the sprout, then climb the vine that grows.
+
+step second-bean
+place Mt. Crenel's Base
+done f1.4e
+hours 2.4
+got grew the second vine
+goal Find water strong enough for a stubborn green sprout.
+nudge Plain water won't do. There's a green spring nearby, at the end of a path only a Minish could walk.
+bring Bombs, Gust Jar, empty bottle
+do Above the first vine, go round to the south and then east to a sign. Bomb the gap in the fence, go in and climb the ladder.
+do Bomb the cracked stone, then shrink at the portal to its left. Go east and up the tiny path, and fill your bottle with green water.
+do Grow back and drop off the ledge to the west. Go to the leftmost whirlwind and bomb the wall by it.
+do Inside, fly across with the mushroom, climb the stairs and leave by the east door. Float west on two whirlwinds to the cliff.
+do Climb the ladder. Clear the dust with the Gust Jar to find a portal, and shrink.
+do Go into the tiny path, lift the sprout with R, carry it out to the east and throw it into the round hole.
+do Grow back, pour the green water on it and climb.
+
+step grip-ring
+place Mt. Crenel
+done item.44
+hours 2.75
+got bought the Grip Ring
+goal Find a way up Mt. Crenel's rough rock walls.
+nudge Someone partway up sells just the thing, but their door is hidden. Look for an odd patch of wall near a sign.
+bring Bombs, shield, 40 rupees
+do From the top of the second vine, go east until you see a wooden bridge going north.
+do Cross it, bomb the wall at the end and go in. Take the stairs up.
+do Bomb the cracked stones, push the blocks clear and leave to the south.
+do Float west on the two whirlwinds to the far ledge, then climb the ladder to the north.
+do Go east to the sign and bomb the odd wall beside it.
+do Block the scrub's shot with your shield, then buy the Grip Ring for 40 rupees.
+
+step melari
+place Mt. Crenel
+done f2.7e
+hours 3.2
+got found Melari
+goal Climb to the top and find Melari, the Minish swordsmith.
+nudge The mine is too small for you as you are. At the top it rains, and raindrops are big when you're little.
+bring Grip Ring, Gust Jar, bombs
+do Drop off the ledge to the west and climb the great rock wall, dodging the boulders.
+do At the top, go east and pull the mushroom west to fly the gap. Shrink, and take the tiny path to the far side.
+do Grow back. Push the near boulder west into its hole, then steer the far one round into the hole by the portal. Move the third and climb down.
+do Push through the blocks, leave the cave and take the door to the east. Clear the pots with the Gust Jar before you use the mushroom.
+do Downstairs, throw a bomb at the switch for the bridge. Go out, then through the door to the west.
+do Push the boulder into the hole: down 1, left 2, down 2, left 3, up 1, left 1, up 1, left. Go down and out.
+do Shrink, follow the path west into the mine, and talk to the big Minish at the far end.
+
+# -------------------------------------------------------- Cave of Flames
+
+step cof-key
+place Cave of Flames
+done f6.26 | item.12
+hours 3.45
+got found a key in the Cave of Flames
+goal Enter the Cave of Flames, just outside the mine, and find a key.
+nudge Ride the mine cart, then be small for a while. The key is in a chest that stands on a pillar.
+bring Bombs, shield, Gust Jar
+do Go out of the mine's west door, grow back, and go north into the cave. Go east, bomb the north wall and go through.
+do Let the beetles run into your shield, then hit them. Go west, then down the stairs, and ride the mine cart.
+do Go west and bomb the odd wall. Pull the Helmasaurs' masks off with the Gust Jar and beat them for a portal.
+do Shrink, then go through the small holes east and south to the lava room. Drop down and grow back.
+do Cross the crumbling stones to the switch, then go east to the door it opened. Blow the pots away before you cross to them.
+do Next door, climb up and float round on the whirlwinds to the northeast switch.
+do Push the block away, then push the chest's pillar into the hole and open it.
+
+step cane-of-pacci
+place Cave of Flames
+done item.12
+hours 3.6
+got got the Cane of Pacci
+goal Take your key back to the mine cart and find this cave's treasure.
+nudge A lever changes where the cart takes you. Spiky Chuchus aren't spiky all the time.
+do Go north from the key room, then east to the mine cart, and ride it.
+do Unlock the door, walk along the tracks and hit the lever.
+do Ride the cart again. Go west, then north, past the blade traps and on north.
+do Jump off the ledge. Wait for each Chuchu's spikes to go in, then hit it.
+do Open the chest for the Cane of Pacci.
+
+step cof-second-key
+place Cave of Flames
+done f6.18 | f6.39
+hours 3.7
+got found the second key
+goal Find the key to the locked door downstairs.
+nudge The Cane turns things over, and that includes mine carts.
+bring Cane of Pacci
+do Go west. Flip the second lava stone with the Cane and cross quickly.
+do Use the Cane on the hole, jump in, and you'll be thrown up to the ledge.
+do Step on the switch and go south.
+do Flip the mine cart over with the Cane and ride it.
+do Push the chest's pillar into the hole and open it for a key.
+
+step cof-bigkey
+place Cave of Flames
+done f6.39 | f0.3
+hours 3.9
+got got the cave's Big Key
+goal Go down to the lowest floor and get the Big Key.
+nudge Rollobites fill holes nicely. After that, the Cane and the whirlwinds do most of the work.
+bring Cane of Pacci
+do Ride back, go north, drop off the ledge and unlock the door. Go down.
+do Shrink at the east portal and go west past the blades into the maze. Grow back at the end, hurry out, and flip the cart. Ride, hit the lever, and ride again.
+do Drop the four Rollobites into the four holes at the bottom right. Pull the switch pillar over them and push it into the top left hole, then hit the switch.
+do Go up the stairs and north, drop off the ledge, then go east into the big lava room. Cross it to the northeast, flipping spiky stones with the Cane.
+do Take the north door. Use the Cane in the holes to reach the whirlwind, float north, go east, then float back southwest to the lava room.
+do Float south, west and then north round the lava room to the big chest.
+
+step fire-element
+place Cave of Flames
+done item.41 | f0.3
+hours 4.05
+got won the Fire Element
+goal Beat the boss of the Cave of Flames.
+nudge Its shell is the problem. You have a stick that turns things over, but its head gets in the way from the front.
+bring Cane of Pacci
+do Drop off the north edge behind the Big Key, flip the moving stone, and ride to the big door.
+do Break the pots for hearts, then drop into the hole.
+do Roll round to the side or back of Gleerok and hit its shell with the Cane while it isn't glowing.
+do When its head drops, run up its neck and hit the jewel on its back.
+do Run back off before it sinks, and stay by the wall while the lava rises.
+do Repeat until it's beaten, then take the Fire Element.
+
+# -------------------------------------------------------- the White Sword
+
+step white-sword
+place Melari's Mines
+done item.2
+hours 4.1
+got got the White Sword
+goal Collect your mended blade.
+nudge The smith you left it with is right next door.
+do Outside the cave, shrink at the portal and go east into the mine.
+do Talk to Melari for the White Sword.
+
+step two-elements
+place Hyrule Castle
+done item.3
+hours 4.5
+got gave the sword two elements
+goal Take the White Sword to the Elemental Sanctuary in Hyrule Castle.
+nudge It's behind the castle, and the way there starts up the stairs on the left.
+do Leave the mine by its west door and grow back. Drop off the ledge to the south, then work east and down the climbing wall.
+do Go south and then east through Trilby Highlands to Hyrule Town, and north to the castle.
+do In the castle, take the northwest stairs up, then the stairs down just past them.
+do Go through the door in the north wall, then straight north through the glowing doorway.
+do Walk round to the back of the pedestal and press R to set your sword in it.
+do To leave, charge your sword on one glowing tile, step on the one beside it, and walk both of you onto the switches.
+
+step western-wood
+place Western Wood
+done f1.9c
+hours 4.9
+got saw what Vaati did to the King
+goal Find a way through to the southwest, towards the Castor Wilds.
+nudge You once bought a bottle down a ladder. The big block there needs two to push it.
+bring Splitting sword, bombs
+do Leave the castle and beat the two Moblins that trap you in North Hyrule Field.
+do Go through town and out west to Trilby Highlands, then down the ladder in the southwest.
+do Charge your sword on one of the two left tiles, step on the other, and push the big block left together.
+do Climb the ladder beyond it, then go southeast and on south into the Western Wood.
+
+step castor-sign
+place Castor Wilds
+done f0.1e | f2.61 | item.15
+hours 5.1
+got found the swamp in the way
+goal Have a look at the Castor Wilds.
+nudge It's the swamp just past the Western Wood. You won't get far yet, and Ezlo will tell you why.
+do From the Western Wood, go south, then west, then north, and west into the Castor Wilds.
+do Read the sign, and try to walk into the swamp. You'll sink.
+do Remember it. You need to be faster, and someone in Hyrule Town can help.
+
+step shoemaker
+place Hyrule Town
+done f2.61 | item.15
+hours 5.2
+got met Rem the shoemaker
+goal Find someone in Hyrule Town who can make you faster.
+nudge Faster feet want better shoes. Look for the shop with a boot on its roof.
+do Go back to Hyrule Town.
+do Go into the shop with the big shoe on the roof, just west of the square.
+do Talk to Rem. He falls asleep on the job.
+
+step shoe-minish loose
+place Hyrule Town
+done f2.8f | item.38 | f0.1d | item.15
+hours 5.3
+got heard about the Wake-Up Mushroom
+goal Find out how to wake Rem the shoemaker.
+nudge He doesn't make those shoes alone. His helpers are on the desk, if you're small enough to see them.
+do In Rem's shop, shrink using the pot in the corner.
+do Climb the tiny ladder on the front of his desk.
+do Talk to the Minish up there. They'll mark a witch's hut on your map.
+
+step ranch-key
+place Lon Lon Ranch
+done f0.1d | item.38 | item.15
+hours 5.6
+got let Talon back into his house
+goal Find a way through Lon Lon Ranch, towards the witch's hut.
+nudge Talon has locked himself out, and the spare key is inside. There's a doorway a Minish could use.
+do From Hyrule Town go east to Lon Lon Ranch, and find Talon and Malon by their house.
+do Shrink at the stump just north of the house, and go in through the tiny archway.
+do Grow back using the pot inside, and break the pots until you find the key.
+do Shrink, go out the way you came, and grow back.
+do Give the key to Talon. The house is open now.
+
+step wake-up-mushroom
+place Minish Woods
+done item.38 | item.15
+hours 5.85
+got bought the Wake-Up Mushroom
+goal Buy the Wake-Up Mushroom from Syrup the witch.
+nudge Her hut is in the northeast of the Minish Woods. Go through Talon's house, then use the Cane to get over the water.
+bring Cane of Pacci, 60 rupees
+do Go into Talon's house and out through the east door to the pasture.
+do Go east past the pasture to a sign, then north. Push the rock west into its hole for a shortcut.
+do Use the Cane on the other hole and jump in to reach the ledge.
+do Float straight south on the whirlwind, then take the next one south over the water.
+do Go east to Lake Hylia, then south into the Minish Woods.
+do Head for the northeast corner and up the steps to the hut. The mushroom costs 60 rupees.
+
+step pegasus-boots
+place Hyrule Town
+done item.15
+hours 6.0
+got got the Pegasus Boots
+goal Wake Rem up.
+nudge You have the smelliest mushroom in Hyrule. He's still asleep at his desk.
+bring Wake-Up Mushroom
+do Go back north through Lake Hylia to Lon Lon Ranch. Pushing the rock at the border opens a shortcut.
+do Go west to Hyrule Town, and into the shop with the shoe on its roof.
+do Stand in front of Rem and press R.
+do Put the Pegasus Boots on a button. Hold it to dash.
+
+# ---------------------------------------------------------- Castor Wilds
+
+step castor-darknut loose
+place Castor Wilds
+done f4.3a | f1.1d
+hours 6.35
+got beat the Darknut in the Castor Wilds
+goal Cross the Castor Wilds. Three old statues in the southwest want golden Kinstones.
+nudge The first one is close. Dash to dry land near the way in, and look for a cave with grass around it.
+bring Pegasus Boots, sword
+do Go back through Trilby Highlands and the Western Wood to the Castor Wilds.
+do Dash west over the swamp to dry land, then south to the next patch.
+do Stay on the low ground, and go north and west to a cave door.
+do Go down and through. The chest vanishes and a Darknut appears.
+do Wait for it to swing, then hit it. Open the chest for the first golden Kinstone.
+
+step bow loose
+place Castor Wilds
+done item.9 | f1.1d
+hours 6.6
+got got the Bow
+goal Find a weapon that can hit the one-eyed statues blocking the Castor Wilds.
+nudge Far across the swamp in the northwest there's a stump. What you need is down a hole only a Minish could reach.
+bring Pegasus Boots, Gust Jar
+do From the Darknut's cave, climb a vine to the upper level, go north, and take the vine down the other side.
+do Dash west over the swamp, turning between the roots, to the ledge in the northwest.
+do Shrink at the stump and go through the log on the left.
+do Ride the lily pad north with the Gust Jar, and drop into the hole.
+do Beat the five blue Mulldozers and open the big chest.
+
+step castor-north loose
+place Castor Wilds
+done f4.36 | f1.1d
+hours 6.8
+got found a golden Kinstone in the north
+goal Find the golden Kinstone in the northeast of the Castor Wilds.
+nudge The one-eyed statues hate being looked in the eye by an arrow. One of them guards a path east.
+bring Bow, Pegasus Boots
+do Grow back and dash east over the swamp. Shoot the one-eyed statue in the eye until it's gone.
+do Don't take the vine behind it yet. Go southeast, up another vine, and on to the next statue.
+do Shoot that one too, then dash over the swamp behind it.
+do Go in at the door to the north and open the chest.
+do On the way back, push the rock to the south into its hole for a shortcut.
+
+step castor-south loose
+place Castor Wilds
+done f4.34 | f1.1d
+hours 7.0
+got found a golden Kinstone in the south
+goal Find the golden Kinstone hidden in the south of the Castor Wilds.
+nudge Its cave is up on a small ledge. You can't climb there, but you can float.
+bring Bow, Pegasus Boots
+do Get to the strip of land along the south of the swamp, and dash east from there.
+do Shoot the one-eyed statue and climb the vine behind it.
+do Cross the bridge to a whirlwind and float southwest to the small ledge.
+do Cut the plants, push the rock into its hole and go into the cave.
+do Open the chest for the golden Kinstone.
+
+step castor-statues
+place Castor Wilds
+done f1.1d
+hours 7.1
+got opened the way to the Wind Ruins
+goal Take your three golden Kinstones to the three statues.
+nudge They stand in the southwest corner of the swamp. Each one wants its own piece.
+bring Three golden Kinstones, Pegasus Boots
+do Dash west and south over the swamp to the southwest corner.
+do Stand in front of each big statue, press L and fuse its golden Kinstone.
+do When all three are done, the way south opens.
+
+step wind-ruins
+place Wind Ruins
+done f7.40 | f7.16 | f7.17 | f7.18
+hours 7.4
+got reached the Fortress of Winds
+goal Get through the Wind Ruins to the Fortress of Winds.
+nudge Some of the stone soldiers won't wake up, and one won't go to sleep. Their switches are inside their heads.
+bring Sword, bombs
+do Follow the path. Bump into a stone Armos to wake it, then beat it.
+do If one won't wake, shrink at the portal and climb its front into its head. Flip the switch, then grow back and beat it.
+do Beat the three Tektites to clear the way, and carry on.
+do Clear the snakes before you shrink. Wake the next Armos the same way and beat it.
+do One Armos slides across to block you. Shrink, climb in and switch it off.
+do Go through behind it, beat the snake, and go on up to the fortress door.
+
+# ----------------------------------------------------- Fortress of Winds
+
+step fow-left-key loose
+place Fortress of Winds
+done f7.3f | f7.3a
+hours 7.65
+got found the fortress's first key
+goal Explore the west side of the Fortress of Winds for a key.
+nudge When there's an eye on the wall, shoot it. The key falls a long way, and so can you.
+bring Bow, sword
+do Take the leftmost door, go up, and go north. Shoot the red eye to open the way.
+do Beat the four Stalfos, go on through the next room and climb the ladder.
+do Ride the platform across to the right and shoot both eyes there. Go through.
+do Clear the skulls off the tiles. Split on the rightmost tiles and push the block all the way right, then push the lower block out of the way.
+do Split on the top tiles and push the block up to reach the lever. Pull it until a key drops.
+do Jump down the hole after it and pick it up.
+
+step mole-mitts loose
+place Fortress of Winds
+done item.13
+hours 7.9
+got got the Mole Mitts
+goal Use your key to find the fortress's treasure.
+nudge It isn't behind a door. One wall in a plain corridor has odd tiles in front of it.
+bring Bombs, bow
+do From the entrance, take the middle door, go up and beat everything for the map.
+do Go north and unlock the left of the two locked doors.
+do Ride the platform past the pushing blocks. Shoot the two eyes for a bridge and cross it.
+do Beat the Darknut. In the next room, follow the spikes round counter-clockwise to the switch, and leave by the south door.
+do Go east. Where the three odd tiles meet the wall, put down a bomb.
+do Open the chest inside for the Mole Mitts.
+
+step fow-right-key loose
+place Fortress of Winds
+done f7.41 | f7.3a
+hours 8.05
+got found the key on the east side
+goal Find the key on the east side of the fortress.
+nudge Of the two levers, the left one is the useful one. You'll need to be small to switch an Armos on.
+bring Splitting sword
+do From the entrance, take the door to the right of the middle one and go up.
+do Pull the left lever to open the door, go through, climb the ladder and go north.
+do Beat the Armos. Charge your sword on the tile it stood on, step on the rightmost tile, and walk both of you onto the two switches through the door.
+do Go through, shrink at the portal, and go back to climb into the other Armos and switch it on.
+do Grow back, push the block away, and beat it. Pull the lever to drop the key.
+do Jump down after it and pick it up.
+
+step fow-clone-key
+place Fortress of Winds
+done f7.2e | f7.3a
+hours 8.2
+got solved the four switches
+goal Open the right-hand locked door and go deeper.
+nudge Four switches, two statues and two of you. Watch how narrow the path is before you split.
+bring Mole Mitts, Pegasus Boots, small key
+do From the middle door, go up to the two locked doors and unlock the right one.
+do Pull the lever to stretch the bridge, then dash across before it goes back. Go up and beat the three blue hands.
+do Go east, then use the holes in the floor to duck under the rolling spikes. Go into the room on the right.
+do Pull one statue onto the top left switch and the other onto the bottom right one.
+do Charge on the lowest tile and step on the highest. Steer both of you down the narrow path onto the two switches that are left.
+do Take the key that falls.
+
+step fow-bigkey
+place Fortress of Winds
+done f7.3a
+hours 8.4
+got got the fortress's Big Key
+goal Get the Big Key.
+nudge The portal that appeared when you beat the blue hands wasn't just for show. There's a tiny arch down south.
+bring Mole Mitts
+do Unlock the door south of the spike room, then go back to the blue hands' room and shrink at the portal.
+do Walk back east and south through that door, staying between the spikes. Go left to the tiny arch and go through.
+do Grow back, step on the switch, and dig your way to the key. Shrink again and leave.
+do Drop down, grow back and beat the hands. Go east and south, and dig down to the ladder.
+do Climb it, go north past the skulls and unlock the door.
+do Drop into the right-hand hole. The Big Key's chest is beside you.
+
+step mazaal
+place Fortress of Winds
+done f0.4 | f7.31 | item.17
+hours 8.6
+got beat Mazaal
+goal Open the big door and beat the fortress's boss.
+nudge It has two hands and a big empty head. Put the hands to sleep first, then look inside.
+bring Bow, Mole Mitts
+do Push the block left and work your way back to the entrance hall.
+do Take the middle door, go up, climb the ladder and dig through to the top. Push the block that sticks out against the wall for a warp tile.
+do Unlock the big door. Break the skulls for hearts and arrows.
+do Shoot each hand in the eye, then hit it until it stops moving. The head drops.
+do Shrink at a corner portal, run into its mouth and hit the pillar with the eye. Later you'll have to dig for it.
+do Repeat until it's beaten. Watch out for the beam that shrinks you.
+
+step ocarina
+place Fortress of Winds
+done item.17
+hours 8.65
+got got the Ocarina of Wind
+goal See what's beyond Mazaal's room.
+nudge Read what's written there. Help comes from above.
+do Take the heart container and go up the stairs that opened.
+do Walk north and read the stone tablet.
+do Pick up the Ocarina of Wind. It can carry you to any crest you've found.
+
+# ---------------------------------------------------- the library's books
+
+step lake-minish loose
+place Lake Hylia
+done f0.29 | f2.6b | item.46
+hours 8.75
+got heard about old Librari
+goal Find out how to get into the Temple of Droplets.
+nudge The ocarina can already take you to Lake Hylia. Someone small lives right by where you land.
+do Play the ocarina and choose Lake Hylia.
+do Shrink at the stump, and go into the tiny house just above it.
+do Talk to the Minish. He'll tell you about Librari, in Hyrule Town's library.
+
+step library-desk loose
+place Hyrule Town
+done f2.6b | f2.6d | item.46
+hours 8.85
+got found out which books are missing
+goal Find Librari in Hyrule Town's library.
+nudge Librari lives in a bookcase, but the way up to him is missing some books. Ask at the desk who has them.
+do Go to the library in the northwest of Hyrule Town. Go upstairs and out onto the roof.
+do Flip the pot with the Cane, shrink, and go back in through the small hole by the door.
+do Talk to the Minish at the bookcase in the top left. He'll tell you books are missing.
+do Grow back and talk to the librarian at the left-hand desk downstairs.
+
+step book-one
+place Hyrule Town
+done f2.6d | item.46
+hours 9.3
+got returned the first book
+goal Get the first missing book back, from a girl with a cat.
+nudge It's in the house by the Cuccos, up on top of a bookcase. The house next door shares more than a wall with it.
+bring Bottle of water
+do The book is on the bookcase in Julietta's house, in the southeast of town by the Cucco pen.
+do Fill a bottle with water at the stream, then go into Romio's house next door.
+do Pour the water on the fire in the fireplace. Shrink at the pot, and walk into the fireplace.
+do Cross the plank to Julietta's house. Stay clear of the cat, climb the tiny ladder and push the book off.
+do Go back, grow, and pick up the book next door.
+do Take it to the librarian, then talk to her again.
+
+step power-bracelets loose
+place Hyrule Town
+done item.45 | f2.70
+hours 10.6
+got got the Power Bracelets
+goal Get the second book back, from a forgetful scholar.
+nudge Dr. Left's furniture is too heavy for a Minish. Get stronger first: there's a treasure past the cats, in the fountain.
+bring Bottle of water, Cane of Pacci
+do Dr. Left lives in the southwest of town. If a dog blocks the steps, shrink in the cafe, cross the plank and talk to it.
+do Put out the fire in Dr. Left's fireplace with water. Shrink in the carpenters' house up the steps, and come down his chimney.
+do Talk to the Minish in the hole inside his house. Then go back out by the fireplace.
+do Go through the yellow-roofed house to the north and out of its back. Follow the path round and over the plank.
+do Sneak past the cats, climb down the vine to the fountain, and go into the hole.
+do Go right, use the Cane on the hole to get up to the ledge, and go in. Beat the four Mulldozers for the Power Bracelets.
+
+step book-two
+place Hyrule Town
+done f2.70 | item.46
+hours 10.8
+got returned the second book
+goal Get the book down from Dr. Left's bookcase.
+nudge One Minish isn't heavy enough to tip the book, and two aren't either. There may be something under that dust.
+bring Power Bracelets, Gust Jar, splitting sword
+do While small, go back into Dr. Left's house by the fireplace.
+do Push the left bookcase to the left, then push the right one after it. Climb the ladder and go into the hole.
+do Clear the dust in the bottom left corner with the Gust Jar to find two tiles.
+do Split so one of you is above the other, and stand together on the edge of the book until it drops.
+do Grow back at the carpenters', pick up the book and take it to the librarian. Then talk to her again.
+
+step mayors-cabin loose
+place Hyrule Town
+done f2.ae | f2.72 | f2.73 | item.46
+hours 10.9
+got found out where the last book is
+goal Find out what Mayor Hagen did with the last book.
+nudge The Mayor can't remember, but somebody behind his masks saw everything.
+bring Pegasus Boots, Cane of Pacci
+do Go to the Mayor's house, just south of the school, and talk to him.
+do Dash into the wall under each mask to knock it down. The left one hides a hole.
+do Flip the pot with the Cane, shrink, climb up and go into the hole.
+do Talk to the Minish. He'll mark the Mayor's lake cabin on your map.
+
+step book-three
+place Lake Hylia
+done f2.73 | item.46
+hours 11.0
+got returned the last book
+goal Get the last book from the Mayor's cabin by the lake.
+nudge The front door gets you nowhere. Go round the back and give that odd tree a bump.
+bring Mole Mitts, Pegasus Boots, Gust Jar
+do Go through Lon Lon Ranch by its southeast corner to Lake Hylia, then south to the Minish Woods.
+do Right of the stairs is a wall you can dig. Go in, dig north to the ladder, and climb out by the cabin.
+do Dash into the sparkling tree behind the cabin for a portal, and shrink.
+do Take the tiny path to the lily pad, and blow yourself south into the cabin.
+do Climb out of the water, push the right-hand bookcase right, climb the ladder and push the book off.
+do Go back the same way and grow. Pick the book up in the cabin and take it to the librarian.
+
+step flippers
+place Hyrule Town
+done item.46
+hours 11.2
+got got the Flippers
+goal Now the books are back, go up and meet Librari.
+nudge Get small on the library's roof again, and climb the books. He has an unusual way of showing guests out.
+bring Gust Jar, sword
+do Go up to the library's roof, shrink, and go back in through the small hole.
+do At the bookcase, climb the ladder and the books to Librari's room and talk to him.
+do After you fall, push one of the bottom left blocks left and the corner one down to get out. Go south.
+do Suck the mushroom with the Gust Jar to fly over the water, and go on.
+do The beetles' jaws are tough in front. Hit them from behind, or after they throw their jaws.
+do Open the big chest for the Flippers, then swim south to get out.
+
+# --------------------------------------------------- Temple of Droplets
+
+step enter-droplets
+place Lake Hylia
+done f8.4 | f8.2b
+hours 11.35
+got entered the Temple of Droplets
+goal Swim out to the Temple of Droplets.
+nudge It's the big cracked sheet of ice in the middle of the lake. You can shrink right on top of it.
+bring Flippers
+do Play the ocarina and go to Lake Hylia.
+do Swim out to the big piece of ice with a crack in it and climb on.
+do Stand on the crack and press R to shrink and drop inside.
+
+step tod-first-key
+place Temple of Droplets
+done f8.52 | f8.2c
+hours 11.45
+got melted the first key free
+goal Find the first key in the Temple of Droplets.
+nudge It's frozen solid. Let a bit of sunshine in.
+do Go down the stairs and push the ice blocks away. Go through the north door, then east.
+do Go downstairs and push the lever. The roof opens and sunlight comes in.
+do Go back up and drop through the hole.
+do Push the ice with the key in it down, then right, into the light.
+do Take the key and go back to the locked door to the west.
+
+step tod-bigkey
+place Temple of Droplets
+done f8.4f | f8.2c
+hours 11.55
+got melted the Big Key free
+goal Free the frozen Big Key.
+nudge Ice slides until it hits something. Move the two plain blocks first.
+do Unlock the door, go in and drop down the hole.
+do Push the lower plain block left, down, then left. Push the upper plain block left.
+do Push the ice with the Big Key left, up, left, down, left, up, then right, into the sunlight.
+do Take the key, then push the lever again to close the roof so you can walk over it.
+
+step tod-west
+place Temple of Droplets
+done f8.7a | f8.30 | f8.72 | item.f
+hours 11.75
+got found the key at the bottom of the pot
+goal Open the big door, then look for another key to the west.
+nudge A stone tells you where it is: at the bottom of the pot. You can dive with B.
+bring Gust Jar, Flippers
+do Go back to the entrance and through the big door to the south. The Water Element is frozen here, and so is the boss.
+do Leave by the southwest. In the next water room, dive with B under the spikes and go west.
+do Climb the stairs and swim to the east side. Fly over the gap with the mushroom, and step on the switch.
+do Drop down the waterfall it opened, dive past the spikes and step on the switch at the bottom.
+do Go east, swim into the pot and dive at its bottom for the key.
+
+step tod-lilypad
+place Temple of Droplets
+done f8.34 | f8.36 | item.f
+hours 12.0
+got let half the sunlight in
+goal Follow the lily pad through the temple to the first big lever.
+nudge It's a long ride. Any switch you pass opens the gate ahead. The lever at the end needs two of you.
+bring Gust Jar, Flippers, splitting sword
+do Climb the wall by the waterfall, push the block away, go north and unlock the door.
+do Step on the switch, then ride the lily pad with the Gust Jar, down the waterfall and on. Hop off and dive under the spikes.
+do Step on the switch on the small island. Past the gate, go west and then north. The east branch is a Madderpillar, and only leads to the compass.
+do Step on the switch on the ice for the next gate. At the ice puzzle, slide a block onto the switch for the last one.
+do Ride to the northeast door. Feel your way along the ledge in the dark, to the north, then up the stairs. Beat the beetles from behind.
+do Go south to the big lever, split on the tiles below it, and push it together.
+
+step tod-chuchu-key loose
+place Temple of Droplets
+done f8.4c | item.f
+hours 12.1
+got found the key to the lantern room
+goal Find the key that the sunlight can reach next.
+nudge There are two levers, one floor apart, and the light has to pass both. Look in the southeast.
+do Drop down and take the path the light melted open, in the southeast.
+do Take the bottom right path in the maze, and go into the ring of moving spikes when the gap comes round.
+do Leave the ring on the left side and go through the door. Follow the path to a hole in the floor.
+do Go down the stairs, and push the lever there.
+do Go back up, cross the closed trapdoor and push that lever too.
+do Go down and push the first lever again. The light reaches the ice, and the chest has the key.
+
+step lantern
+place Temple of Droplets
+done item.f | item.10 | f8.47
+hours 12.2
+got got the Flame Lantern
+goal Use the key, and win the temple's treasure.
+nudge You've fought one of these before. This one bites, so wait until it stops sparking.
+bring Gust Jar
+do Go back up to the locked door and go through.
+do Push the lever to let the sun in. A big blue Chuchu drops down.
+do Wait for its sparks to stop, then hold the Gust Jar on its base until it falls over.
+do Hit it with your sword, and repeat until it's beaten.
+do Open the chest for the Flame Lantern. It melts ice and lights the dark.
+
+step tod-maze-key
+place Temple of Droplets
+done f8.6f | f8.63
+hours 12.4
+got found the key in the dark maze
+goal Light your way through the dark maze.
+nudge Each torch you light takes a block away. One wall on the east side isn't as solid as it looks.
+bring Flame Lantern, bombs
+do Go back and melt the ice blocks in the way, then go down the stairs. Melt your way east.
+do Beat the three beetles in the dark room, then go east.
+do In the maze, take the lowest path to the torch at its end and light it.
+do Go back to the path that opened, and light the next torch, near the middle.
+do Of the two paths down, take the left one. Bomb the cracked wall and beat all the Mulldozers for a key.
+
+step tod-torches
+place Temple of Droplets
+done f8.57
+hours 12.65
+got lit all nine torches
+goal Get past the maze and the block puzzles to a room with nine torches.
+nudge In the block rooms, work out which way the last block has to go. The torches burn out, so plan a lap.
+bring Flame Lantern, three or so spare hearts
+do In the maze, take the right-hand path up and light the last two torches, then unlock the door. Hurry past the fire to the west.
+do Cross the ice, go into the door and follow the hidden path west. Push the top block left and the bottom block down, with two of you each time.
+do Push the next block down, then the top one right, and go through. Slide an ice block onto one switch, and split to stand on the other two.
+do Push the top right block up to open the next door. Melt the ice to find tiles, split, and push the big block right.
+do Go up the stairs. Light all nine torches in one quick lap, before they go out.
+
+step tod-madderpillars
+place Temple of Droplets
+done f8.66
+hours 12.8
+got beat the two Madderpillars
+goal Find the way on from the nine torches.
+nudge An arrow on the floor points at a wall.
+bring Bombs, Flame Lantern, Flippers
+do Go west, and swim south, diving under the spikes. Leave at the bottom right.
+do Step on the switch for a warp tile.
+do Put a bomb by the north wall, where the tiles point.
+do With the lantern lit, beat the two Madderpillars one at a time: nose first, then tail.
+
+step tod-second-lever
+place Temple of Droplets
+done f8.34 & f8.36 | f8.37 | f0.5
+hours 12.9
+got melted the Water Element
+goal Let the rest of the sunlight in.
+nudge The path from the Madderpillars leads back to where the element is frozen. There's a second big lever.
+bring Splitting sword
+do Go through the door that opened, then on to the north. Watch for Sluggulas on the ice bridge.
+do Go up the stairs, then south and east, back to the room with the element.
+do Split on the tiles and push the lever together.
+
+step water-element
+place Temple of Droplets
+done item.42 | f0.5
+hours 13.0
+got won the Water Element
+goal Get the Water Element back from the thing that swallowed it.
+nudge It spits rocks. Send them back. When it freezes, warm up its tail.
+bring Flame Lantern, sword
+do Break the pots for hearts, then follow Big Octo to the room below.
+do Keep the lantern lit all through the fight. Hit its rocks back at it with your sword.
+do After three hits it freezes. Run round behind it and burn its tail with the lantern.
+do Keep away from its mouth when it sucks in, and from the walls when it charges.
+do Repeat until it's beaten.
+
+# -------------------------------------------------- King Gustaf's crypt
+
+step three-elements
+place Hyrule Castle
+done item.4
+hours 13.3
+got gave the sword three elements
+goal Take the Water Element to the sanctuary in Hyrule Castle.
+nudge The front door is guarded now. The garden hedges on the west side hide another way in.
+do Go to Hyrule Town and north to the castle garden, and go to the west side.
+do Sneak past the guards in the hedges. Move when each one turns and walks away from you.
+do In the northwest corner, cut the bushes and go down the ladder.
+do Step on the switch to open the door, and go through to the courtyard. The sanctuary is straight north.
+do Press R at the pedestal. Now there can be three of you.
+
+step graveyard-key loose
+place Royal Valley
+done f2.69 | f0.21 | f1.56
+hours 13.6
+got met Dampe the gravekeeper
+goal Find the ghost king's resting place, in the Royal Valley.
+nudge It's northwest of town, past a block that takes three to push. In the lost woods, trust the signs.
+bring Flame Lantern, splitting sword
+do From Hyrule Town go to North Hyrule Field, to the northwest corner, and down the ladder.
+do Split into three and push the big block. Climb out the other side and go west into the Royal Valley.
+do Light your lantern and go north into the lost woods.
+do Go up, left, left, up, right, up.
+do Talk to Dampe in the house in the northeast. He'll give you the graveyard key.
+
+step key-thief loose
+place Royal Valley
+done f0.21 | f1.56
+hours 13.75
+got got the graveyard key back
+goal Get the graveyard key back from the bird that took it.
+nudge It's sitting in one of the trees. Don't walk up to it. Shake it out.
+bring Pegasus Boots
+do Look around the trees outside Dampe's house for the one the bird is in.
+do Don't get too close, or it'll fly to another tree.
+do Dash into the tree from a distance to knock the key down, and pick it up.
+do Talk to Dampe by the gate and he'll open the graveyard.
+
+step crypt-door
+place Royal Valley
+done f1.56
+hours 13.9
+got opened the Royal Crypt
+goal Open the big tomb at the top of the graveyard.
+nudge It takes three switches at once. The tiles to split on are hidden under some rocks.
+bring Splitting sword
+do In the graveyard, go straight up and push the gravestone there out of the way.
+do Go back towards the gate and then right, and break the rocks on the ground to find tiles.
+do Split into three. Walk left along the path, up past the gravestone you moved, and right to the switches.
+do Step on all three together and the big tomb opens.
+
+step king-gustaf
+place Royal Crypt
+done f3.32
+hours 14.2
+got met King Gustaf
+goal Reach King Gustaf at the end of the Royal Crypt.
+nudge Mummies burn well. Of the three doors, only the middle one is real.
+bring Flame Lantern, splitting sword
+do Burn the mummies' wrappings with the lantern, then beat the Stalfos inside. One of them has a key.
+do Pull the leftmost mushroom to fly across, and unlock the middle door. The other two are traps.
+do On the right, let the moving trap go by, split into three, and walk up to the three switches for a key.
+do On the left, split as the moving platform comes up, ride it, and step on those three switches for the other key.
+do Unlock both blocks in the middle and go north.
+do Light the four torches and beat the two mummies. Go through and up to the King.
+
+# ------------------------------------------------------- above the clouds
+
+step cloud-tops
+place Veil Falls
+done f1.ed | f1.f7 | f1.f8
+hours 14.5
+got reached the Cloud Tops
+goal Find the source of the water that flows through Hyrule.
+nudge Go to the waterfalls northeast of town. The King's gift is a key of sorts.
+bring Special golden Kinstone, Flame Lantern, Grip Ring
+do From North Hyrule Field, take the northeast way out to Veil Falls.
+do Go north to the stone door and press L to fuse the King's golden Kinstone.
+do Light your lantern, take the stairs on the right, then go outside to the south and climb the rock wall.
+do Check the stone crest at the top, then go north into the cave.
+do Take the stairs down, leave by the door on the right, and climb the wall to the top.
+do Go past the sleeping giant to the big whirlwind and jump in.
+
+step first-pinwheel loose
+place Cloud Tops
+done f1.ee | f1.ef | f1.f0 | f1.f1 | f1.f2
+hours 14.7
+got set a pinwheel spinning
+goal Find out how to get higher than the Cloud Tops.
+nudge There are five still pinwheels, and five clouds with faces that want golden Kinstones. Red whirlwinds go up and holes go down.
+bring Mole Mitts
+do Take the red whirlwind up, go right, and dig to the chest for a golden Kinstone.
+do Drop down the hole by the chest. Go north to another red whirlwind and take it up.
+do Go north again and dig through the thick cloud to a hole. Drop down it.
+do Stand by the cloud with a face, press L and fuse. One pinwheel starts to turn.
+
+step pinwheels
+place Cloud Tops
+done f1.ee & f1.ef & f1.f0 & f1.f1 & f1.f2 | f2.64
+hours 15.0
+got set all five pinwheels spinning
+goal Set all five pinwheels spinning.
+nudge Four more golden Kinstones: one chest in the northwest, one in the middle, and two guarded by Cloud Piranhas.
+bring Mole Mitts, sword
+do Piranhas: float west from the first cloud and drop into the hole. Stand still, and hit them as they land. Go back up.
+do Northwest chest: dig west, take the whirlwind, and float up and left to the far corner. Dig south for the chest.
+do Fuse: float south and drop into the hole there. Beat the Lakitu and go north to a cloud. A second cloud is under the southwest corner.
+do Middle chest: take the red whirlwind right by that second cloud.
+do More piranhas: go back down to the southern red whirlwind, ride it up, and drop into the hole beside it.
+do Fourth cloud: float southeast, dig for a small hole, drop, take the red whirlwind and drop into the next hole.
+do Last cloud: it's down where you first landed. The way up opens when all five turn.
+
+step siroc
+place Wind Tribe Tower
+done f2.64
+hours 15.1
+got met the Wind Tribe's leader
+goal Visit the house in the clouds and ask the way to the Palace of Winds.
+nudge The one in charge lives upstairs.
+do Jump into the big whirlwind that opened where you first landed.
+do Check the stone crest outside, so the ocarina can bring you back.
+do Go into the tower and climb to the highest floor you can.
+do Talk to Siroc, the old woman there.
+
+step enter-palace
+place Wind Tribe Tower
+done f9.32 | f9.77
+hours 15.15
+got entered the Palace of Winds
+goal Go up to the Palace of Winds.
+nudge Someone was standing in front of the last stairs. Try them again now.
+do Talk to Hailey, the one blocking the stairs, and she'll move.
+do Go up to the roof. Break the pots if you need hearts.
+do Jump into the huge whirlwind.
+
+# ------------------------------------------------------ Palace of Winds
+
+step rocs-cape
+place Palace of Winds
+done item.14
+hours 15.5
+got got Roc's Cape
+goal Cross the broken bridges and find the palace's treasure.
+nudge Switches make bridges. Some have to be hit from the far side, so think of something that goes off later.
+bring Splitting sword, bow or Boomerang, bombs
+do Go on, hitting each switch to stretch the next bridge.
+do At the torches, push the block between them down and shoot the switch beyond. Split into three, cross the bridge and push the big block up.
+do Ride the platform north past the walls. Run over the cracked floor, go up and leave to the west.
+do Shoot the red switch and cross, keeping clear of the spikes. Hit the next switch.
+do For the last bridge, put a bomb by the switch and get across before it goes off.
+do Beat three waves of Wizzrobes and open the chest for Roc's Cape.
+
+step pow-minish-key
+place Palace of Winds
+done f9.59 | f9.41
+hours 15.9
+got found the palace's first key
+goal Use the cape to climb through the palace.
+nudge Stand in a cloud's shadow and jump. Jump on a gate in the grating to drop through, or under it to come up.
+bring Roc's Cape, Cane of Pacci, splitting sword
+do Jump the gap to the right, then jump straight up cloud by cloud. Glide over the gaps going right.
+do Clear the blocks, split into three on the bottom tiles, stand between the switches and do a Spin Attack. Flip the beetles with your shield.
+do Get past the fans when they stop, ducking into the hole at the third. At the last two, use the Cane on the hole to reach the ledge.
+do Go west through the grating, up the clouds, and ride both platforms, hopping between them. Then work east along the gratings.
+do Past the roller, use the Cane on the rightmost hole. Split there and Spin Attack the three switches for a portal.
+do Shrink, go through the south arch and push the pots clear to get out on the left. Go north past the roller and through the next arch.
+do Grow back, go south and shoot the switch. The key drops.
+
+step pow-soldiers
+place Palace of Winds
+done f9.41 | f9.34
+hours 16.2
+got beat the ball and chain soldiers
+goal Get to the palace's top floor.
+nudge Fans will carry you, if you jump into the wind. The two soldiers are open just after they throw.
+bring Roc's Cape
+do Go right and jump the gap, then come back round past the roller to the locked door. Climb the clouds beyond it.
+do Go west. Wait for the fans to stop, jump, and hold the button to glide all the way.
+do Push the blocks aside and go south over the spikes. Jump as the fan starts, so it blows you west.
+do Go north from platform to platform. Climb the clouds, glide right, and climb again to the top.
+do Go south. When a soldier throws his ball, step aside, roll in and hit him. Beat both for a key.
+
+step pow-bigkey
+place Palace of Winds
+done f9.34
+hours 16.4
+got got the palace's Big Key
+goal Find the Big Key on the top floor.
+nudge Four switches, three of you. A pot weighs enough for the fourth.
+bring Roc's Cape, splitting sword
+do Unlock the door and go west to the room with four switches.
+do Push a pot onto one switch, split into three and stand on the others.
+do Step on the far switch to start the fan, then glide along in its wind. Beat the Moblins and Wizzrobes there.
+do Go right, start the next fan and ride it back. Push the block away from the chest for a key.
+do Push the blocks on the right to get out, unlock the door above and open the chest.
+
+step pow-darknut
+place Palace of Winds
+done f9.7e | f9.7a
+hours 16.5
+got beat the red Darknut
+goal Use the Big Key, and take a leap of faith.
+nudge The arrow on the floor means just what it says.
+bring Roc's Cape
+do Leave the key room, go right, then down to the big door. Unlock it.
+do Jump off the edge where the arrow points. You'll land on a platform far below.
+do Beat the red Darknut: wait for its swing, then strike.
+do Cross the bridge that appears to the north.
+
+step pow-dark-key
+place Palace of Winds
+done f9.7a
+hours 16.6
+got found the key in the dark room
+goal Find a key in the dark room below the palace.
+nudge You can see the chest but not reach it. Come at it from above.
+bring Flame Lantern
+do Light your lantern. In the dark room, go left and up the stairs.
+do Go north, then east, to a room with a hole in the middle.
+do Drop down the hole. You'll land by the key.
+
+step pow-peahat-key
+place Palace of Winds
+done f9.6f
+hours 16.75
+got found the key behind the rollers
+goal Find one more key, past the cracked floor.
+nudge Get rid of the flying things first, gently. You'll want that floor in one piece.
+bring Gust Jar, splitting sword, Roc's Cape
+do Take the stairs on the left of the dark room again, and go south this time.
+do Suck up the Peahats with the Gust Jar, without breaking too much of the floor.
+do Break the skulls on the tiles at the top. Split into three with a tile's gap between each of you.
+do Walk down to the switches, stand between them, and do a Spin Attack.
+do Go through the door, jump the spiked rollers and take the key.
+
+step pow-last-key
+place Palace of Winds
+done f9.35
+hours 17.2
+got found the palace's last key
+goal Climb back up through the far side of the palace for the last key.
+nudge Floating bombs set each other off. In the room full of them, touch nothing on the way through.
+bring Roc's Cape, bow, bombs
+do Go right, drop down and unlock the door. Glide to the whirlwinds and float northeast.
+do Go north past the mummies, Spin Attack between the two switches, then come back one room and take the stairs. Beat the fire Wizzrobes.
+do Go west, beat the Floormasters, pull the lever and go through and up.
+do Shoot the floating bomb when it's next to the cracked blocks, and jump the gap. Light the two torches for a warp tile, then unlock the door and go up.
+do Bomb the wall on the right. Outside, go to the top of the left wall and bomb that. Bomb the cracked blocks and go in.
+do Creep past the floating bombs. Push up the block between the last two, push the other one left, and take the key next door.
+
+step wind-element
+place Palace of Winds
+done item.43 | f0.6
+hours 17.5
+got won the Wind Element
+goal Reach the top of the palace and beat its two guardians.
+nudge They fly, so you'll be fighting on their backs. The red one's eyes need three of you.
+bring Roc's Cape, splitting sword
+do Go back to the room with the cracked floor, let it drop you, and unlock the door.
+do In the maze, go right, then up, and left at the fork. Push the two blocks under the skulls off the edge, and jump across.
+do Climb the clouds to the big door. Break the skulls for hearts, then jump into the whirlwind.
+do When the blue Gyorg passes over the red one, walk across. Wait to see which eyes open, split to match them, and hit them.
+do When the blue one comes back, jump onto it. Hit its eyes and jump over its tail.
+do Go back and forth until both are beaten.
+
+# ----------------------------------------------------- Dark Hyrule Castle
+
+step four-sword
+place Hyrule Castle
+done item.6
+hours 18.0
+got made the Four Sword
+goal Give your sword the last element.
+nudge Same sanctuary, same secret way in. Finish any errands first: Dark Hyrule Castle starts right after.
+do Before you go, do anything you've been putting off in Hyrule.
+do Go to the castle garden, sneak past the guards on the west side, and go down the ladder in the northwest.
+do Go through to the sanctuary and press R at the pedestal.
+do Go through the door that appears to the north, and look at the stained glass.
+
+step free-the-king
+place Dark Hyrule Castle
+done f10.71
+hours 18.3
+got freed the King
+goal Find the King somewhere under Dark Hyrule Castle.
+nudge A full Spin Attack now throws a light that turns stone back to life. The cells are downstairs, and there's a hole with fire round it.
+bring Four Sword, bombs
+do Split into four for the switches, leave the sanctuary, and use a charged Spin Attack on each stone person. Go south into the castle.
+do Go left a room, then north past the spinning fire. Bomb the east wall and shrink at the portal inside.
+do Go back to the spinning fire and drop down the hole in the middle.
+do Go north, then through the tiny arch, and grow back. Press the switch to open the cells.
+do Use the Spin Attack's light on the King, and talk to him for a key.
+
+step leave-dungeon
+place Dark Hyrule Castle
+done f10.6a | f10.65 | f10.5e
+hours 18.5
+got got out of the castle's dungeon
+goal Get up out of the dungeon with the King's key.
+nudge Most of the locked doors here are painted on. Only the lowest one is real.
+bring Four Sword
+do Go to the left of the cells and up the stairs. Ignore the locked door there. It's fake.
+do Go south to the spinning fire, split into four, and push the big block down.
+do Keep going south, and unlock the door on the south side.
+do Follow the long path to the stairs and go up. The map is in a chest a little further on.
+
+step dhc-first-key
+place Dark Hyrule Castle
+done f10.65 | f10.5e
+hours 18.7
+got found the ground floor's key
+goal Find the key on the castle's ground floor.
+nudge Hit the statues' shots back with four swords at once. Then step on every blue tile, once each.
+bring Four Sword
+do From the entrance hall, go through the north door, then left and north.
+do Split on the four tiles and swing as the statues fire, to send the shots back. Go north.
+do Go east to the blue tiles. Walk over every one without stepping on any twice. The switch starts it over.
+do Go on, then south. Wait for the trap to be at the top, split into four, and walk down to the four switches.
+do Take the key from the chest, and drop down the ledge.
+
+step throne-room
+place Dark Hyrule Castle
+done f10.5e
+hours 18.9
+got beat the Darknut in the throne room
+goal Reach the throne room.
+nudge The shapes you split into matter now. Look at where the statues stand before you charge.
+bring Four Sword, bombs
+do Go back to the entrance hall and unlock the door on the right. Go down and follow the path north.
+do Split so each of you lines up with one statue, then walk up and Spin Attack as they fire.
+do Beat the Keatons, then bomb the west wall near its bottom corner.
+do Go on and up the stairs, then north to the throne room.
+do Beat the red Darknut.
+
+step dhc-outside
+place Dark Hyrule Castle
+done f10.54
+hours 19.2
+got reached the second floor
+goal Find the hidden way up from the throne room.
+nudge The throne isn't fixed down.
+bring Roc's Cape, Boomerang or bow, Four Sword
+do Push the throne to the right and go down the stairs. Light your lantern and follow the passage up and outside.
+do Float on the whirlwinds southeast, then southwest, to the south ledge, and go back in.
+do Wait for the fire to swing away, split into four, run past and push the big block all the way down.
+do Leave on the right. Float south on the whirlwinds, dodging the shots. Hit the switch to finish the bridge and cross it.
+do Inside, see how the four switches sit, split into the same shape, and step on them.
+do Beat the two ball and chain soldiers for a warp tile.
+
+step black-darknut
+place Dark Hyrule Castle
+done f10.48
+hours 19.4
+got beat the black Darknut
+goal Find the black Darknut on the second floor.
+nudge Get above the moving platform. Those gratings have gates you can jump through.
+bring Bombs, Roc's Cape
+do From the soldiers' room, go left and through the open door.
+do Ride the moving platform and put a bomb on the cracked blocks from its north edge. Step well back.
+do Ride it again and jump up through a gate in the grating. Hit the two switches and drop back down.
+do Go on, then north, to the black Darknut. Wait for each swing, then strike.
+
+step dhc-key-nw loose
+place Dark Hyrule Castle
+done f10.3e | f10.43
+hours 19.5
+got found the key in the northwest tower
+goal Four keys sit in the castle's four corner towers. Get the one in the northwest.
+nudge From the black Darknut, go south and then west. After that, four eyes have to be shut at once.
+bring Bow
+do From the black Darknut's room go south, then west, and beat the red Darknut.
+do Go through the north door and beat everything inside. Watch for Wallmasters.
+do Shoot the four eyes on the north wall quickly, before any open again. Go through.
+do Push the middle block left and the bottom block down, and drop into the hole.
+do Go up the stairs, step on the switch, and go up again to the key.
+
+step dhc-key-sw loose
+place Dark Hyrule Castle
+done f10.40 | f10.43
+hours 19.6
+got found the key in the southwest tower
+goal Get the key in the castle's southwest tower.
+nudge Two Darknuts guard the way, then there's another floor of blue tiles.
+bring Four Sword
+do From the northwest Darknut's room, go south to a room with two Darknuts. Beat them both.
+do Go south to the blue tiles, and step on every one just once.
+do In the next room, beat the ghosts. One of them stays solid when you hit it: beat that one and they all go.
+do Go outside, along to the next door, and up the stairs for the key.
+
+step dhc-key-se loose
+place Dark Hyrule Castle
+done f10.41 | f10.43
+hours 19.7
+got found the key in the southeast tower
+goal Get the key in the castle's southeast tower.
+nudge One red Darknut, then a ring of switches. You don't need to split for these.
+do From the soldiers' side, go round to the room with the red Darknut in the southeast, and beat it.
+do Go south, past the fire, to the switches.
+do Stand right in the middle and do a Spin Attack to hit them all.
+do Step on the switch in the next room and go up the stairs for the key.
+
+step dhc-key-ne loose
+place Dark Hyrule Castle
+done f10.3f | f10.43
+hours 19.8
+got found the key in the northeast tower
+goal Get the key in the castle's northeast tower.
+nudge Two more Darknuts. After them, a room of torches that won't stay lit for long.
+bring Flame Lantern
+do From the black Darknut's room go south, then east, and beat the two Darknuts.
+do Go north and light all the torches in one lap, keeping clear of the fire.
+do Go on and beat the ghosts. Look for the one that stays solid.
+do Go through and up the stairs for the key.
+
+step dhc-bigkey
+place Dark Hyrule Castle
+done f10.43
+hours 19.9
+got got the castle's Big Key
+goal Use all four keys to get the Big Key.
+nudge It's just past where you fought the black Darknut.
+bring Four small keys, Four Sword
+do Go back to the black Darknut's room, and north.
+do Open the four locked blocks with your four keys.
+do Break the pots in the top right corner to find tiles. Split into four and push the big block aside.
+do Open the chest for the Big Key.
+
+step three-darknuts
+place Dark Hyrule Castle
+done f10.75 | f10.78
+hours 20.2
+got beat the three Darknuts
+goal Go through the last big door. The bell is counting, so don't stop.
+nudge Fill your bottles first. You're racing the bell, and the last room is the hardest fight in the castle.
+bring Fairies in bottles, full hearts
+do Fill your bottles with fairies: a Boomerang turns the sparks in the room below into fairies.
+do Take the blue warp tile in the black Darknut's room, then the red one. You'll come out by the big door.
+do Roll back from the ball and chain soldier's throw, then roll in and hit him. Go on as the bell rings.
+do Split into four and step on the four switches, without letting the Keatons touch anyone.
+do Beat the three Darknuts. Keep moving, and hit each one just after it swings.
+do Go up the stairs.
+
+step vaati
+place Dark Hyrule Castle
+done f10.79 | f10.7b
+hours 20.4
+got beat Vaati's second form
+goal Beat Vaati and save Zelda.
+nudge Watch the small eyes round him. They're the way in, both times.
+bring Gust Jar, bow, Four Sword
+do First form: hit the small eyes round him, then the big one when it opens. Run from the black ball.
+do When the small eyes go dark, pull the cover off with the Gust Jar, then hit them.
+do Second form: shoot the small eyes with arrows until four turn red.
+do Split into the same shape as the four red eyes and hit them all at once.
+do When he's dazed, hit him as much as you can. Out of arrows? Break the spiked rocks.
+
+step vaatis-wrath
+place Dark Hyrule Castle
+done f0.51 | f0.55
+hours 20.5
+got beat Vaati for good
+goal Get Zelda out, and finish this.
+nudge Stock up before the courtyard. His arms are hollow, and one stick in your bag flips things over.
+bring Cane of Pacci, Flame Lantern, Four Sword
+do Do a Spin Attack in front of Zelda to free her.
+do Go down the left stairs and follow the path. Before the courtyard, go south for hearts, bombs and arrows.
+do When one of his arms comes out of the ground, hit it with the Cane. Shrink, go inside, and hit the eye that looks around.
+do Do the same for the other arm. It's dark inside, so light your lantern.
+do Split into four, line up with his four eyes, and swing as their shots reach you to send them back.
+do Run in and hit him. Repeat until he's beaten.
+
+# ------------------------------------------------------------------ after
+
+finished You've beaten Vaati. The story is done, and Hyrule is yours to wander.

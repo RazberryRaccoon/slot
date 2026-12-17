@@ -29,6 +29,7 @@ mod scan;
 mod shots;
 mod slot_state;
 mod stamp;
+mod walkthrough;
 mod zone;
 
 pub use atomic::{atomic_write, sweep_temps};
@@ -81,5 +82,9 @@ pub use slot_state::{
 };
 pub use stamp::{
     civil_from_days, days_from_civil, days_in_month, format_stamp, parse_stamp, stamp_now,
+};
+pub use walkthrough::{
+    read_guide_step, report_hint, walkthrough_for, walkthroughs, write_guide_step, Snapshot, Spot,
+    Step, StepSince, Walkthrough, GUIDE_REPORTS_FILE, GUIDE_STEPS_FILE,
 };
 pub use zone::Zone;

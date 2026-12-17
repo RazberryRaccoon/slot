@@ -507,6 +507,8 @@ pub struct SlotState {
     pub shader_gbc: Shader,
     pub resume_insert: bool,
     pub resume_power_on: bool,
+    /// The "What now?" hints in the pause menu.
+    pub what_now: bool,
     pub rewind: bool,
     pub gb_palettes: bool,
     pub gb_palette: GbPalette,
@@ -697,6 +699,7 @@ impl Default for SlotState {
             shader_gbc: Shader::Simpletex,
             resume_insert: true,
             resume_power_on: true,
+            what_now: true,
             rewind: true,
             gb_palettes: false,
             gb_palette: GbPalette::DEFAULT,
@@ -847,6 +850,7 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("left_stick_dpad={}\n", s.left_stick_dpad as u8));
     text.push_str(&format!("resume_insert={}\n", s.resume_insert as u8));
     text.push_str(&format!("resume_power_on={}\n", s.resume_power_on as u8));
+    text.push_str(&format!("what_now={}\n", s.what_now as u8));
     if let Some(min) = s.lid_off_min {
         text.push_str(&format!("lid_off_min={min}\n"));
     }
@@ -940,6 +944,7 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut auto_load = None;
     let mut resume_insert = None;
     let mut resume_power_on = None;
+    let mut what_now = None;
     let mut wallpapers_given = None;
     let mut rewind = None;
     let mut gb_palettes = None;
@@ -1011,6 +1016,7 @@ fn parse(text: &str) -> Option<SlotState> {
             "auto_load" => auto_load = auto_load_value(value),
             "resume_insert" => resume_insert = flag(value),
             "resume_power_on" => resume_power_on = flag(value),
+            "what_now" => what_now = flag(value),
             "wallpapers_given" => wallpapers_given = flag(value),
             "rewind" => rewind = flag(value),
             "gb_palettes" => gb_palettes = flag(value),
@@ -1092,6 +1098,7 @@ fn parse(text: &str) -> Option<SlotState> {
         resume_insert: resume_insert
             .or(auto_load.map(|(insert, _)| insert))
             .unwrap_or(fallback.resume_insert),
+        what_now: what_now.unwrap_or(fallback.what_now),
         resume_power_on: resume_power_on
             .or(auto_load.map(|(_, power_on)| power_on))
             .unwrap_or(fallback.resume_power_on),

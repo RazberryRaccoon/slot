@@ -6,7 +6,9 @@ mod ffi;
 mod progress;
 mod store;
 
-pub use client::{Achievement, CoreMemory, Event, Kind, MemoryDescriptor, Ra, Summary, Transport};
+pub use client::{
+    Achievement, CoreMemory, Event, Kind, MemoryDescriptor, MemoryView, Ra, Summary, Transport,
+};
 pub use progress::{game_progress, GameProgress, Listed};
 pub use store::{LocalUnlock, Store, DIR};
 

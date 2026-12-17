@@ -197,6 +197,32 @@ and not during link play).
   (`the_achievements_page_renders_over_the_game`; set `SCRATCH_PNG_DIR` to get screenshots),
   estimate tests in `hltb.rs`.
 
+## 8. What now? (hints tied to your place in the story)
+Menu button in a game → **What now?**, right under Resume. Only for games with a guide in slot;
+so far that is **The Legend of Zelda: The Minish Cap (USA)**, as a pilot. Not shown in link play.
+- **Off switch:** on the shelf, Menu → Settings → Gameplay → **What Now? Hints**. Off = no row in
+  the pause menu and slot doesn't look at the game's memory for it (next time a game starts).
+- **Page:** your goal, what you did last, how far through the story you are, and roughly how long
+  until the next milestone (never its name). A = more help, one level at a time: goal →
+  "Give me a nudge" → "Just tell me" (what to bring and numbered steps; Up/Down scrolls).
+  **Y** on the steps = "Hint is wrong": noted in `Saves/guide_reports.txt` for fixing later.
+- **The row turns gold** ("A hint is ready") when you've been on one step for twice its usual time,
+  and at least 45 minutes. It never interrupts the game. Looking at a hint turns it off.
+- **How it knows where you are:** twice a second it copies a few hundred bytes of the game's
+  memory (story flags and items) and compares them with the guide. No internet, and no
+  RetroAchievements account needed. Two looks must agree before it believes a change. The current
+  step is the first unfinished one after the last finished one; steps marked `loose` may be done
+  in any order. So it works with old saves and loaded states too.
+- **Adding a game:** a text file in `crates/slot-store/guides/`, added to `FILES` in
+  `crates/slot-store/src/walkthrough.rs` (the file format is explained there). Write hints in our own words and
+  check them against at least two guides. Guides are for one game code (region).
+- **Code:** `crates/slot/src/what_now.rs` (following along), `crates/slot-ui/src/what_now_page.rs`
+  (drawing), `Cmd::Watch` in `emu.rs`. Tests: `what_now.rs` in `slot` and `slot-store`;
+  `WHAT_NOW_SAVE=<8 KB .sav>` shows which step a real save is on.
+- **mGBA and fresh starts:** mGBA only tells slot where the game's memory is once it has fully
+  started. On a start without a save state, slot used to ask too early. `memory_map` in `emu.rs`
+  now makes it finish starting first. The same memory is used for RetroAchievements.
+
 ## Card files at a glance (this fork's)
 | File | Made by | Holds |
 |---|---|---|
@@ -210,3 +236,5 @@ and not during link play).
 | `Saves/RetroAchievements/badges/` | slot | badge pictures |
 | `Saves/RetroAchievements/measured.txt` | slot | counting achievements' progress |
 | `Saves/RetroAchievements/times.txt` | `ra_times.py` | RA's median times per game and achievement |
+| `Saves/guide_steps.txt` | slot | What now?: your current step in each game and when it began |
+| `Saves/guide_reports.txt` | slot | What now?: hints you marked as wrong |
