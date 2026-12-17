@@ -1,0 +1,367 @@
+# What now? guide: Metroid: Zero Mission (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# ev is the game's own event list, one bit each, from 0x02037E00 (the numbers are the enum in
+# the disassembly's constants/event.h). beam and suit are the upgrades you own.
+# mode.0 is the game's main mode: 4 playing, 5 map, 6 game over, 7-9 endings, 10 a scene.
+# Ridley's side of the story is loose: the game lets you do it before Kraid.
+
+game BMXE
+name Metroid: Zero Mission
+
+bytes mode 0x0C70
+bits beam 0x153C 1
+bits suit 0x153E 1
+bytes tanks 0x1532
+bits ev 0x3FE00 1
+
+ready mode.0=4 | mode.0=5 | mode.0=6 | mode.0=7 | mode.0=8 | mode.0=9 | mode.0=10
+
+# ---------------------------------------------------------------- brinstar
+
+step morph-ball
+place Brinstar
+done suit.6
+hours 0.02
+got got the Morph Ball
+goal Look around where you landed. Something's on a pillar close by.
+nudge Everyone goes right first. Don't.
+do Go left, up the steps, to the shining ball on the stone pillar.
+do Press Down twice to roll up, and Up to stand.
+
+step long-beam
+place Brinstar
+done beam.0
+hours 0.16
+got got the Long Beam
+goal Go up the tall shaft to the Chozo statue.
+nudge Statues with light in their hands mark your next stop on the map. Roll up in their hands.
+do Roll right through the tunnel and keep going right, through three rooms, to a Chozo statue.
+do Jump onto its hands and roll up. It heals you and marks the map. There's a Save Room just after it.
+do Climb the tall shaft, past the flying creature, to the door on the left.
+do Crouch to shoot the blocks at the wall and roll left. Shoot what the statue holds, and take it.
+
+step missiles
+place Brinstar
+done tanks.0>=1
+hours 0.28
+got found Missiles
+goal Find your first Missiles. Red doors need them.
+nudge They're at the bottom of the tall shaft you just came up, in the room that shakes.
+do Go right, through the tunnel and up, shooting blocks, to the passage at the top. Go right.
+do Beat the spiny creature that drops from the ceiling, then use the next statue to mark your map.
+do Go down the tall shaft. Take the right-hand door behind the rocks, then all the way down the tunnel past the red door.
+do Go through the door at the very bottom and right to the Missile Tank.
+
+step bombs
+place Brinstar
+done beam.7
+hours 0.48
+got got Bombs
+goal Go through the red door and find the Bombs.
+nudge A giant centipede gets in the way twice. Shoot its eye with Missiles when it's open.
+do Go back left. If the centipede blocks you, shoot its eye. Its falling spikes refill you.
+do Take the door, climb to the red door on the right, and open it with a Missile.
+do Keep right, shooting the hives out of the way, until the centipede comes back. Beat it for the Charge Beam.
+do Go right past the Energy Tank, shooting through the walls, then up the next shaft to the left door.
+do Climb to the top half of the room and go left. Open the red door and shoot what the statue holds.
+
+# ---------------------------------------------------------------- norfair and crateria
+
+step power-grip
+place Crateria
+done suit.7 | ev.10
+hours 0.8
+got got the Power Grip
+goal Head down to Norfair, and then up to Crateria.
+nudge The elevator down is to the right of where you got your first Missiles. You can bomb your way there now.
+do Bomb the pillar of blocks to unlock the door. Go back left through the hives to the first tall shaft, and to the bottom.
+do Take the bottom door and go right. Bomb the blocks on the ledge at the far end, then ride the elevator down.
+do In Norfair bomb the floor by the metal barriers and take the left door. Keep left: bomb the base of the wall and roll on.
+do Ride the elevator up to Crateria. Go right, climb to the top of the big room, and roll right to a statue for an odd item.
+do Glowing blocks break now. Go back up the tunnel, left, and up to the stone beak with a door in it.
+do Fall with the floor, shoot the left wall, and bomb through to the Power Grip.
+
+step ice-beam
+place Norfair
+done beam.1
+hours 1
+got got the Ice Beam
+goal Go back to Norfair, now that you can hang from ledges.
+nudge The way on is to the right of the elevator: past the Save Room, then up the shaft with the green bubbles.
+do Climb the statue that rises from the floor and go left, past your ship, and down the elevator.
+do Go right to the first Norfair elevator room. Take its right-hand door and go through the Save Room.
+do Cross the room with stone platforms over the lava to the right door.
+do Climb the green bubble shaft to its first door on the left. Cross the small platforms.
+do Shoot what the statue is holding.
+
+# ---------------------------------------------------------------- kraid
+
+step kraids-lair
+place Kraid's Lair
+done ev.4 | ev.1e | ev.16
+hours 1.21
+got made it into Kraid's Lair
+goal Kraid's Lair is next. The elevator is in Brinstar.
+nudge It's at the bottom left of Brinstar, from the tall shaft near where you began.
+do Roll left under the statue and bomb your way out. Freeze the flyers to climb, and take the upper left door.
+do Climb the next shaft on frozen flyers to the top right door. The statue past the acid marks your map.
+do Go right, shooting the wall, and down the tall room. The very hot side door isn't for you yet.
+do Go left through the bottom rooms to the elevator up to Brinstar, then left to the tall shaft.
+do Go to the bottom of it, then left past the first Chozo statue. Bomb the floor, drop, and take the elevator down.
+
+step kraid-item
+place Kraid's Lair
+done ev.16 | ev.1e
+hours 1.45
+got found the odd item in Kraid's Lair
+goal Find a way to break the strange blocks in Kraid's Lair.
+nudge A statue in the bottom right holds another odd item. Red balls on the ceiling call a rail you can ride.
+do From the shaft, take the red door by the Save Room. Go right, bomb under the glass tube, and use the launcher.
+do At the top go left over the acid, then take the red door on the right. Roll up in the stone device to power the rails.
+do Ride the rail right. Past the Save Room you'll meet an acid worm: hang from the rail as it lunges, then shoot its glowing spot.
+do Go back to the shaft. Further down, a blue door on the left leads to tunnels and a rail. Shoot ahead as you ride.
+do Go up and round past the big jumpers, and bomb down at the end. The acid at the bottom there is fake: drop right in.
+do Go right, bomb the cracked floor twice, and save. By the right door, shoot the ceiling, then the wall beside it.
+
+step kraid
+place Kraid's Lair
+done ev.1e
+hours 1.61
+got beat Kraid
+goal Beat Kraid. He's close.
+nudge He's under the big room past the next Save Room. His mouth is the weak spot, once you make him open it.
+do Break the glowing block in the ceiling tunnel, go left, and take the top door. Go right to the Save Room.
+do In the next room, bomb the floor just right of the middle and drop.
+do From the bottom, get onto the left ledge, shoot the two glowing blocks, and beat the eyeball door.
+do Hit his head with a Missile or charged shot so he roars, then fire into his mouth.
+do When the ledge breaks, stand on the spikes he shoots into the wall.
+
+step speed-booster
+place Kraid's Lair
+done suit.1
+hours 1.63
+got got the Speed Booster
+goal Take the prize Kraid was guarding.
+nudge Look low, on the left side of his room.
+do Bomb the blocks at the bottom left and go through.
+do Shoot what the statue is holding. Run far enough and you'll smash blocks with arrows on them.
+
+# ---------------------------------------------------------------- hi-jump and varia
+
+step hi-jump
+place Norfair
+done suit.0
+hours 1.85
+got got the Hi-Jump
+goal Leave Kraid's Lair, then look deeper in Norfair.
+nudge You can run through walls now. In Norfair, start far back and crash through the floor of the green bubble shaft.
+do Drop below the statue and run right without stopping, shooting the doors open. Freeze flyers to climb the shaft you reach.
+do Take the upper left door, ride the rail (shoot back at what follows you), and work back to the elevator up.
+do A fallen wall by the elevator leads to a statue that marks your map. Head back to Norfair.
+do From the left end of the room left of the Norfair elevator, run right. Crouch before the acid, then jump and press right.
+do You'll crash through the floor of the bubble shaft. Go left along the next room, run right, and crash down again.
+do Go left past the ceiling creatures and open the red door.
+
+step varia
+place Brinstar
+done suit.4
+hours 2.09
+got got the Varia Suit
+goal Find the Varia Suit in the upper right of Brinstar.
+nudge Up the tallest shaft on Brinstar's right side. You can jump while rolled up now, so small high tunnels are fair game.
+do Use the jump to climb out to the right, mark your map at the statue, and use the launcher in the floor to get up.
+do Ride up to Brinstar, go left to the tall shaft, and climb to the top door. Shoot the red light to lift the gate.
+do Bomb the wall gap, jump up into the top pipe, and go right. Use the Save Room.
+do Shoot the ceiling just right of the middle and climb through. Let the bugs eat the hanging fruit out of your way.
+do Cross the crumbling floor by holding jump, then drop at the left end.
+do Let the bugs on you eat the last fruit, then open the red door on the left.
+
+# ---------------------------------------------------------------- deep norfair
+
+step wave-beam
+place Norfair
+done beam.2
+hours 2.33
+got got the Wave Beam
+goal Go deep into Norfair. The hot rooms are safe now.
+nudge It's at the lower left. Below the Hi-Jump statue is a tunnel you couldn't take before.
+do Go back to the Norfair elevator, and crash down through the bubble shaft to the Hi-Jump statue again.
+do Roll into the tunnel under it. Bomb the barrier, then the ceiling, climb up, and go left over the lava.
+do Clear the blocks from the slope, then run up it from the right and jump at the top to smash through on the left.
+do Keep left past the Save Room and across on frozen enemies. Go down, where creatures crawl out of the lava: it's fake.
+do Drop in and take the right door. Keep going right, through the vines, to a Save Room.
+do Go back left one room. Shoot the floor by the left door, drop, beat the big jumper, and open the far door.
+
+step cocoon loose
+place Norfair
+done ev.22 | ev.23 | ev.25
+hours 2.49
+got opened the way to Ridley
+goal Find the way down to Ridley.
+nudge Something big is caught in the vines below. It's blocking the way, so cut it loose.
+do Go up and right through the Save Room. Jump the gap and run right to smash through.
+do Your shots go through walls now: shoot the grub above from below. For the second, lay a bomb as it rears up, and back off.
+do Run right to crash through the floor, and drop to the bottom. Go left past the Save Room and the vines.
+do Roll left and you'll drop in under the trapped grub. Freeze a flyer high up on one side and stand on it.
+do Shoot the vines that hold it, one side and then the other. Stay out from under it.
+do Follow it down and take the elevator.
+
+# ---------------------------------------------------------------- ridley
+
+step imago loose
+place Ridley's Lair
+done ev.23 | ev.25
+hours 2.57
+got beat Imago and got Super Missiles
+goal Find something for the green doors, here in Ridley's Lair.
+nudge The grub isn't where you left it. Follow the hole it made.
+do From the elevator go down, save on the left, then climb up past the far side to where the grub was stuck.
+do Go back up to Norfair. The grub is gone, so drop through the hole in the floor.
+do Go all the way down to its empty shell and through the gap in the left wall.
+do Shoot the eggs on the floor and keep going left.
+do Imago: get behind it and shoot its stinger. Roll up low near the sides when it swoops.
+do When it crashes through the eggs on the left, pick up the Super Missiles there.
+
+step ridley loose
+place Ridley's Lair
+done ev.25
+hours 2.81
+got beat Ridley
+goal Find Ridley, at the bottom of his lair.
+nudge Through the green door by the Save Room, down the left side, then back right along the bottom.
+do Go right, shoot the block in the floor with a Missile, and drop down. The green door is left of the Save Room.
+do Keep left. Jump over the fake floor for an Energy Tank, then fall, and go left and down to the map room.
+do Go right through the bottom rooms, past a Save Room, then up to the second door and on right.
+do Go right through the tunnel to the last room, fall down, and save. Then go left to the eyeball door.
+do Take the odd item behind it. On your way back, Ridley lands.
+do Missiles all the time. Stay at the far end, crouch under his fire, and roll up when he swoops.
+
+step screw-attack loose
+place Norfair
+done suit.3 | ev.15
+hours 3.01
+got got the Screw Attack
+goal Get the Screw Attack, at the top of the way out to Norfair.
+nudge Going right takes you round and up to the elevator. At the top, a wall has fallen.
+do Go right. Where you're blocked, freeze a creature from the pipe, jump up, and break the glowing block. Save.
+do Run right to open the way, then bomb the floor at the far right and roll on until you drop.
+do Climb, breaking the glowing block, then go left to the big ledges. Shoot a Missile at the square block in the top floor.
+do Take the elevator up. Go right past the fallen wall and open the red door.
+do Roll behind the broken statue and bomb down. Run left, then use the launcher in the floor.
+do Go left to the red door.
+
+# ---------------------------------------------------------------- tourian
+
+step tourian
+place Brinstar
+done ev.7 | ev.37
+hours 3.17
+got entered Tourian
+goal Go through the great statue in Brinstar, down to Tourian.
+nudge It's at the upper left of Brinstar. It only opens when both Kraid and Ridley are beaten.
+do Use the Screw Attack to break down through the floor on the right and work your way right and up.
+do Back in the green bubble shaft, go left along the big room to the elevator up.
+do In Brinstar, go left to the first tall shaft and climb to the top left door.
+do Go left past the Chozo statue to the room with the great statue. Its mouths open for you.
+do If one stays shut, that boss is still alive.
+
+step mother-brain
+place Tourian
+done ev.27
+hours 3.33
+got beat Mother Brain
+goal Fight your way through Tourian to Mother Brain.
+nudge Freeze each Metroid, then five Missiles or one Super Missile. Doors unlock when the room is clear.
+do If one grabs you, roll up and lay bombs.
+do Go right past the Save Room, then down and left. Clear each room, and save when you can.
+do In the last shaft, bomb through the floors and clear both levels to unlock the left door.
+do Fire Missiles at each glass wall until it's gone. Climb into the small tunnel at the end.
+do Break her glass with Missiles, then hit the eye when it's open. The two small blocks are the only safe floor.
+
+step escape-zebes
+place Tourian
+done ev.41
+hours 3.38
+got got out of Tourian
+goal Get to your ship before the timer runs out!
+nudge Past Mother Brain, straight up, then right. Don't stand still: the blocks crumble.
+do Go left through where she was, and jump up the shaft from block to block.
+do Take the elevator to Crateria and go right and up.
+do Screw Attack through the walls, then run right through the last one to the ship. Stand on its roof.
+
+# ---------------------------------------------------------------- chozodia
+
+step sneak
+place Chozodia
+done ev.46 | ev.43
+hours 3.86
+got sneaked through the pirate ship
+goal Sneak through the pirate ship. Your suit is gone.
+nudge You can only stun them. Dark alcoves hide you, and the alarm stops if nobody sees you for a while.
+do Go left and crawl in at the bottom left. Go up for the map and a Save Room, then left and up.
+do Wait for shutters to open. Don't touch the lasers, and crawl wherever there's a gap.
+do When you're chased, stun whoever's behind you and keep going to the next dark ledge or tunnel.
+do Past the room of lasers (top left door), drop down the long shaft and run left through the glass tube.
+do Crawl out at the bottom left, hide on the ledge above until it's quiet, then save.
+do Upper right door, then right and up past the eye beams. Don't stop on the crumbling floor, and go up past the item you can't reach.
+
+step full-suit
+place Chozodia
+done ev.43
+hours 4.02
+got got your suit back, better than ever
+goal Find the old Chozo ruins at the end of the ship.
+nudge Keep going right, then left and up. Cross behind the guards' backs.
+do From the Save Room go right, then left through the tunnel and up to the right door.
+do Hide in the shadows while the eye beams pass, then cross to the far side.
+do Run under the guards while they walk away from you. Go through the long tunnel on the left.
+do Cross the big carved room to its lower left, climb to the top, and go right. Save.
+do Go up to the mural. Shoot the mirror only when it shows a symbol, never yourself. Four times.
+do Keep moving: it throws lightning where you stand.
+
+step power-bombs
+place Mother Ship
+done ev.47 | ev.48 | ev.4a
+hours 4.26
+got took back the Power Bombs
+goal Go back through the ship and take the Power Bombs the pirates stole.
+nudge They're behind the bridge, the room with the big window. Nothing here can stop you now.
+do Space Jump up out of the mural room to the upper right, and save.
+do Work back through the ruins and the ship to the right side. The glass tube leads to the Mother Ship.
+do Climb, and take the upper right doors. Red doors need a Missile, and the walking robots move if you shoot them.
+do Bomb through the long tunnel, then go up to the bridge. Fall through the floor by the window.
+do Roll left and bomb down. Drop onto the prize from above, between the lasers.
+do Hold R while you lay a bomb to use one, and go right for another.
+
+step mecha-ridley
+place Mother Ship
+done ev.4a
+hours 4.42
+got beat Mecha Ridley
+goal Finish it. The last fight is above the bridge.
+nudge Save on the right of the bridge first. Then look at the ceiling over that door.
+do From the bridge, save through the upper right door, then come back and stand on the platform above it.
+do Bomb the ceiling, go up, and take the upper right door.
+do Power Bomb the blocked tunnels and keep going right to the red door.
+do Stay at the far left. Break the glass on its chest, then hit the red light with Missiles.
+do Space Jump between its fireballs. The Screw Attack breaks its missiles.
+
+step escape
+place Mother Ship
+done ev.4b
+hours 4.5
+got escaped the Mother Ship
+goal Steal a ship and get out. You have five minutes.
+nudge Back the way you came, left and down, then to the upper right hangar.
+do Go left, Power Bomb the wall, and take the upper gap. Keep left to the bridge and bomb through the floor.
+do Leave at the bottom left. Roll back through the long tunnel, using a Power Bomb to clear it.
+do Go up and right, past the walking robot, to the big hangar's upper right corner.
+do Roll through, beat the two black pirates, and go right.
+do Stand in front of the hatch and jump straight up.
+
+# ------------------------------------------------------------------ after
+
+finished You've finished Zero Mission. See you next mission.

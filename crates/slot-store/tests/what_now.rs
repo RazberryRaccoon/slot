@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 2);
+    assert_eq!(walkthroughs().len(), 3);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -139,4 +139,34 @@ fn fusion_follows_the_games_own_story_counter() {
     let mut title = fusion(40);
     title.0[1].1[0] = 0;
     assert_eq!(w.spot(&title), Spot::NotPlaying);
+}
+
+/// Zero Mission in play with these upgrades and events.
+fn zero(beam: u8, suit: u8, missiles: u8, events: &[u32]) -> Snapshot {
+    let mut ev = vec![0u8; 10];
+    for e in events {
+        ev[(e / 8) as usize] |= 1 << (e % 8);
+    }
+    let mut mem = vec![0u8; 16];
+    (mem[0], mem[10], mem[12]) = (missiles, beam, suit);
+    Snapshot(vec![(0x0C70, vec![4]), (0x1532, mem), (0x3FE00, ev)])
+}
+
+#[test]
+fn zero_mission_follows_upgrades_and_bosses() {
+    let w = walkthrough_for("BMXE").expect("Zero Mission has a guide");
+    assert_eq!(at(w, &zero(0, 0, 0, &[])), "morph-ball");
+    assert_eq!(at(w, &zero(0, 0x40, 0, &[])), "long-beam");
+    assert_eq!(at(w, &zero(0x91, 0x40, 5, &[])), "power-grip");
+    assert_eq!(at(w, &zero(0x93, 0xc0, 5, &[0x10])), "kraids-lair");
+    let after_kraid = [0x10, 4, 0x16, 0x1e];
+    assert_eq!(at(w, &zero(0x93, 0xc0, 5, &after_kraid)), "speed-booster");
+    let all_of_norfair = [0x10, 4, 0x16, 0x1e, 0x22];
+    assert_eq!(at(w, &zero(0x97, 0xd3, 5, &all_of_norfair)), "imago");
+    // Ridley first: Kraid still comes next
+    let ridley_first = [0x10, 4, 0x16, 0x23, 0x25];
+    assert_eq!(at(w, &zero(0x93, 0xc0, 5, &ridley_first)), "kraid");
+    // the pirates take your suit, and the story goes on
+    assert_eq!(at(w, &zero(0, 0, 0, &[0x1e, 0x25, 0x27, 0x41])), "sneak");
+    assert_eq!(w.spot(&zero(0, 0, 0, &[0x4b])), Spot::Finished);
 }

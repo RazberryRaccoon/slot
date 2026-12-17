@@ -34,6 +34,7 @@ use std::sync::OnceLock;
 const FILES: &[&str] = &[
     include_str!("../guides/minish-cap.txt"),
     include_str!("../guides/metroid-fusion.txt"),
+    include_str!("../guides/metroid-zero-mission.txt"),
 ];
 
 /// Bytes of the running game's memory, read together.
