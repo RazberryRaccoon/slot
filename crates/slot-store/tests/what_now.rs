@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 1);
+    assert_eq!(walkthroughs().len(), 2);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -113,4 +113,30 @@ fn a_save_from_the_card_has_a_step() {
     println!("last: {:?}", minish().last_done(&m).map(|s| &s.got));
     println!("now: {}", at(minish(), &m));
     assert_ne!(minish().spot(&m), Spot::NotPlaying);
+}
+
+/// Metroid Fusion in play with its story counter at `n`.
+fn fusion(n: u8) -> Snapshot {
+    Snapshot(vec![(0x0B87, vec![n]), (0x0BDE, vec![1])])
+}
+
+#[test]
+fn fusion_follows_the_games_own_story_counter() {
+    let w = walkthrough_for("AMTE").expect("Metroid Fusion has a guide");
+    for (n, step) in [
+        (0, "quarantine"),
+        (2, "missiles"),
+        (8, "morph-ball"),
+        (15, "stabilizers"),
+        (29, "water-level"),
+        (59, "boiler"),
+        (81, "level-4"),
+        (108, "escape"),
+    ] {
+        assert_eq!(at(w, &fusion(n)), step, "counter {n}");
+    }
+    assert_eq!(w.spot(&fusion(109)), Spot::Finished);
+    let mut title = fusion(40);
+    title.0[1].1[0] = 0;
+    assert_eq!(w.spot(&title), Spot::NotPlaying);
 }

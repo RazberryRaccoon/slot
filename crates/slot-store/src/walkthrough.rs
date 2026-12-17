@@ -31,7 +31,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-const FILES: &[&str] = &[include_str!("../guides/minish-cap.txt")];
+const FILES: &[&str] = &[
+    include_str!("../guides/minish-cap.txt"),
+    include_str!("../guides/metroid-fusion.txt"),
+];
 
 /// Bytes of the running game's memory, read together.
 #[derive(Clone, Debug, Default, PartialEq)]
