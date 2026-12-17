@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 7);
+    assert_eq!(walkthroughs().len(), 8);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -330,4 +330,30 @@ fn aria_of_sorrow_asks_for_the_three_souls_before_graham() {
     );
     assert_eq!(at(w, &m(4, 0x9E, [3, 0x98], &[bat])), "julius");
     assert_eq!(w.spot(&m(6, 0x9E, [0x87, 0x98], &[bat])), Spot::Finished);
+}
+
+#[test]
+fn circle_of_the_moon_moves_on_when_the_gallery_is_skipped() {
+    let w = walkthrough_for("AAME").expect("Circle of the Moon has a guide");
+    let m = |intro: u8, relics: u8, bosses: [u8; 2]| {
+        let mut ev = vec![0u8; 0x13];
+        ev[1] = intro;
+        ev[0x10] = relics;
+        ev[0x11] = bosses[0];
+        ev[0x12] = bosses[1];
+        Snapshot(vec![(0x2D379, ev)])
+    };
+    assert_eq!(w.spot(&m(0, 0, [0, 0])), Spot::NotPlaying);
+    assert_eq!(at(w, &m(0x0A, 0, [0, 0])), "dash-boots");
+    assert_eq!(at(w, &m(0x0A, 0x01, [0, 0])), "double");
+    assert_eq!(at(w, &m(0x0A, 0x03, [0x08, 0])), "necromancer");
+    assert_eq!(at(w, &m(0x0A, 0x03, [0x18, 0])), "tackle");
+    assert_eq!(at(w, &m(0x0A, 0x0F, [0x38, 0])), "adramelech");
+    assert_eq!(at(w, &m(0x0A, 0x0F, [0x78, 0])), "heavy-ring");
+    assert_eq!(at(w, &m(0x0A, 0x1F, [0xF8, 0])), "cleansing");
+    // Straight from Adramelech to the Waterway, leaving out the Gallery and the Warehouse.
+    assert_eq!(at(w, &m(0x0A, 0x8F, [0x78, 0x02])), "last-key");
+    assert_eq!(at(w, &m(0x0A, 0xDF, [0xF9, 0x07])), "dracula");
+    assert_eq!(at(w, &m(0x0A, 0xDF, [0xF9, 0x0F])), "dracula-2");
+    assert_eq!(w.spot(&m(0x0A, 0xDF, [0xF9, 0x1F])), Spot::Finished);
 }

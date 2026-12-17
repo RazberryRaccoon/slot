@@ -1,0 +1,165 @@
+# What now? guide: Castlevania: Circle of the Moon (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# ev runs on from the story events: ev.9 is the floor breaking under Nathan, ev.80
+# on the relics, ev.88 the Last Key and ev.8B on the bosses.
+# The Gallery and the Warehouse can be skipped, so beating a later boss moves the guide on.
+
+game AAME
+name Circle of the Moon
+
+bits ev 0x2D379 1
+
+ready ev.9 | ev.B | ev.80 | ev.81
+
+step dash-boots
+place Catacomb
+done ev.80
+hours 0.3
+got learned to run
+goal Find a way out of the Catacomb.
+nudge Climb down the pit. Start at the bottom right.
+do Go down the pit, then into the big square room. There's a save point off the middle floor, on the left.
+do Monsters drop cards and armor here, so it pays to fight a little.
+do Leave by the bottom right, and jump over the Earth Demon's spikes. The boots are just past it.
+do Tap left or right twice to run.
+
+step double
+place Catacomb
+done ev.81
+hours 1
+got learned to jump twice
+goal Keep going right, and beat the three-headed dog.
+nudge A running jump clears the gaps. Holy water is good against the boss.
+do Carry on right to the tall room with lots of doors. The save point is at the top.
+do The flashing door nearby is Cerberus. Go in at about level 8 or more.
+do Jump over him when he charges, and get behind him when he fires his beam.
+do The relic is in the room on the left.
+
+step necromancer
+place Audience Room
+done ev.8C | ev.82
+hours 2.2
+got beat the Necromancer
+goal Climb the Abyss Stairway up to the Audience Room.
+nudge You want the far left end of the Audience Room, up high.
+do From the tall room take the lower left door. Jump twice to the ledge on the left, and leave at the top left.
+do Climb all the way up. When the stairs open out, go up the left side and through the ceiling.
+do Run over the crumbling ledges and go left. In the four-floor room, drop one floor, cross left, and climb to the top.
+do Go right to the big pit, and drop in. Go left past the electric skeletons, up, and over the Outer Wall.
+do Drop back in, go down, then right and around to a big chamber. Save at its lower right.
+do The boss door glows blue, at the upper left. Whip him while he's busy calling zombies.
+
+step tackle
+place Audience Room
+done ev.82
+hours 2.3
+got learned to smash stone blocks
+goal Take the relic in the room left of the Necromancer.
+nudge It breaks the pale stone blocks you've been walking past.
+do Go left out of the boss room. To use it, run at a block and press R.
+
+step kick-boots
+place Machine Tower
+done ev.83
+hours 3.4
+got learned to kick off walls
+goal Break through to the west, and climb the Machine Tower.
+nudge The first block to smash is off the big chamber before the boss.
+do Go back through the boss room, and down to the lower left door of the big chamber. Smash the blocks and follow the hall.
+do Keep left into the Triumph Hallway, and left again until you can go up. The tower is through the ceiling.
+do Ride the moving platforms up. There are two save points on the way. Tackle any stone block you meet.
+do Leave the big room at the top left, past the third block. Save at the end of the long hall, then go up and right.
+do The Iron Golem is slow, and heals himself, so keep hitting him. The boots are on the right.
+
+step adramelech
+place Chapel Tower
+done ev.8E
+hours 4.6
+got beat Adramelech
+goal Cross the Eternal Corridor to the Chapel Tower, in the east.
+nudge Kick up the narrow shaft above the door, near the top of the Abyss Stairway.
+do Go back to the Audience Room, then down to the Abyss Stairway. Go right at the first fork.
+do Above that door is a narrow gap. Kick from wall to wall, up into the Eternal Corridor.
+do Go right to the end. There's a warp room one floor down, at the fork. Then go up, and in at the door on the left.
+do Climb the tower. Flying swords circle before they strike, so wait and dodge.
+do Save just before the boss. Only his head can be hurt. Break the orbs he pulls from the ground.
+
+step heavy-ring
+place Underground Gallery
+done ev.84
+hours 5.4
+got learned to push crates
+goal The big statues are gone. Look at what they were hiding, below the Eternal Corridor.
+nudge Not gone? There's a switch just right of Adramelech's room.
+bring a few antidotes
+do Hit the switch right of Adramelech, then go back down the tower.
+do In the corridor, go left and drop down the pit. The way in is on the left.
+do Go down through the Gallery: left, then to the bottom of the tall room, and left again.
+do Go down and left over the bridge rooms. Save just before the boss: it's a hard one.
+do There are two dragons. Hurt one at a time, because when one dies the other heals.
+do The ring is on the left. You can skip this and come back, but the next part needs it.
+
+step cleansing
+place Underground Warehouse
+done ev.86
+hours 6.2
+got made the water safe
+goal Push your way into the Warehouse, under the west side of the castle.
+nudge It's below the Triumph Hallway, behind a crate.
+do From the Audience Room's four-floor room take the left door. Go left and down, then push the crate on the right.
+do In the Warehouse go left. In each crate room, fill the pit with a crate, then slide over the top.
+do Pale stone blocks often hold the crates up. Smash the lowest one first.
+do Work down to the bottom. Save before the boss, which is down and left.
+do Death has two forms. Axes work well. The relic is on the left, and the way out leads to the Catacomb.
+
+step roc-wing
+place Underground Waterway
+done ev.87
+hours 7.1
+got learned to leap to the ceiling
+goal Go through the Waterway, off the Abyss Stairway.
+nudge It's the door right below the Stairway's first save point.
+do With the Cleansing, the water stops hurting you as soon as you touch it.
+do Each switch raises or lowers the blocks. If you're stuck, go back to the last switch and hit it again.
+do Keep working right. Enemies drop the only hearts here.
+do Save near the end, then go down and right to Camilla. Hit her, not the skull. Duck under the laser.
+do The relic is on the right. Press Up and R to leap.
+
+step last-key
+place Observation Tower
+done ev.88
+hours 8
+got got the Last Key
+goal Climb the Observation Tower, high above the Outer Wall.
+nudge Leap up from the far left end of the Outer Wall.
+do Use the warp rooms to get back to the Audience Room. Go up to the Outer Wall, then left to the end, and leap.
+do Climb to the top left, and up through the ceiling. Save at the top right of the next room.
+do Go through the middle door on the right, cross the hall, and climb. A warp room is at the bottom left of the tall room.
+do Go through the Devil's room (you can just run), and up to the top.
+do Hugh charges up before he dashes, so leap over him. The key is on the left.
+
+step dracula
+place Ceremonial Room
+done ev.93
+hours 8.3
+got beat Dracula's first form
+goal Open the locked door, back where it all began.
+nudge It's straight to the right of the Audience Room's warp room.
+bring healing items, and the boomerang if you have it
+do Warp to the Audience Room and save. Go right, through the locked door.
+do Jump the tall swarms of bats, and duck under the low ones. Whip him when he appears.
+
+step dracula-2
+place Ceremonial Room
+done ev.94
+hours 8.5
+got beat Dracula
+goal Follow him, and finish it.
+nudge Go back and save first. The second fight is much harder.
+do When he turns into a swarm of bats, or charges, run or leap out of the way.
+do You can only hurt the eye in his chest, when it's open. Keep something to heal with for the end.
+
+finished Dracula is beaten, and your master is safe.
