@@ -1,0 +1,277 @@
+# Guide: The Legend of Zelda: Oracle of Seasons (USA, Europe, Australia).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Addresses from the Oracles disassembly (Stewmath/oracles-disasm: wram.s, globalFlags.s,
+# treasure.s), checked against RetroAchievements' notes. state.0 is wGameState (2 = playing).
+# got.N is "treasure N obtained" (05 sword, 07 Rod of Seasons, 15 Shovel, 0E flute,
+# 2E flippers, 42 Gnarled Key, 44 Dragon Key, 4A Pirate's Bell, 4C-4F the four jewels).
+# ess.0-7 the eight Essences of Nature. season.0-3 spring, summer, autumn, winter.
+# flag.N the story flags (17 pirate ship docked, 28 game finished). done.0 is the file's
+# "completed" byte.
+
+game gbc:AZ7E
+name Oracle of Seasons
+
+bytes state 0xC2EE
+bits got 0xC692 1
+bits ess 0xC6BB 1
+bits season 0xC6B0 1
+bits flag 0xC6CA 1
+bytes done 0xC614
+
+ready state.0=2
+
+# ---------------------------------------------------------------- Horon Village
+
+step sword
+place Hero's Cave
+done got.5
+hours 0.47
+got found a sword in the Hero's Cave
+goal Find a sword. Head west out of Horon Village and down the coast to a cave in the cliff.
+nudge The Hero's Cave is a small cave on the west coast, south of the village. You have no weapon yet, so dodge the monsters.
+do Leave Horon Village to the west and go south along the coast.
+do Find the cave entrance in the cliff. Push blocks to get through, avoiding the monsters. The chest at the end holds the sword.
+
+step gnarled-key
+place Horon Village
+done got.42 | ess.0
+hours 0.6
+got took the Gnarled Key from the Maku Tree
+goal Take Impa's message to the Maku Tree, past the gate in the north of Horon Village.
+nudge The gate wants you to show courage: swing your sword in front of it. Then wake the sleeping tree the same way.
+do Swing the sword at the gate to the Maku Tree. It opens.
+do The tree is asleep. Slash the bubble at his nose to wake him. He gives you the Gnarled Key.
+
+step gnarled-root
+place Gnarled Root Dungeon
+done ess.0
+hours 0.83
+got took the Fertile Soil
+goal Use the Gnarled Key at the big root by the lake to the north, and clear the dungeon inside.
+nudge The keyhole is in the stone next to the root, north of the village. Inside, the Seed Satchel is your prize.
+do Go north from the village to the root by the lake and use the Gnarled Key on the stone beside it.
+do Beat the Goriya brothers for the Seed Satchel. Burn the torches with Ember Seeds to open the way on.
+do Aquamentus spits fireballs. Hit the horn on its head.
+
+# ---------------------------------------------------------------- the rod and the seasons
+
+step rod
+place Temple of Seasons
+done got.7
+hours 1.28
+got took the Rod of Seasons
+goal Follow the hooded girl east of the village. She leads you down to Subrosia, where the temple fell.
+nudge Keep out of Rosa's sight as you follow her. Where she disappears, cut the grass to find a portal.
+do Leave the village south-east. Follow Rosa without being seen; slash the grass where she vanishes and step in the portal.
+do In Subrosia, win the dance at the dance hall to the south-west for a Boomerang.
+do Go to the temple in the east. Stand on the pedestal in the middle: the Rod of Seasons is yours.
+
+step winter
+place Tower of Winter
+done season.3
+hours 1.36
+got took the power of winter
+goal Visit the Tower of Winter in the Temple of Seasons.
+nudge The switch across the lava can be hit with the Boomerang.
+do Throw the Boomerang at the switch across the lava to make a bridge.
+do Climb to the Spirit of Winter. She gives the Rod the power of winter.
+
+step shovel
+place Woods of Winter
+done got.15 | ess.1
+hours 1.65
+got got the Shovel from Holly
+goal Back in Holodrum, make it winter on Sokra's stump and head east into the Woods of Winter.
+nudge Snow blocks the way. The house at the far north is locked, but in winter you can climb onto its chimney.
+do Stand on a tree stump and swing the Rod to change the season. Winter freezes the pond so you can walk east.
+do Go north through the woods to the house. Make it winter on the nearby stump and climb the snowdrift to the chimney.
+do Drop in. Holly gives you a Shovel. Dig through the snow to reach the dungeon in the west.
+
+step snakes-remains
+place Snake's Remains
+done ess.1
+hours 1.96
+got took the Gift of Time
+goal Clear Snake's Remains. Its prize is the Power Bracelet.
+nudge The boss can't be hurt by your sword. Feed it a bomb, then lift it and throw it.
+bring bombs
+do Knock the hard-shelled beetles into the pits. Bomb the Pig Warriors across the gap for the Power Bracelet.
+do Facade, the face in the floor, takes bombs when it shows itself.
+do Dodongo: drop a bomb in its mouth when it opens, then lift it with the bracelet and throw it.
+
+step flute
+place Holodrum Plain
+done got.E | ess.2
+hours 2.79
+got found an animal friend's flute
+goal North of the village, Ricky the kangaroo lost his boxing gloves. Win them back.
+nudge Blaino's gym is east of Ricky. Bet 10 rupees and press A fast to punch him out of the ring.
+do Go north onto Holodrum Plain and talk to Ricky. Find Blaino's gym east of him.
+do Box Blaino: press A as fast as you can. Give Ricky his gloves; he gives you his flute.
+do Instead of Ricky, you can buy a flute in the Horon shop for Moosh, or win one at the Subrosian dance hall for Dimitri.
+
+step summer
+place Tower of Summer
+done season.1
+hours 3.19
+got took the power of summer
+goal Cross Spool Swamp, south of where you met Ricky, to Subrosia. Rosa can open the locked tower.
+nudge Take the Floodgate Key from the gatekeeper's house. In Subrosia, find Rosa's lost ribbon and she goes with you.
+do Ride your animal friend over the holes into Spool Swamp. The gatekeeper's house has the Floodgate Key.
+do Open the floodgate and take the portal to Subrosia. Buy the ribbon at the market and give it to Rosa on the shore.
+do Rosa unlocks the doors. Climb the Tower of Summer for the power of summer.
+
+step poison-moth
+place Poison Moth's Lair
+done ess.2
+hours 4.1
+got took the Bright Sun
+goal Make it summer on the stump in the north of Spool Swamp, and go in.
+nudge Line the statues up to match the other row. The boss is a moth: jump the gaps with the feather and hit it when it lands.
+do Make it summer on the swamp's northern stump; the dungeon is one screen north.
+do Match the two rows of statues to open the door. Beat everyone in the room with the blade trap for Roc's Feather.
+do Mothula flies in circles. Wait on the middle platforms and hit it when it rests.
+
+# ---------------------------------------------------------------- the mountain
+
+step flippers
+place Sunken City
+done got.2E | ess.3
+hours 4.8
+got won the Flippers from the master diver
+goal A waterfall north of Sunken City hides the next Essence. First, learn to swim.
+nudge A master diver lives in a cave in the north of Sunken City. Win his challenge and he gives you the Flippers.
+do Travel north to Sunken City. Dimitri helps you reach its northern part.
+do Take on the master diver's challenge. He gives you the Zora's Flippers.
+
+step spring
+place Tower of Spring
+done season.0
+hours 5.84
+got took the power of spring
+goal Swim through to Mt. Cucco and take its portal down to Subrosia.
+nudge In Subrosia, two brothers run off with your feather. Chase them through their grove. The tower is close by.
+do Dive by the house in Sunken City and swim through to Mt. Cucco. Take the portal there.
+do Chase the Strange Brothers through the Treasure Grove to get your feather back.
+do Go through the cave near the grove into the Tower of Spring for the power of spring.
+
+step dragon-key
+place Goron Mountain
+done got.44 | ess.3
+hours 6.6
+got found the Dragon Key
+goal Make it spring on Mt. Cucco. Moosh the bear will fly you to the Dragon Key, if you feed him.
+nudge Spring Bananas grow on the mountaintop. Moosh flies you over the pits north of Goron Mountain.
+do Make it spring on Mt. Cucco. Grab a Flying Cucco with the bracelet and glide up. Pick the Spring Bananas at the top.
+do Give them to Moosh. Ride him west to Goron Mountain and north, flying over the pits, to the Dragon Key.
+do Back on Mt. Cucco, spring makes a flower that launches you up. Wake Talon and, in winter, use a rooster to glide down.
+do Make it summer and put the Dragon Key in the lock to open the dungeon.
+
+step dancing-dragon
+place Dancing Dragon Dungeon
+done ess.3
+hours 7.09
+got took the Soothing Rain
+goal Clear the Dancing Dragon Dungeon. Its prize is the Slingshot.
+nudge The boss is a spider with one eye. Shoot seeds into the eye when it raises its claw.
+bring Ember or Scent Seeds
+do Ride the carts between areas. Beat the Agunima miniboss with the Ember Seeds.
+do Push the eye statue and run before the floor crumbles. The chest at the end holds the Slingshot.
+do Gohma: shoot a seed into its eye when it lifts its claw, and jump to dodge.
+
+step autumn
+place Tower of Autumn
+done season.2
+hours 7.28
+got took the power of autumn
+goal Mushrooms block the dungeon in Eyeglass Lake. You need the power of autumn.
+nudge The Tower of Autumn is blocked by rocks. A Subrosian clears them if you bring a Bomb Flower from the lava lake.
+do Take the portal at the south end of Eyeglass Lake, east of Impa's house.
+do Cross the lava lake to its far side and lift the Bomb Flower with the bracelet.
+do Bring it to the Subrosians at the Tower of Autumn. Climb the tower for the power of autumn.
+
+step unicorn
+place Unicorn's Cave
+done ess.4
+hours 8.59
+got took the Nurturing Warmth
+goal Make it autumn at Eyeglass Lake, lift the mushrooms, and clear the dungeon.
+nudge The gloves pull you to iron things or pull iron balls to you. The boss can only be hurt with the spiked ball.
+do Make it autumn at the lake so the mushrooms can be lifted, and go in.
+do The Magnetic Gloves are in the west. Use them to cross chasms and pull iron balls onto buttons.
+do Digdogger: pull the spiked ball and fling it into him. Keep it up when he breaks into small pieces.
+
+# ---------------------------------------------------------------- the ruins and the crypt
+
+step jewels
+place Horon Village
+done got.4C & got.4D & got.4E & got.4F | ess.5
+hours 9.8
+got found all four jewels
+goal Tarm Ruins, past Spool Swamp, opens for four jewels. Find them.
+nudge Buy the Member's Card at the Subrosian market. It opens the Horon shop's back room, where you buy a Treasure Map.
+do Buy the Member's Card at the Subrosian market.
+do Show it in the Horon Village shop and go downstairs. Buy the Treasure Map: it marks the four jewels.
+do Collect the Round, Pyramid, Square and X-Shaped Jewels where the map shows them.
+
+step ancient-ruins
+place Ancient Ruins
+done ess.5
+hours 10.85
+got took the Blowing Wind
+goal Set the jewels in Tarm Ruins' gate, cross the Lost Woods, and clear the ruins.
+nudge In the Lost Woods, use the stump to change the seasons in this order: winter, autumn, spring, summer.
+do Put the jewels in the four slots at the gate and change seasons to climb through the ruins.
+do In the Lost Woods, follow the signs while changing seasons: winter, autumn, spring, summer.
+do Inside the ruins, the Magic Boomerang beats the Armos. Manhandla: knock off each flower with it, then hit the core.
+
+step pirates
+place Samasa Desert
+done flag.17 | got.4A | ess.6
+hours 11.8
+got brought the pirates to Holodrum
+goal Help the pirates in Subrosia sail home. Their captain wants his bell back.
+nudge The bell is in Samasa Desert, east of the village. A ghost pirate there wants his skull, which is in the oasis.
+bring the Magic Boomerang
+do Under the fountain in Horon Village, hit the switch with the Boomerang. The portal leads to the pirates' hideout.
+do Open the desert gate by pressing its skulls in the order the pirate pushed his drawers.
+do Give the ghost his skull from the oasis. Polish the bell at the Subrosian smith and give it to the captain.
+
+step explorers-crypt
+place Explorer's Crypt
+done ess.6
+hours 12.81
+got took the Seed of Life
+goal The pirates land on the west coast. Make it summer and climb to the graveyard.
+nudge Its prize is Roc's Cape, which jumps twice. The boss is a two-headed dragon: cut off both heads close together.
+do Make it summer on the stump north of the ship. A vine to the graveyard grows in the far west.
+do Light the braziers to beat the Poe sisters. Roc's Cape lets you jump twice as far.
+do Gleeok: beat one head, then the other before the first comes back. Jump when its skeleton stomps.
+
+step sword-shield
+place Sword & Shield Dungeon
+done ess.7
+hours 15.0
+got took the last Essence, Changing Seasons
+goal Climb the Temple Remains, north of Goron Mountain. The last dungeon lies below.
+nudge Change seasons to cross the remains, and throw a bomb into a lava pit in Subrosia to reshape them.
+do At the Temple Remains, make it autumn, go west and north, then make it winter and take the portal.
+do In Subrosia, throw a bomb in the lava pit. Back in Holodrum, make it summer and climb the temple to another portal.
+do Inside, the Hyper Slingshot shoots three seeds. Medusa Head: hit her with Pegasus Seeds, then with the sword.
+
+step onox
+place Onox's Castle
+done flag.28 | done.0>=1
+hours 15.83
+got beat General Onox
+goal Get the Maku Seed from the Maku Tree, then climb the Northern Peak to Onox's castle.
+nudge In the castle, beat every monster in a room, then take the north door. Any other door sends you back.
+do Visit the Maku Tree for the Maku Seed. The Northern Peak is just west of the Temple Remains.
+do In the castle, clear each room and go north.
+do Onox only feels charged spin attacks. When Din shields him, knock her away with the Rod of Seasons.
+do As a dragon: dodge its hand, jump onto it with the cape, and strike the gem on its forehead.
+
+finished You've beaten Onox and saved Din. That's the whole story.

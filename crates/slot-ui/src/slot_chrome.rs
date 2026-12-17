@@ -107,7 +107,7 @@ pub struct SlotChrome<'a> {
     /// The back plastic and the board a see-through cart shows under its front shell.
     pub behind: [Option<TexId>; 2],
     /// The guide seal, on a cart that wears one.
-    pub seal: Option<TexId>,
+    pub seal: Option<crate::seal::Seal>,
     pub slot: Option<(TexId, TexId)>,
     pub canvas: Canvas,
 }

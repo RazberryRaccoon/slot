@@ -674,8 +674,9 @@ impl Session {
                     .then(|| crate::achievements::rom_hash(&root, platform, &stem, &rom))
                     .flatten();
                 launch("achievements hash");
-                let guide = (platform == Platform::Gba && player.is_none())
-                    .then(|| slot_store::header_code(&rom))
+                let guide = player
+                    .is_none()
+                    .then(|| slot_store::rom_guide_key(platform, &rom))
                     .flatten()
                     .and_then(|code| slot_store::walkthrough_for(&code));
                 Loaded {

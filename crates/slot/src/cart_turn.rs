@@ -131,7 +131,7 @@ pub struct Faces {
     /// The clear margin at the sides of the shell pictures, as a share of their width.
     pub inset: f32,
     /// The guide seal, on a cart that wears one.
-    pub seal: Option<TexId>,
+    pub seal: Option<slot_ui::Seal>,
 }
 
 /// Depth over width: a GBA cart is about 8 mm thick on a 57 mm face, a Game Boy pak 8 on 57.
@@ -239,7 +239,7 @@ pub fn draw(at: Placed, angle: f32, lift: f32, faces: Faces, out: &mut Vec<Draw>
         });
     }
     if let Some(seal) = faces.seal.filter(|_| !showing_back) {
-        let [sx, sy, sw, sh] = slot_ui::seal_on([0.0, 0.0, at.w, at.h]);
+        let [sx, sy, sw, sh] = slot_ui::seal_on([0.0, 0.0, at.w, at.h], seal.shell);
         let (top, foot) = (sy - hh, sy + sh - hh);
         for i in 0..SEAL_STRIPS {
             let a = i as f32 / SEAL_STRIPS as f32;
@@ -253,7 +253,7 @@ pub fn draw(at: Placed, angle: f32, lift: f32, faces: Faces, out: &mut Vec<Draw>
                     [r, cy + foot * rf],
                     [l, cy + foot * lf],
                 ],
-                tex: seal,
+                tex: seal.tex,
                 uv: [a, 0.0, b - a, 1.0],
                 alpha: 1.0,
             });

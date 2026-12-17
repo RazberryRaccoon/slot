@@ -87,11 +87,17 @@ pub struct Shelf {
 
 /// By the code in the game's header, once slot has read it.
 fn has_guide(cart: &Cart) -> bool {
-    match cart.code.is_empty() {
-        true => slot_store::header_index::peek_gba_code(&cart.rom)
-            .is_some_and(|code| slot_store::has_walkthrough(&code)),
-        false => slot_store::has_walkthrough(&cart.code),
-    }
+    let code = match cart.platform {
+        slot_store::Platform::Gb | slot_store::Platform::Gbc => {
+            slot_store::header_index::peek_gb_header(&cart.rom)
+                .flatten()
+                .map(|h| h.code)
+        }
+        _ if !cart.code.is_empty() => Some(cart.code.clone()),
+        _ => slot_store::header_index::peek_gba_code(&cart.rom),
+    };
+    code.and_then(|code| slot_store::guide_key(cart.platform, &code))
+        .is_some_and(|key| slot_store::has_walkthrough(&key))
 }
 
 impl Shelf {
@@ -222,15 +228,19 @@ impl Shelf {
     }
 
     /// The guide seal, when this cart wears one.
-    pub fn seal_for(&self, stem: &str) -> Option<TexId> {
+    pub fn seal_for(&self, stem: &str) -> Option<crate::seal::Seal> {
         let i = self.carts.iter().position(|c| c.stem == stem)?;
         self.seal_at(i)
     }
 
-    fn seal_at(&self, i: usize) -> Option<TexId> {
-        let seal = self.seal?;
+    fn seal_at(&self, i: usize) -> Option<crate::seal::Seal> {
+        let tex = self.seal?;
         let cart = self.carts.get(i)?;
-        (cart.platform == Platform::Gba && has_guide(cart)).then_some(seal)
+        let carts_one = matches!(cart.platform, Platform::Gba | Platform::Gb | Platform::Gbc);
+        (carts_one && has_guide(cart)).then_some(crate::seal::Seal {
+            tex,
+            shell: self.shell(i),
+        })
     }
 
     pub fn mark_hearted(&mut self, hearted: impl Fn(&Cart) -> bool) {

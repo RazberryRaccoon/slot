@@ -1,0 +1,422 @@
+# Guide: The Legend of Zelda: Link's Awakening DX (USA, Europe), every revision.
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+# item.0=10 | ... | item.B=10 is "Roc's Feather is in one of the twelve inventory slots".
+#
+# Addresses from the LADX disassembly (zladx/LADX-Disassembly, wram.asm), checked against
+# RetroAchievements' notes. mode.0 is the game's mode: 0 title, 2-5 file screens, 6 on in play,
+# 1 the credits. item.0-B the inventory (01 sword ... 0A Roc's Feather), key.0 flippers,
+# key.2 trade item (14 = Magnifying Lens), key.5-8 Tail/Angler/Face/Bird Key, key.9 golden leaves
+# (6 = Slime Key, 255 = handed to Richard). gear.0 bracelet, gear.1 shield, gear.5 Tarin cured,
+# gear.8 toadstool, gear.B sword. song.0-2 Frog's song, Manbo's Mambo, the Ballad. ins.1 is
+# the first instrument, ins.9 the second and so on (one byte per dungeon, bit 1).
+# pals.0 Marin with you, pals.1 Marin in Animal Village, pals.8 the rooster with you.
+
+game gbc:AZLE
+name Link's Awakening DX
+
+bytes mode 0xDB95
+bytes item 0xDB00
+bytes key 0xDB0C
+bytes gear 0xDB43
+bits song 0xDB49 1
+bytes bowwow 0xDB56
+bits ins 0xDB65 1
+bytes pals 0xDB73
+
+ready mode.0>=6 | mode.0=1
+
+# ---------------------------------------------------------------- Mabe Village and the forest
+
+step shield
+place Mabe Village
+done gear.1>=1
+hours 0.05
+got got your shield back from Tarin
+goal Talk to Tarin before you leave the house you woke up in.
+nudge Tarin is the man with the moustache. He found something of yours on the beach.
+do Talk to Tarin, standing in the house where you woke up. He gives back your Shield.
+do Press Select for the item screen and put the Shield on a button.
+
+step sword
+place Toronbo Shores
+done gear.B>=1
+hours 0.16
+got found your sword on the beach
+goal Find your sword. It washed up on the beach south of the village.
+nudge Go south out of Mabe Village and down onto the shore, then follow the beach along to the end.
+do Leave the village to the south, go down to the beach, and walk along it past the crabs.
+do The sword lies at the end of the beach. Pick it up, then listen to the owl.
+
+step toadstool
+place Mysterious Forest
+done gear.8 | item.0=12 | item.1=12 | item.2=12 | item.3=12 | item.4=12 | item.5=12 | item.6=12 | item.7=12 | item.8=12 | item.9=12 | item.A=12 | item.B=12 | gear.5>=1 | key.5
+hours 0.45
+got found the Sleepy Toadstool
+goal Go north into the Mysterious Forest. A raccoon keeps turning you around.
+nudge You can't get past the raccoon yet. Look around the forest for a mushroom in a chest.
+do Head north from the village into the forest. The raccoon in the middle keeps sending you back.
+do Explore the forest. A chest there holds the Sleepy Toadstool, a mushroom.
+do On the way, lift the skull pots and pick up rupees: you'll want them for the village shop.
+
+step powder
+place Witch's Hut
+done item.0=12 | item.1=12 | item.2=12 | item.3=12 | item.4=12 | item.5=12 | item.6=12 | item.7=12 | item.8=12 | item.9=12 | item.A=12 | item.B=12 | gear.5>=1 | key.5
+hours 0.5
+got had the witch make Magic Powder
+goal Take the toadstool to the witch's hut, east of the forest.
+nudge The witch lives in a hut just east of the forest, on Koholint Prairie. She turns mushrooms into powder.
+do Leave the forest by its east side and find the small hut with the cauldron.
+do Give the witch the Sleepy Toadstool. She brews it into Magic Powder.
+
+step tail-key
+place Mysterious Forest
+done key.5
+hours 0.7
+got found the Tail Key
+goal Sprinkle the powder on the raccoon, then find the key in the forest's north.
+nudge The raccoon is Tarin under a spell. Magic Powder breaks it, and the forest stops turning you round.
+bring Magic Powder
+do Go back to the raccoon in the forest and sprinkle Magic Powder on him.
+do With the way clear, head to the north side of the forest. Take the cave there to reach a chest with the Tail Key.
+
+step roc-feather
+place Tail Cave
+done item.0=10 | item.1=10 | item.2=10 | item.3=10 | item.4=10 | item.5=10 | item.6=10 | item.7=10 | item.8=10 | item.9=10 | item.A=10 | item.B=10 | ins.1
+hours 1.04
+got found Roc's Feather in Tail Cave
+goal Open Tail Cave, south of the village, with the Tail Key, and find what's in its big chest.
+nudge The cave is south of Mabe Village, behind the statues by the beach. The key goes in the middle statue.
+do Walk south past the village to the gated cave. Use the keyhole in the middle statue.
+do Collect small keys from chests and from rooms where you beat every monster. Hit the switch block to lower the barriers.
+do The miniboss rolls a spiked bar at you: keep to the side and hit him between rolls.
+do The big chest holds Roc's Feather. Jump the gaps with it to reach the Nightmare Key and the last door.
+
+step cello
+place Tail Cave
+done ins.1
+hours 1.17
+got won the Full Moon Cello
+goal Beat the Nightmare at the bottom of Tail Cave.
+nudge The boss is a worm that dashes around the room. Hit its tail and keep away from the edges.
+do Use the feather to jump the spikes and pits on the way to the Nightmare's door.
+do Moldorm only takes hits on its tail. Strike from the middle of the room so you aren't knocked into a hole.
+do Take the Full Moon Cello, then listen to the owl outside.
+
+# ---------------------------------------------------------------- Bow-Wow and the swamp
+
+step bow-wow
+place Moblin Cave
+done bowwow.0=1 | gear.0>=1 | ins.9
+hours 1.5
+got saved Bow-Wow from the Moblins
+goal Back in the village, Bow-Wow has been taken. Rescue him from the Moblins.
+nudge The Moblins' hideout is past the forest's north-east exit, at the foot of Tal Tal Heights.
+do In Mabe Village, talk to Madam MeowMeow. Moblins have carried off her Bow-Wow.
+do Go through the forest to its north-east exit. Use the feather to cross the field of holes to the cave.
+do Beat the Moblins room by room. Their chief charges: dodge or jump so he hits the wall, then strike.
+do Bow-Wow follows you when you leave. Keep him with you for now.
+
+step bracelet
+place Bottle Grotto
+done gear.0>=1 | ins.9
+hours 1.91
+got found the Power Bracelet
+goal Take Bow-Wow to the swamp in the north-west. He eats the flowers blocking Bottle Grotto.
+nudge Leave the forest by its north-west exit into Goponga Swamp. Walk Bow-Wow to the dungeon door.
+do Lead Bow-Wow out of the forest's north-west corner into the swamp. He eats the flowers round the door.
+do Inside, the miniboss is a Hinox. Beat it to move on.
+do The big chest holds the Power Bracelet. Use it to lift the pots in your way.
+
+step horn
+place Bottle Grotto
+done ins.9
+hours 2.18
+got won the Conch Horn
+goal Beat the Genie at the end of Bottle Grotto.
+nudge Throw his bottle against the wall until it breaks, then hit the Genie himself.
+do Lift the pots with the Power Bracelet to reach the Nightmare Key and the last door.
+do The Genie hides in his bottle. Pick it up and throw it at the wall until it breaks.
+do When the bottle breaks, hit the Genie between his fireballs.
+
+# ---------------------------------------------------------------- Richard's leaves and Key Cavern
+
+step leaves loose
+place Kanalet Castle
+done key.9>=5 | item.0=8 | item.1=8 | item.2=8 | item.3=8 | item.4=8 | item.5=8 | item.6=8 | item.7=8 | item.8=8 | item.9=8 | item.A=8 | item.B=8 | ins.11
+hours 3.4
+got found Richard's five Golden Leaves
+goal Prince Richard, east of the castle, wants five Golden Leaves from Kanalet Castle.
+nudge The monkeys build a bridge to the castle if you give them Bananas. Those come from a chain of trades.
+bring a Shovel from the village shop (200 rupees)
+do Visit Richard's villa in Ukuku Prairie. Win the Yoshi Doll at the Trendy Game in Mabe Village.
+do Trade the Yoshi Doll for the Ribbon at the house with the baby. The Ribbon to the small chain chomp next to Bow-Wow, for Dog Food.
+do Give the Dog Food to Sale on the beach for Bananas, and the Bananas to the monkey by the castle moat.
+do Leaves: a Mad Bomber in the holes east of the castle; a crow in the tree west of it (throw a rock to wake it).
+do Inside: beat all the monsters in one room, bomb the two wall statues upstairs, and the Ball and Chain guard.
+
+step slime-key
+place Pothole Field
+done key.9=6 | item.0=8 | item.1=8 | item.2=8 | item.3=8 | item.4=8 | item.5=8 | item.6=8 | item.7=8 | item.8=8 | item.9=8 | item.A=8 | item.B=8 | ins.11
+hours 4.0
+got dug up the Slime Key
+goal Take the leaves to Richard. He opens a way to where the Slime Key is buried.
+nudge The passage leads to a field of holes. Find the owl statue at the far end and dig in front of it.
+bring the Shovel
+do Give Richard the five Golden Leaves, then push the block he moved off.
+do Cut through the bushes in the field of holes behind his villa. The diagonal gaps are shortcuts.
+do Cut the grass in front of the owl statue at the end and dig there with the Shovel.
+
+step boots
+place Key Cavern
+done item.0=8 | item.1=8 | item.2=8 | item.3=8 | item.4=8 | item.5=8 | item.6=8 | item.7=8 | item.8=8 | item.9=8 | item.A=8 | item.B=8 | ins.11
+hours 4.57
+got found the Pegasus Boots
+goal Open Key Cavern, near Richard's villa, with the Slime Key, and find its big chest.
+nudge The miniboss is two snakes that each need three bombs in the mouth. Buy bombs first.
+bring bombs
+do Use the Slime Key in the keyhole among the slime statues south of the dungeon.
+do Take the east path. Up the stairs, beat the hidden Zols and the teleporting pairs for keys.
+do Feed bombs to the two Dodongo Snakes, three each. The Pegasus Boots are in the room to the right.
+
+step bell
+place Key Cavern
+done ins.11
+hours 4.79
+got won the Sea Lily's Bell
+goal Beat the eye in the ceiling at the end of Key Cavern.
+nudge Dash into the wall with the boots to knock it down. When it splits, dash into it again.
+do Dash into the Thwomp to get past the spikes on the way to the Nightmare.
+do Slime Eye hides above. Dash into a wall with the boots to shake it down, and hit it.
+do As it stretches apart, dash into the middle to split it. Jump with the feather when an eye leaps.
+
+# ---------------------------------------------------------------- the song and the desert
+
+step ocarina
+place Dream Shrine
+done item.0=9 | item.1=9 | item.2=9 | item.3=9 | item.4=9 | item.5=9 | item.6=9 | item.7=9 | item.8=9 | item.9=9 | item.A=9 | item.B=9
+hours 5.4
+got found the Ocarina in the Dream Shrine
+goal The Dream Shrine in Mabe Village holds an instrument of your own.
+nudge Lift the rocks in front of the shrine with the bracelet, go in, and lie down on the bed.
+do In Mabe Village, lift the stones blocking the Dream Shrine with the Power Bracelet.
+do Sleep in the bed. In the dream, use the boots and feather to cross to the chest with the Ocarina.
+
+step ballad
+place Toronbo Shores
+done song.2
+hours 5.7
+got learned the Ballad of the Wind Fish
+goal Find Marin. She knows a song.
+nudge She isn't at home. She's gone to sit by the sea, on the beach south of the village.
+bring the Ocarina
+do Go down to Toronbo Shores. Marin is sitting on a log by the water.
+do Talk to her and she teaches you the Ballad of the Wind Fish.
+
+step walrus
+place Animal Village
+done pals.1 | key.6 | key.0 | ins.19
+hours 6.2
+got had Marin wake the walrus
+goal A sleeping walrus south of Animal Village blocks the way to the desert. Bring Marin to wake him.
+nudge Marin is back in Mabe Village. Ask her to come with you, then walk her to the walrus.
+do Ask Marin, in Mabe Village, to come along.
+do Take her east across Ukuku Prairie to Animal Village, then south to the walrus on the beach.
+do Talk to the walrus and Marin sings him awake. He dives into the sea.
+
+step angler-key
+place Yarna Desert
+done key.6 | key.0 | ins.19
+hours 6.8
+got took the Angler Key from Lanmola
+goal Cross Yarna Desert and beat what lives under the sand.
+nudge A giant worm, Lanmola, comes up near the desert's middle. It drops the Angler Key.
+do Head east past where the walrus slept into Yarna Desert. Keep clear of the quicksand.
+do Lanmola leaps out of the sand. Hit its head, and dodge the rocks it throws up.
+do Pick up the Angler Key it leaves behind.
+
+# ---------------------------------------------------------------- the north and the bay
+
+step flippers
+place Angler's Tunnel
+done key.0 | ins.19
+hours 7.59
+got found the Flippers
+goal The Angler Key stops the waterfall on Tal Tal Heights. Find the dungeon behind it.
+nudge The keyhole is in the river above the waterfall, on Tal Tal Heights. You reach it from the mountains above.
+do Climb into the mountains north of the swamp and come down to the river above the waterfall. The key in the keyhole there stops the falls.
+do Inside, the miniboss Hydrosoar is armoured in front. Let it pass and hit it from behind.
+do The big chest has the Flippers. Press A to dive in deep water.
+
+step harp
+place Angler's Tunnel
+done ins.19
+hours 7.81
+got won the Surf Harp
+goal Beat the Angler Fish at the bottom of the tunnel.
+nudge Swim up to the fish and hit its lamp. Stay clear of the rocks it shakes loose.
+do Use the Flippers to swim to the Nightmare's door.
+do Swim close to the Angler Fish and strike the light hanging over its head.
+
+step hookshot
+place Catfish's Maw
+done item.0=6 | item.1=6 | item.2=6 | item.3=6 | item.4=6 | item.5=6 | item.6=6 | item.7=6 | item.8=6 | item.9=6 | item.A=6 | item.B=6 | ins.21
+hours 9.57
+got took the Hookshot from Master Stalfos
+goal A ghost follows you now. Settle him, then dive to the dungeon in Martha's Bay.
+nudge The ghost wants to see his house, north of the beach, then his grave by the graveyard. Then dive by the catfish.
+do Take the ghost to his house just north of Toronbo Shores, then to his grave on Koholint Prairie, by the graveyard.
+do Rocks ring the catfish-shaped dungeon in Martha's Bay. Dive on the left side of the rocks and swim under them.
+do Inside, the skeleton swordsman Master Stalfos runs off with the big chest's prize. Corner him three more times.
+do Bomb him when he falls apart. After the last fight he drops the Hookshot.
+
+step marimba
+place Catfish's Maw
+done ins.21
+hours 10.2
+got won the Wind Marimba
+goal Beat the eel in the catfish's belly.
+nudge Hookshot the eel's head when it looks out of a hole, then hit its body when it comes loose.
+do Use the Hookshot to cross gaps and to reach the Nightmare Key.
+do Slime Eel hides in the walls. Hookshot its head to drag it out, then slash the exposed part.
+
+# ---------------------------------------------------------------- the face shrines
+
+step face-key
+place Southern Face Shrine
+done key.7 | gear.0>=2 | ins.29
+hours 10.6
+got took the Face Key from the Armos Knight
+goal The owl sends you to the ruins south of the desert's edge.
+nudge Read the mural inside. The ruins' guardian, the Armos Knight, has the key.
+do The Southern Face Shrine is on Koholint's east side, north of Animal Village. The way in is from the north-east.
+do Get past the Armos statues and go in. Read the wall: it tells the truth about the island.
+do Beat the Armos Knight with the sword when it lands. Take the Face Key.
+
+step bracelet-2
+place Face Shrine
+done gear.0>=2 | ins.29
+hours 11.03
+got found the stronger bracelet
+goal Unlock the Face Shrine to the north with the Face Key.
+nudge The keyhole is on a small island past the Armos. Inside, the big chest has a stronger bracelet.
+do Go north to the Face Shrine region. The keyhole sits under an Armos on the little island.
+do Inside, beat the dog-like miniboss Rover. The big chest holds the Power Bracelet L-2.
+do With it you can lift the big pots and statues. Throw them to open the way.
+
+step triangle
+place Face Shrine
+done ins.29
+hours 11.86
+got won the Coral Triangle
+goal Beat the face in the floor at the end of the shrine.
+nudge Its eyes are the weak spot. Bombs work best.
+bring bombs
+do Throw the heavy pots and statues to clear the way to the Nightmare's door.
+do Facade is a face on the floor. Throw pots at it, or drop bombs on its eyes.
+
+# ---------------------------------------------------------------- the tower
+
+step frog-song
+place Signpost Maze
+done song.0 | pals.8 | key.8 | gear.1>=2 | ins.31
+hours 11.95
+got learned the Frog's Song of Soul
+goal A frog in the south of Ukuku Prairie knows a song that wakes the dead.
+nudge The Signpost Maze is across a row of holes south of the prairie. You'll need the Hookshot and 300 rupees.
+bring 300 rupees
+do In the south of Ukuku Prairie, hookshot across the five holes into the Signpost Maze.
+do Read each sign and go the way it points. The last one leads into Mamu's cave.
+do Pay him 300 rupees and he teaches you the Frog's Song of Soul.
+
+step rooster
+place Mabe Village
+done pals.8 | key.8 | gear.1>=2 | ins.31
+hours 12.03
+got brought the Flying Rooster back
+goal Something rests under the weathercock in Mabe Village. Wake it.
+nudge Move the weathercock with the stronger bracelet. There's a grave below.
+do Push the weathercock in Mabe Village aside with the Power Bracelet L-2 and go down the stairs.
+do Play the Frog's Song of Soul by the grave. The rooster comes back to life and follows you.
+
+step bird-key
+place Tal Tal Heights
+done key.8 | gear.1>=2 | ins.31
+hours 12.4
+got found the Bird Key
+goal Take the rooster up to Tal Tal Heights. He carries you over pits too wide to jump.
+nudge The key is deep in a cave on the heights, past a wide pit. Lift the rooster to fly.
+do Climb Tal Tal Heights with the rooster. Find the cave with the gap no jump can clear.
+do Pick up the rooster and hold him over your head to glide across. The chest has the Bird Key.
+
+step mirror-shield
+place Eagle's Tower
+done gear.1>=2 | ins.31
+hours 12.99
+got found the Mirror Shield
+goal Unlock Eagle's Tower, on the far eastern peak, with the Bird Key.
+nudge The tower has four pillars holding its top floor. A big iron ball breaks them.
+do Use the Bird Key in the keyhole on the eastern peaks to raise the tower.
+do Beat the Grim Creeper's bats on the way. The big chest holds the Mirror Shield.
+
+step organ
+place Eagle's Tower
+done ins.31
+hours 13.63
+got won the Organ of Evening Calm
+goal Bring down the tower's top floor, then beat the bird on its roof.
+nudge Carry the iron ball and throw it at each of the four pillars. The floor drops, opening the way up.
+do Pick up the heavy ball and throw it at the four pillars to collapse the third floor.
+do On the roof, the Grim Creeper rides the Evil Eagle. Hold up the shield against its feathers and strike when it swoops by.
+
+# ---------------------------------------------------------------- Turtle Rock and the egg
+
+step rod
+place Turtle Rock
+done item.0=7 | item.1=7 | item.2=7 | item.3=7 | item.4=7 | item.5=7 | item.6=7 | item.7=7 | item.8=7 | item.9=7 | item.A=7 | item.B=7 | ins.39
+hours 14.76
+got found the Magic Rod
+goal Find the turtle on the western mountains. The Mirror Shield gets you past the flames.
+nudge Play the Frog's Song of Soul to the stone head and it wakes up. Beat it to open the way in.
+do Go through the caves in the middle of the mountains. Hold up the Mirror Shield to walk through the fire.
+do Play the Frog's Song of Soul to the turtle's head, then beat it.
+do Inside, the boxing miniboss Blaino sends you back to the door. The big chest has the Magic Rod.
+
+step drum
+place Turtle Rock
+done ins.39
+hours 15.2
+got won the Thunder Drum
+goal Beat the fireball in the lava at the end of Turtle Rock.
+nudge Hot Head only takes hits from the Magic Rod.
+do Melt the ice blocks with the Magic Rod and push the flashing blocks to fill holes.
+do Fire the Rod at Hot Head whenever it leaps out of the lava.
+
+step lens loose
+place Martha's Bay
+done key.2>=14
+hours 15.4
+got finished the trading chain with the Lens
+goal Get the Magnifying Lens. Without it you can't read the book that shows the way through the egg.
+nudge Keep trading: the Stick goes to Tarin by the beehive, and each person gives what the next one wants.
+do Stick to Tarin by the beehive in Ukuku Prairie, for Honeycomb. Honeycomb to the bear chef in Animal Village, for a Pineapple.
+do Pineapple to Papahl, lost on Tal Tal Heights, for a Hibiscus. Hibiscus to the goat in Animal Village, for a Letter.
+do Letter to Mr. Write, at the edge of the forest, for a Broom. Broom to Grandma Ulrira in Mabe Village, for a Fishing Hook.
+do Fishing Hook to the fisherman under the bridge in Martha's Bay, for a Necklace. Necklace to the mermaid, for her Scale.
+do Put the Scale on the mermaid statue in the bay. It slides aside; the cave has the Magnifying Lens.
+
+step wind-fish
+place Wind Fish's Egg
+done mode.0=1
+hours 16.35
+got woke the Wind Fish
+goal With all eight instruments, play the Ballad at the egg on top of the mountain.
+nudge Inside the egg the paths loop. The book "Dark Secrets" in Mabe's library, read with the Lens, gives the turns.
+bring the Ocarina, and the turns from the library book
+do In the library in Mabe Village, read Dark Secrets And Mysteries Of Koholint with the Magnifying Lens. Note its turns.
+do Climb to the egg past the swamp and play the Ballad of the Wind Fish.
+do Inside, drop down and follow the book's turns until you reach the second hole.
+do The last Nightmare changes shape several times. Keep your health topped up and use the Rod and bombs when the sword won't do.
+
+finished You've woken the Wind Fish. That's the whole story.

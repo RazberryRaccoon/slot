@@ -1,0 +1,313 @@
+# Guide: The Legend of Zelda: Oracle of Ages (USA, Europe, Australia).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Addresses from the Oracles disassembly (Stewmath/oracles-disasm: wram.s, globalFlags.s,
+# treasure.s), checked against RetroAchievements' notes. state.0 is wGameState (2 = playing).
+# got.N is "treasure N obtained" (05 sword, 11 Harp, 17 Roc's Feather, 0F Seed Shooter,
+# 0E flute, 26 Tune of Currents, 0A Switch Hook, 04 Cane, 4A Mermaid Suit, 27 Tune of Ages,
+# 2E flippers, 54 Island Chart, 42-45 keys, 4E Zora Scale, 4F Tokay Eyeball, 36 Maku Seed).
+# ess.0-7 the eight Essences of Time. flag.N the story flags (11 Nayru saved, 12 Maku Tree
+# saved in the past, 29 Tuni Nut fixed, 2F Goron Elder saved, 31 into Jabu-Jabu, 35 Maku Seed,
+# 14 game finished). done.0 is the file's "completed" byte.
+
+game gbc:AZ8E
+name Oracle of Ages
+
+bytes state 0xC2EE
+bits got 0xC69A 1
+bits ess 0xC6BF 1
+bits flag 0xC6D0 1
+bytes done 0xC614
+
+ready state.0=2
+
+# ---------------------------------------------------------------- Labrynna
+
+step sword
+place Forest of Time
+done got.5
+hours 0.22
+got got a sword from Impa
+goal Help the woman being attacked, then follow her north through the forest.
+nudge Impa needs you. Push the rock with the triangle on it and head north.
+do Beat the Octoroks around Impa. She asks you to push aside the rock marked with a triangle.
+do Go north and meet Nayru. After what happens to her, Impa gives you a Wooden Sword.
+
+step maku-tree
+place Lynna City
+done got.19 | flag.12
+hours 0.6
+got saved the Maku Tree in the past
+goal Visit the Maku Tree in Lynna City, then follow Ralph through the time portal.
+nudge In the past, the young Maku Tree is under attack. Find a Shovel in the Black Tower and dig into the Maku Path.
+do Go south into Lynna City and north through the door to the Maku Tree. She vanishes. Ralph runs into a portal: follow him.
+do In the past, go south and around to the Black Tower. A worker inside hands you a Shovel.
+do Back at the village entrance, dig through to the Maku Path. Push blocks to get through it.
+do At the top, beat the two Moblins. Step into the portal; in the present the Maku Tree gives you the Seed Satchel.
+
+step graveyard-key
+place Yoll Graveyard
+done got.42 | ess.0
+hours 0.8
+got found the Graveyard Key
+goal Head to Yoll Graveyard, south-east of the Maku Tree. Ember Seeds burn the trees in the way.
+nudge A cave past the burnt trees has a lamp. Light it with an Ember Seed and the key drops down.
+bring Ember Seeds
+do From the Maku Tree go east, then south. Burn the small trees blocking the path with Ember Seeds.
+do Burn the bottom tree past the stairs and go in. Drop an Ember Seed in the lamp, step east, and the Graveyard Key falls.
+do Push open the gate in the graveyard with the key. The dungeon is three screens south.
+
+step spirit
+place Spirit's Grave
+done ess.0
+hours 1.08
+got took the first Essence, the Eternal Spirit
+goal Clear Spirit's Grave. Its prize is the Power Bracelet.
+nudge Push the coloured cube until the right colour faces up. The boss is a pumpkin: break its body, throw the head.
+do Push the coloured cube until it sits between the torches the right way up.
+do Light the torches with Ember Seeds to find the stairs down to the Power Bracelet.
+do Pumpkin Head: hit his body until it vanishes, then lift and throw the head, and hit the ghost that comes out.
+
+step harp
+place Nayru's House
+done got.11 | ess.1
+hours 1.4
+got found the Harp of Ages
+goal The Maku Tree senses an Essence in the woods south-west of Lynna. Then look in Nayru's house.
+nudge Three fairies hide in the woods. Walk back and forth between two screens until they show up.
+do Leave Lynna south-west past the Black Tower and lift the rock. In the woods, find the three hiding fairies.
+do The entrance to the dungeon caves in. Go to Nayru's house in the north-east of Lynna.
+do Talk to Impa, push the statue, and go down the stairs. The Harp of Ages is in the cellar.
+do Play the Harp at a glowing spot to open a portal to the past.
+
+step feather
+place Wing Dungeon
+done got.17 | ess.1
+hours 1.9
+got found Roc's Feather
+goal In the past, trade the Deku Forest's Mystery Seeds to Queen Ambi for bombs.
+nudge Queen Ambi's palace is in Lynna City in the past. The dungeon is in the middle of the Deku Forest.
+do In the past, go south-west of Lynna to the Deku Forest. Get through it to find the Mystery Seeds.
+do Take the seeds to Queen Ambi's palace. She gives you bombs.
+do Back in the middle of the forest, bomb the building's entrance and go in.
+do Push the coloured cube into the hole red side up. Roc's Feather is in a side-view room past the Thwomp.
+
+step wing
+place Wing Dungeon
+done ess.1
+hours 2.24
+got took the Ancient Wood
+goal Beat the stone face at the top of the Wing Dungeon.
+nudge Only the red face takes hits. Throw bombs into it from above.
+bring bombs
+do Jump the colour tiles with the feather to change their colour, and ride the carts to new rooms.
+do Head Thwomp spins between four faces. Throw a bomb at it while the red face shows.
+
+# ---------------------------------------------------------------- Crescent Island
+
+step flippers
+place Yoll Graveyard
+done got.2E | got.54 | ess.2
+hours 2.9
+got found Cheval's Rope and the Flippers
+goal Talk to Cheval on the coast south of Lynna in the past. Then find his grave in the present.
+nudge Cheval's grave is in the north-west corner of Yoll Graveyard, in the present. Moosh helps you over the gaps.
+do In the past, visit Cheval on the shore south of Lynna. When you leave, Ralph points you to his grave.
+do In the present, beat the ghosts that bother Moosh at the graveyard. Ride him to the end of the path and push the tombstone.
+do Inside, jump the water and pull the lever all the way out. The chests have Cheval's Rope and the Zora's Flippers.
+
+step island-chart
+place Lynna City
+done got.54 | ess.2
+hours 3.2
+got got the Island Chart from Tingle
+goal Rafton, on the shore in the past, needs your rope and a chart to sail. A balloon man has one.
+nudge Ricky the kangaroo, by the graveyard in the present, lost his gloves. They're buried by the tree on the shore.
+bring the Shovel
+do Give Cheval's Rope to Rafton on the south-west shore in the past.
+do In the present, talk to Ricky at the graveyard entrance. Dig up his gloves by the tree on the shore to the south.
+do Ride Ricky up to the cliff to the south-west. Jump and slash Tingle's balloon. He gives you the Island Chart.
+
+step seed-shooter
+place Moonlit Grotto
+done got.F | ess.2
+hours 3.8
+got found the Seed Shooter
+goal Sail Rafton's raft east to Crescent Island. The Tokay there take all your things: get them back.
+nudge Each Tokay holds one item. Trades, a minigame and the Scent Seeds win them back. Then go north to the dungeon.
+do Ride Rafton's raft east from the past. On Crescent Island, the Tokay steal everything you have.
+do Visit each Tokay's cave to get back your sword, bombs, flippers, satchel, feather and Harp. Scent Seeds buy back the rest.
+do Use the portal to the present, then go north past the Great Fairy to the Moonlit Grotto.
+do The Seed Shooter is in the north-east room. Bounce seeds off walls to hit the crystals.
+
+step moonlit
+place Moonlit Grotto
+done ess.2
+hours 4.18
+got took the Echoing Howl
+goal Break the four crystals and beat the boss at the end of the Moonlit Grotto.
+nudge The boss hides in her shadows. Seeds from the Seed Shooter knock her out of them.
+do Destroy all four crystals with bombs and seeds. The spinning platform moves you between paths.
+do Shadow Hag splits into shadows. Shoot seeds at them and hit her when she comes out.
+
+# ---------------------------------------------------------------- Symmetry City and the ridge
+
+step flute
+place Nuun Highlands
+done got.E | ess.3
+hours 4.52
+got found an animal friend's flute
+goal Go north-west of Lynna to the Nuun Highlands. A builder there needs his workers back.
+nudge You need an animal friend's flute. A fairy in the woods south-west of Lynna knows where one is.
+do Burn the tree north-west of Lynna and hit the switch to lower the bridge. Talk to Mutoh in the highlands.
+do A fairy asks you to find an animal in the woods. Walk between two screens until it shows up. It gives you its flute.
+do Ride your animal around the highlands to send the three workers home. Mutoh builds a bridge.
+
+step currents
+place Talus Peaks
+done got.26 | ess.3
+hours 5.12
+got learned the Tune of Currents
+goal Symmetry City's Tuni Nut is broken. Someone on the peaks to the west knows a tune.
+nudge Swim to the end of the peaks, dive, and play the Harp for Tokkey.
+do Cross the new bridge to Symmetry City. In the past, the people there give you the Cracked Tuni Nut.
+do Leave west to the top of Talus Peaks. Swim to the end and dive to find Tokkey.
+do Play the Harp of Ages for him and he teaches you the Tune of Currents.
+
+step tuni-nut
+place Restoration Wall
+done flag.29 | got.A | ess.3
+hours 5.8
+got had Patch fix the Tuni Nut
+goal Take the Cracked Tuni Nut to Patch on Restoration Wall, south-east of the peaks.
+nudge The path keeps changing between the past and present. Move the sapling in the past and climb its vine in the present.
+do Work your way south-east over Talus Peaks, swapping between the past and present at each portal.
+do In the past, push the red boulder to turn the river, and push the sapling east so it grows into a vine.
+do Climb Restoration Wall to Patch. Knock the beetles into the hole without letting the cart hit the nut.
+do Set the mended nut in Symmetry City. The dungeon under the old volcano opens in the present.
+
+step skull
+place Skull Dungeon
+done ess.3
+hours 6.41
+got took the Burning Flame
+goal Clear the Skull Dungeon. Its prize is the Switch Hook.
+nudge The Switch Hook swaps places with whatever it hits. The boss is a giant eye: hit it when its eye opens.
+do Fight the Armos Warrior for the way on. The Switch Hook is in the big chest.
+do Eyesoar floats round the room. Swap places with the pillars to reach it and strike its eye.
+
+step crown-key
+place Rolling Ridge
+done got.43 | ess.4
+hours 7.2
+got took the Crown Key from the Goron Elder
+goal North of Nayru's house, switch-hook across in the past into Rolling Ridge. The Goron Elder is trapped.
+nudge The Elder needs a Bomb Flower from the present. The Great Moblin took them all to his keep.
+do In the past, switch-hook across the chasm north of Nayru's house to reach the Goron caves.
+do In the present, get Pegasus Seeds from the far north-west in the past, and storm the Great Moblin's keep.
+do Take a Bomb Flower back to the past and blow up the rocks on the Goron Elder. He gives you the Crown Key.
+
+step crown
+place Crown Dungeon
+done ess.4
+hours 7.97
+got took the Sacred Soil
+goal Open the Crown Dungeon near the Moblin's ruined keep, and clear it.
+nudge Its prize is the Cane of Somaria, which makes blocks. The boss is a cloud: trap the small ones with blocks.
+do Play the Tune of Currents at the ruined keep in the present and find the stairs. The Cane of Somaria is the big chest.
+do Smog spreads through the room in small clouds. Make blocks with the Cane to hem one in, then hit it.
+
+step mermaid-keys
+place Rolling Ridge
+done got.44 & got.45 | ess.5
+hours 9.0
+got found both Mermaid Keys
+goal A new Goron tunnel leads east. The next dungeon needs two keys, one in each time.
+nudge Win the Goron Dance for a Brother Emblem. Goron trades and the shooting game get you the keys.
+do Go east through the new tunnel. Win the Goron Dance for a Brother Emblem and show it to the guard.
+do Trade with the Gorons in both times: the meat, the Goron Vase, the Goronade.
+do One Mermaid Key is in the present, the other in the past at the Goron Shooting Gallery.
+
+step mermaid
+place Mermaid's Cave
+done ess.5
+hours 10.67
+got took the Lonely Peak
+goal Clear the Mermaid's Cave. It has a part in the past and a part in the present.
+nudge Start in the past, then the present. The Mermaid Suit, in the present half, lets you swim deep.
+do Open the cave in both times. Do the past half first, then the present.
+do Beat Vire in the present, then find the Mermaid Suit. Go back to the past to dive the deep water.
+do Octogon circles you: hit it with the sword when its mouth opens, and dive with it when it dives.
+
+# ---------------------------------------------------------------- Nayru and the seas
+
+step nayru
+place Ambi's Palace
+done flag.11 | got.27 | ess.6
+hours 11.09
+got freed Nayru and learned the Tune of Ages
+goal Queen Ambi has left her palace in the past. Sneak in and free Nayru from Veran.
+nudge Press the four buttons in the corners of the garden without the guards seeing you.
+bring Mystery Seeds for the Seed Shooter
+do In the past, Ralph shows you a back way in. Press the buttons in the four corners of the garden unseen.
+do Shoot Nayru with Mystery Seeds to drive Veran out, then switch-hook Veran's spirit away from her. Then hit Veran.
+do Nayru teaches you the Tune of Ages: play it anywhere to change times.
+
+step jabu
+place Zora Village
+done flag.31 | ess.6
+hours 12.4
+got were let into Jabu-Jabu
+goal King Zora in the past is ill. Help him, then help the sea in the present, and he lets you into Jabu-Jabu.
+nudge He needs a Magic Potion. In the present, the library on Eyeglass Island holds the cure for the poisoned sea.
+bring a Magic Potion (300 rupees at the shop in Yoll Graveyard)
+do Reach Zora Village by swimming and diving from the south shore, swapping times on the islands.
+do Give King Zora the Magic Potion in the past. In the present he gives you the Library Key.
+do Find the Fairy Powder in the Eyeglass Library and use it on the cursed Red Octorok. The sea is cleaned.
+do Talk to King Zora again. He lets you into Jabu-Jabu's Belly.
+
+step jabu-jabu
+place Jabu-Jabu's Belly
+done ess.6
+hours 13.56
+got took the Rolling Sea
+goal Clear Jabu-Jabu's Belly. Its prize is a longer Switch Hook.
+nudge Change the water level to reach new rooms. The boss throws energy balls: knock them back with the Switch Hook.
+do Raise and lower the water to move around. Beat the Angler Fish miniboss with Scent Seeds and the sword.
+do Plasmarine: swap places with its energy balls using the Switch Hook so they hit it.
+
+step tokay-eyeball
+place Sea of Storms
+done got.4F | ess.7
+hours 14.3
+got found the Tokay Eyeball
+goal The last Essence lies past the Sea of Storms. Swim it in the past, with the Zora Scale.
+nudge A Zora gives you the Scale when you leave Jabu-Jabu. The Tokay Eyeball is on the pirate ship.
+do Take the Zora Scale from the Zora outside Jabu-Jabu. It lets you into the Sea of Storms in the past.
+do Find the Tokay Eyeball on the sunken pirate ship.
+do Put it in the Moonlit Grotto in the past to open its mouth, then pass the three trials inside.
+
+step ancient-tomb
+place Ancient Tomb
+done ess.7
+hours 15.28
+got took the Falling Star, the last Essence
+goal Cross the Sea of No Return and clear the Ancient Tomb.
+nudge The boss has three forms. Each takes three hits.
+do Line up the three statues to reveal the way. Get past the Lynels along the winding path.
+do Beat Ramrock's three forms in turn: punch back its fists, then the Seed Shooter, then the Switch Hook.
+
+step veran
+place Black Tower
+done flag.14 | done.0>=1
+hours 16.34
+got beat Veran
+goal Get the Maku Seed from the Maku Tree in the present, then climb the Black Tower in the past.
+nudge The Maku Seed and all eight Essences break the barrier inside the tower.
+do Visit the Maku Tree in the present. She gives you the Maku Seed.
+do In the past, enter the Black Tower. On the two-floor maze keep to the middle. Follow the flame that starts behind you.
+do Veran changes form several times. Watch for when she can be hit and keep your hearts up.
+
+finished You've beaten Veran and freed the past. That's the whole story.

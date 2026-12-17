@@ -199,8 +199,9 @@ and not during link play).
 
 ## 8. Guide (hints tied to your place in the story; called "What now?" up to 1.16.0.14)
 Menu button in a game → **Guide**, right under Resume. Only for games with a guide in slot.
-Not shown in link play. Games with a guide, all GBA and all the USA version:
-- **Zelda:** The Minish Cap, A Link to the Past
+Not shown in link play. Games with a guide, all the USA version:
+- **Zelda (GBA):** The Minish Cap, A Link to the Past
+- **Zelda (Game Boy Color):** Link's Awakening DX, Oracle of Ages, Oracle of Seasons
 - **Metroid:** Fusion, Zero Mission
 - **Castlevania:** Aria of Sorrow, Circle of the Moon, Harmony of Dissonance
 - **RPGs:** Golden Sun, Mario & Luigi: Superstar Saga
@@ -208,7 +209,8 @@ Not shown in link play. Games with a guide, all GBA and all the USA version:
 How it works:
 - **The seal:** every game with a guide wears a gold "Guide Inside" seal on its cart
   (`slot-ui/src/seal.rs`, drawn by code). It goes by the game's code, like the guide itself, and
-  comes off when the Guide setting is off.
+  comes off when the Guide setting is off. It sits on the label's top left corner of each cart
+  shape (GBA, Game Boy, Game Boy Color: `Seal { tex, shell }`, `seal_on(rect, shell)`).
 - **Not to be confused with "Guide File"** in the pause menu and shortcuts: that is stock slot's reader
   for a text guide of your own in `Guides/<system>/`, and shows only when there is one.
 - **Off switch:** on the shelf, Menu → Settings → Gameplay → **Guide**. Off = no row in
@@ -227,6 +229,12 @@ How it works:
 - **Adding a game:** a text file in `crates/slot-store/guides/`, added to `FILES` in
   `crates/slot-store/src/walkthrough.rs` (the file format is explained there). Write hints in our own words and
   check them against at least two guides. Guides are for one game code (region).
+  Game Boy / Game Boy Color guides are keyed `gbc:<code>` (the 4-letter code at 0x13F of the
+  header; `guide_key` / `rom_guide_key` in walkthrough.rs), because codes clash across systems:
+  Link's Awakening DX and A Link to the Past are both AZLE. Old carts with no code can't have one.
+  Their addresses are as the Game Boy sees them (0xC000-0xDFFF), read through rcheevos with
+  Gambatte. The Oracles' addresses come from the oracles-disasm project (treasure, essence, global
+  flag bit arrays); Link's Awakening's from the LADX disassembly.
   Try the memory addresses on the real game too. One trap: some games take an item out of the bag's
   count while it's worn (Harmony of Dissonance does), so check the worn slots as well.
 - **Code:** `crates/slot/src/what_now.rs` (following along), `crates/slot-ui/src/what_now_page.rs`

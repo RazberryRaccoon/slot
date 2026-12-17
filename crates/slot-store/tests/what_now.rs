@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 9);
+    assert_eq!(walkthroughs().len(), 12);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -406,4 +406,105 @@ fn harmony_of_dissonance_counts_what_is_worn() {
         w.spot(&harmony(0xFC7, &won, worn, [0, 0], 1)),
         Spot::Finished
     );
+}
+
+/// A Game Boy guide's memory, as the console sees it, with these bytes set (or'd in).
+fn gb_memory(w: &Walkthrough, set: &[(u32, u8)]) -> Snapshot {
+    let mut regions: Vec<(u32, Vec<u8>)> = w
+        .watches()
+        .into_iter()
+        .map(|(a, n)| (a, vec![0u8; n as usize]))
+        .collect();
+    for (addr, v) in set {
+        let (base, bytes) = regions
+            .iter_mut()
+            .find(|(a, b)| (*a..*a + b.len() as u32).contains(addr))
+            .unwrap_or_else(|| panic!("{addr:x} isn't watched"));
+        bytes[(addr - *base) as usize] |= v;
+    }
+    Snapshot(regions)
+}
+
+#[test]
+fn a_game_boy_color_cart_finds_its_guide_by_platform_as_well_as_code() {
+    use slot_store::{rom_guide_key, Platform};
+    let d = tempfile::tempdir().unwrap();
+    // Link's Awakening DX and A Link to the Past share the code AZLE
+    let mut gbc = vec![0u8; 0x8000];
+    gbc[0x134..0x13f].copy_from_slice(b"ZELDA\0\0\0\0\0\0");
+    gbc[0x13f..0x143].copy_from_slice(b"AZLE");
+    gbc[0x143] = 0x80;
+    let gbc_path = d.path().join("dx.gbc");
+    std::fs::write(&gbc_path, &gbc).unwrap();
+    let mut gba = vec![0u8; 0x200];
+    gba[0xac..0xb0].copy_from_slice(b"AZLE");
+    let gba_path = d.path().join("lttp.gba");
+    std::fs::write(&gba_path, &gba).unwrap();
+    let mut dmg = vec![0u8; 0x8000];
+    dmg[0x134..0x13a].copy_from_slice(b"TETRIS");
+    let dmg_path = d.path().join("tetris.gb");
+    std::fs::write(&dmg_path, &dmg).unwrap();
+
+    let dx = rom_guide_key(Platform::Gbc, &gbc_path).expect("a key for DX");
+    assert_eq!(dx, "gbc:AZLE");
+    assert_eq!(walkthrough_for(&dx).unwrap().name, "Link's Awakening DX");
+    let lttp = rom_guide_key(Platform::Gba, &gba_path).expect("a key for the GBA game");
+    assert_eq!(walkthrough_for(&lttp).unwrap().name, "A Link to the Past");
+    // an old cart with no code in its header has no guide
+    assert_eq!(rom_guide_key(Platform::Gb, &dmg_path), None);
+    for code in ["gbc:AZ8E", "gbc:AZ7E"] {
+        assert!(walkthrough_for(code).is_some(), "{code}");
+    }
+}
+
+#[test]
+fn links_awakening_follows_the_instruments_and_keys() {
+    let w = walkthrough_for("gbc:AZLE").unwrap();
+    let m = |set: &[(u32, u8)]| gb_memory(w, set);
+    assert_eq!(w.spot(&m(&[])), Spot::NotPlaying);
+    // seen on the real game: mode 0x0B once you're up in Marin's house
+    assert_eq!(at(w, &m(&[(0xDB95, 0x0B)])), "shield");
+    assert_eq!(at(w, &m(&[(0xDB95, 0x0B), (0xDB44, 1)])), "sword");
+    // Roc's Feather in any of the twelve slots
+    let feather = [(0xDB95, 0x0B), (0xDB07, 0x0A)];
+    assert_eq!(at(w, &m(&feather)), "cello");
+    // two instruments: Richard's leaves come next, then the key he's hiding
+    let two = [(0xDB95, 0x0B), (0xDB65, 2), (0xDB66, 2)];
+    assert_eq!(at(w, &m(&two)), "leaves");
+    let handed = [(0xDB95, 0x0B), (0xDB65, 2), (0xDB66, 2), (0xDB15, 0xFF)];
+    assert_eq!(at(w, &m(&handed)), "slime-key");
+    let dug = [(0xDB95, 0x0B), (0xDB65, 2), (0xDB66, 2), (0xDB15, 6)];
+    assert_eq!(at(w, &m(&dug)), "boots");
+    assert_eq!(at(w, &m(&[(0xDB95, 0x0B), (0xDB6B, 2)])), "rod");
+    assert_eq!(w.spot(&m(&[(0xDB95, 1)])), Spot::Finished);
+}
+
+#[test]
+fn oracle_of_ages_follows_the_essences() {
+    let w = walkthrough_for("gbc:AZ8E").unwrap();
+    let m = |set: &[(u32, u8)]| gb_memory(w, set);
+    assert_eq!(w.spot(&m(&[])), Spot::NotPlaying);
+    // seen on the real game, just after the opening
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC69A, 0x04)])), "sword");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC69A, 0x20)])), "maku-tree");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC69D, 0x02)])), "graveyard-key");
+    // three essences and the Switch Hook: the Skull Dungeon is still to finish
+    let hook = [(0xC2EE, 2), (0xC6BF, 0x07), (0xC69B, 0x04)];
+    assert_eq!(at(w, &m(&hook)), "skull");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC6BF, 0x3F)])), "nayru");
+    assert_eq!(w.spot(&m(&[(0xC2EE, 2), (0xC6D2, 0x10)])), Spot::Finished);
+}
+
+#[test]
+fn oracle_of_seasons_follows_the_seasons_and_essences() {
+    let w = walkthrough_for("gbc:AZ7E").unwrap();
+    let m = |set: &[(u32, u8)]| gb_memory(w, set);
+    assert_eq!(w.spot(&m(&[])), Spot::NotPlaying);
+    assert_eq!(at(w, &m(&[(0xC2EE, 2)])), "sword");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC692, 0x20)])), "gnarled-key");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC6BB, 0x01)])), "rod");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC692, 0x80)])), "winter");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC6B0, 0x0A)])), "poison-moth");
+    assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC6BB, 0x07)])), "flippers");
+    assert_eq!(w.spot(&m(&[(0xC2EE, 2), (0xC6CF, 0x01)])), Spot::Finished);
 }

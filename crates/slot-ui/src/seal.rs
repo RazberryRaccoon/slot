@@ -3,7 +3,8 @@
 
 use slot_gfx::{Draw, TexId};
 
-use crate::cart::{label_rect, CartFace, CART_W};
+use crate::cart::{label_rect, CartFace, CART_W, GB_CART_W};
+use crate::silhouette::GbShell;
 use crate::text::{label_font, line_width};
 
 /// Across, shadow and all, on a cart at the front of the shelf.
@@ -117,11 +118,24 @@ pub fn seal_face() -> CartFace {
     }
 }
 
-/// Where the seal sits on a GBA cart drawn in `cart` (x, y, w, h), however big the cart is.
-pub fn seal_on(cart: [f32; 4]) -> [f32; 4] {
+/// The seal a cart wears: its picture, and the cart's shape (None for a GBA cart), which says
+/// where its label is.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Seal {
+    pub tex: TexId,
+    pub shell: Option<GbShell>,
+}
+
+/// Where the seal sits on a cart of this shape (None = GBA) drawn in `cart` (x, y, w, h),
+/// however big the cart is: over the label's top left corner.
+pub fn seal_on(cart: [f32; 4], shell: Option<GbShell>) -> [f32; 4] {
     let [x, y, w, h] = cart;
-    let (lx, ly, ..) = label_rect(None);
-    let s = w / CART_W as f32;
+    let (lx, ly, ..) = label_rect(shell);
+    let wide = match shell {
+        None => CART_W,
+        Some(_) => GB_CART_W,
+    };
+    let s = w / wide as f32;
     let side = SEAL_PX as f32 * s;
     [
         x + lx * w + 4.0 * s - side / 2.0,
@@ -131,8 +145,8 @@ pub fn seal_on(cart: [f32; 4]) -> [f32; 4] {
     ]
 }
 
-pub fn draw_seal(seal: TexId, cart: [f32; 4], alpha: f32, out: &mut Vec<Draw>) {
-    let [x, y, w, h] = seal_on(cart);
+pub fn draw_seal(seal: Seal, cart: [f32; 4], alpha: f32, out: &mut Vec<Draw>) {
+    let [x, y, w, h] = seal_on(cart, seal.shell);
     // at full size it's drawn pixel for pixel, which keeps the words sharp
     let (x, y) = match w == SEAL_PX as f32 {
         true => (x.round(), y.round()),
@@ -143,7 +157,7 @@ pub fn draw_seal(seal: TexId, cart: [f32; 4], alpha: f32, out: &mut Vec<Draw>) {
         y,
         w,
         h,
-        tex: seal,
+        tex: seal.tex,
         alpha,
     });
 }
@@ -169,10 +183,24 @@ mod tests {
 
     #[test]
     fn it_grows_and_shrinks_with_the_cart() {
-        let big = seal_on([100.0, 50.0, 360.0, 211.0]);
-        let small = seal_on([100.0, 50.0, 180.0, 105.5]);
+        let big = seal_on([100.0, 50.0, 360.0, 211.0], None);
+        let small = seal_on([100.0, 50.0, 180.0, 105.5], None);
         assert!((big[2] - 60.0).abs() < 0.01);
         assert!((small[2] - 30.0).abs() < 0.01);
         assert!(((big[0] - 100.0) / 2.0 - (small[0] - 100.0)).abs() < 0.01);
+    }
+
+    #[test]
+    fn on_a_game_boy_cart_it_sits_on_that_label_s_corner() {
+        use crate::cart::{GBC_LABEL_X, GBC_LABEL_Y, GB_CART_H, GB_LABEL_X, GB_LABEL_Y};
+        let cart = [0.0, 0.0, GB_CART_W as f32, GB_CART_H as f32];
+        let gb = seal_on(cart, Some(GbShell::Notched));
+        let gbc = seal_on(cart, Some(GbShell::Rounded));
+        assert!((gb[2] - SEAL_PX as f32).abs() < 0.01);
+        let corner = |r: [f32; 4]| (r[0] + r[2] / 2.0 - 4.0, r[1] + r[3] / 2.0 - 6.0);
+        let (x, y) = corner(gb);
+        assert!((x - GB_LABEL_X as f32).abs() < 0.5 && (y - GB_LABEL_Y as f32).abs() < 0.5);
+        let (x, y) = corner(gbc);
+        assert!((x - GBC_LABEL_X as f32).abs() < 0.5 && (y - GBC_LABEL_Y as f32).abs() < 0.5);
     }
 }

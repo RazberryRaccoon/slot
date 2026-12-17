@@ -4,7 +4,8 @@
 //! A guide file, line by line (`#` starts a comment line):
 //!
 //! ```text
-//! game BZME                 the GBA header codes it's for (several, split by spaces)
+//! game BZME                 the header codes it's for (several, split by spaces; Game Boy
+//!                           ones as gbc:AZLE, see `guide_key`)
 //! name The Minish Cap
 //! bytes save 0xAA40         "save.8" is the byte 8 (hex) past 0xAA40
 //! bits  f0 0xAC9C 1         "f0.14" is bit 14 (hex) of the bits from 0xAC9C
@@ -22,7 +23,8 @@
 //! ```
 //!
 //! Conditions: `a`, `!a`, `a=2`, `a>=3`, joined with `&` and `|` (`&` first). Addresses are
-//! RetroAchievements' (GBA: 0x03000000 is 0x0000, 0x02000000 is 0x8000).
+//! RetroAchievements' (GBA: 0x03000000 is 0x0000, 0x02000000 is 0x8000; Game Boy: as the
+//! console sees them, 0xC000 up for its work RAM).
 //!
 //! Where you are: the first step not done after the last one done that isn't `loose`. So a step
 //! whose mark is missing (an older save, a sequence break) can't hold you back, and one you may
@@ -41,6 +43,9 @@ const FILES: &[&str] = &[
     include_str!("../guides/golden-sun.txt"),
     include_str!("../guides/metroid-fusion.txt"),
     include_str!("../guides/metroid-zero-mission.txt"),
+    include_str!("../guides/links-awakening-dx.txt"),
+    include_str!("../guides/oracle-of-ages.txt"),
+    include_str!("../guides/oracle-of-seasons.txt"),
 ];
 
 /// Bytes of the running game's memory, read together.
@@ -340,7 +345,31 @@ pub fn walkthroughs() -> &'static [Walkthrough] {
     })
 }
 
-/// The guide for a GBA game, by the code in its header, so a renamed or patched ROM still has it.
+/// What a game's guide is filed under: the code in its header, so a renamed or patched ROM still
+/// has it. Game Boy games get "gbc:" in front, because codes repeat across systems: Link's
+/// Awakening DX and A Link to the Past are both AZLE.
+pub fn guide_key(platform: crate::Platform, code: &str) -> Option<String> {
+    if code.is_empty() {
+        return None;
+    }
+    match platform {
+        crate::Platform::Gba => Some(code.to_string()),
+        crate::Platform::Gb | crate::Platform::Gbc => Some(format!("gbc:{code}")),
+        _ => None,
+    }
+}
+
+/// The guide key read straight from a ROM's header.
+pub fn rom_guide_key(platform: crate::Platform, rom: &Path) -> Option<String> {
+    let code = match platform {
+        crate::Platform::Gba => crate::header_code(rom)?,
+        crate::Platform::Gb | crate::Platform::Gbc => crate::gb::cached_header(rom)?.code,
+        _ => return None,
+    };
+    guide_key(platform, &code)
+}
+
+/// The guide for a game, by its guide key (see [`guide_key`]).
 pub fn walkthrough_for(code: &str) -> Option<&'static Walkthrough> {
     walkthroughs()
         .iter()
