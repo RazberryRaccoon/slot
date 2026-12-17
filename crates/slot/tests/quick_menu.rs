@@ -243,6 +243,7 @@ fn up_and_down_move_the_bar_and_wrap_at_the_ends() {
         QuickRow::Game,
         QuickRow::Controls,
         QuickRow::Screen,
+        QuickRow::Sound,
         QuickRow::Network,
         QuickRow::System,
         QuickRow::General,
@@ -606,9 +607,10 @@ fn select_start_on_about_still_restarts() {
 }
 
 #[test]
-fn tools_sits_between_screen_and_system() {
+fn sound_and_tools_sit_between_screen_and_system() {
     let at = |row| QuickRow::MAIN.iter().position(|r| *r == row);
-    assert_eq!(at(QuickRow::Network), at(QuickRow::Screen).map(|i| i + 1));
+    assert_eq!(at(QuickRow::Sound), at(QuickRow::Screen).map(|i| i + 1));
+    assert_eq!(at(QuickRow::Network), at(QuickRow::Sound).map(|i| i + 1));
     assert_eq!(at(QuickRow::System), at(QuickRow::Network).map(|i| i + 1));
     assert_eq!(QuickRow::Network.label(), "Tools");
     assert_eq!(QuickRow::General.label(), "Shelf");

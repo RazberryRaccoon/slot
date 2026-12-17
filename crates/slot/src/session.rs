@@ -11,7 +11,7 @@ pub const RUMBLE_MIN_MS: Millis = 100;
 pub const RUMBLE_MAX_MS: Millis = 150;
 
 use crate::app::{App, Phase};
-use crate::audio::{opened_sink, AudioSink, Ring, Sfx};
+use crate::audio::{opened_sink, AudioSink, MenuMusic, Ring, Sfx, UiSounds};
 use crate::core::{open_core, Opened};
 use crate::emu::{CoreState, EmuHandle, Speed};
 use crate::frames::FrameRef;
@@ -42,6 +42,8 @@ pub struct Session {
     fixed_present: bool,
     sunlight_sent: Option<u8>,
     buzz_ends: Option<Instant>,
+    ui_sounds: UiSounds,
+    music: MenuMusic,
 }
 
 impl Session {
@@ -50,6 +52,7 @@ impl Session {
     }
 
     pub fn boot_with(root: PathBuf, sink: Box<dyn AudioSink>) -> Self {
+        let music = MenuMusic::new(root.clone(), sink.ring().bed());
         let mut session = Session {
             app: App::boot(&root),
             root,
@@ -72,6 +75,8 @@ impl Session {
             fixed_present: false,
             sunlight_sent: None,
             buzz_ends: None,
+            ui_sounds: UiSounds::default(),
+            music,
         };
         // A game left running comes straight back. Its core loads on its own thread, so start it
         // now and let the card read overlap the rest of the boot. Waiting for the first update
@@ -91,6 +96,27 @@ impl Session {
         let mut samples = sfx.render(rate);
         crate::audio::volume::apply(&mut samples, self.app.output_volume());
         ring.mix(&samples);
+    }
+
+    fn play_ui_sound(&mut self) {
+        let Some(sound) = self.app.take_ui_sound() else {
+            return;
+        };
+        let (pack, loud) = self.app.ui_sounds();
+        let ring = self.sink.ring();
+        let gain = loud * crate::audio::volume::gain(self.app.output_volume());
+        if let Some(samples) = self.ui_sounds.render(sound, pack, ring.sample_rate(), gain) {
+            ring.mix(&samples);
+        }
+    }
+
+    fn sync_music(&mut self) {
+        // songs are mastered as loud as they'll go; games aren't
+        const SIT_BACK: f32 = 0.5;
+        let master = crate::audio::volume::gain(self.app.output_volume());
+        let gain = self.app.music_gain() * master * SIT_BACK;
+        let rate = self.sink.ring().sample_rate();
+        self.music.sync(self.app.music_pick(), rate, gain);
     }
 
     fn play_print_cue(&mut self, cue: Cue) {
@@ -417,6 +443,8 @@ impl Session {
         if let Some(sfx) = self.app.take_sfx() {
             self.play_sfx(sfx);
         }
+        self.play_ui_sound();
+        self.sync_music();
         for cue in self.app.take_print_cues() {
             self.play_print_cue(cue);
         }

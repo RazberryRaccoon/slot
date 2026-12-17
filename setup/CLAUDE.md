@@ -74,6 +74,7 @@ Saves/hltb.txt  Saves/gameinfo.txt  Saves/play_log.txt
 Saves/RetroAchievements/              account.txt (token), hashes.txt, cache/, unlocks.txt,
                                       badges/ (icons), times.txt, measured.txt
 Collections/<name>.txt  Collections/order.txt
+Music/*.mp3  Music/*.wav               menu music (optional)
 Wallpapers/  Wallpapers/Collections/<collection name>.png
 Guides/<SYS>/<rom name>.pdf           game guides/manuals (optional)
 System/                               slot itself (this fork)

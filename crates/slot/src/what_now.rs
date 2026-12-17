@@ -370,3 +370,10 @@ pub struct Page {
     pub dirty: bool,
     pub face: Option<(TexId, u32, u32)>,
 }
+
+impl Page {
+    /// Which level is picked and how far down its text is.
+    pub fn cursor(&self) -> (usize, usize) {
+        (self.selected, self.top)
+    }
+}

@@ -1234,3 +1234,33 @@ fn the_fallback_nickname_is_dimmer_than_a_stored_one() {
         "fallback {fallback} vs stored {stored}"
     );
 }
+
+#[test]
+fn the_sound_page_names_the_song_that_plays() {
+    let Ok(surface) = HeadlessSurface::new() else {
+        return;
+    };
+    let Ok(mut c) = Compositor::new(&surface) else {
+        return;
+    };
+    let d = tmp_root_with_carts(&["Emerald", "Fusion"]);
+    clocked(d.path());
+    let mut f = Frontend::boot(Box::new(SimPlatform::at(d.path().to_path_buf())));
+    f.upload_faces(&mut c);
+    let mut input = Script(VecDeque::new());
+    for name in ["Lon Lon Ranch.mp3", "An Evening In Vermilion City.mp3"] {
+        std::fs::write(d.path().join("Music").join(name), b"x").unwrap();
+    }
+    tap(&mut f, &mut input, Btn::Menu);
+    for _ in 0..QuickRow::Sound.position(&[]) {
+        tap(&mut f, &mut input, Btn::Down);
+    }
+    composed(&mut f, &mut c, "sound-row");
+    tap(&mut f, &mut input, Btn::A);
+    let shuffle = composed(&mut f, &mut c, "sound-shuffle");
+    tap(&mut f, &mut input, Btn::Right);
+    let long = composed(&mut f, &mut c, "sound-long-name");
+    assert_ne!(shuffle, long, "the row shows the new song at once");
+    tap(&mut f, &mut input, Btn::Right);
+    assert_ne!(long, composed(&mut f, &mut c, "sound-song"));
+}

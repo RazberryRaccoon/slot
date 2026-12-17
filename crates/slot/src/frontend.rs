@@ -77,6 +77,7 @@ pub struct Frontend {
     quick_network: QuickClock,
     quick_romm: [QuickClock; 4],
     quick_kid_shelf: QuickClock,
+    quick_music: QuickClock,
     quick_nickname: QuickClock,
     invite: InviteSync,
     networks: crate::network_faces::NetworkSync,
@@ -681,6 +682,7 @@ impl Frontend {
             quick_network: QuickClock::default(),
             quick_romm: Default::default(),
             quick_kid_shelf: Default::default(),
+            quick_music: Default::default(),
             quick_nickname: Default::default(),
             invite: Default::default(),
             networks: Default::default(),
@@ -1343,6 +1345,7 @@ impl Frontend {
         sync_quick_clock(self.session.app_mut(), compositor, &mut self.quick_clock);
         sync_quick_network(self.session.app_mut(), compositor, &mut self.quick_network);
         sync_quick_romm(self.session.app_mut(), compositor, &mut self.quick_romm);
+        sync_quick_music(self.session.app_mut(), compositor, &mut self.quick_music);
         sync_quick_kid_shelf(
             self.session.app_mut(),
             compositor,
@@ -2569,6 +2572,29 @@ fn sync_quick_network(app: &mut App, compositor: &mut Compositor, state: &mut Qu
     let lit = upload(compositor, &mut state.lit, lit);
     app.set_quick_network_faces((dim, dim_size.0, dim_size.1), (lit, lit_size.0, lit_size.1));
     state.shown = text;
+}
+
+/// The Menu Music row's value. Read only on its own page: it looks in the Music folder.
+fn sync_quick_music(app: &mut App, compositor: &mut Compositor, state: &mut QuickClock) {
+    if app.quick_menu().map(|r| r.page()[0]) != Some(QuickRow::SOUND[0]) {
+        state.shown.clear();
+        return;
+    }
+    let key = format!("{:?}", app.music_pick());
+    if key == state.shown {
+        return;
+    }
+    let songs = app.root().map(slot_store::songs).unwrap_or_default();
+    let text = app.music_text(songs.len());
+    let (dim, lit) = (
+        quick_value_face(&text, false),
+        quick_value_face(&text, true),
+    );
+    let (dim_size, lit_size) = ((dim.w, dim.h), (lit.w, lit.h));
+    let dim = upload(compositor, &mut state.dim, dim);
+    let lit = upload(compositor, &mut state.lit, lit);
+    app.set_quick_music_faces((dim, dim_size.0, dim_size.1), (lit, lit_size.0, lit_size.1));
+    state.shown = key;
 }
 
 fn sync_quick_kid_shelf(app: &mut App, compositor: &mut Compositor, state: &mut QuickClock) {

@@ -1,4 +1,5 @@
 mod alsa;
+mod bed;
 #[cfg(feature = "host")]
 mod host;
 mod jack;
@@ -7,11 +8,14 @@ mod ring;
 mod sfx;
 mod silence;
 mod sink;
+mod song;
 mod stub;
+mod ui_sounds;
 mod usb;
 pub mod volume;
 
 pub use alsa::AlsaSink;
+pub use bed::{Bed, MenuMusic};
 #[cfg(feature = "host")]
 pub use host::HostAudio;
 pub use jack::{follows_jack, Jack, RouteWatch};
@@ -21,6 +25,7 @@ pub use sfx::Sfx;
 pub use silence::Silence;
 pub use sink::{AudioError, AudioSink};
 pub use stub::StubSink;
+pub use ui_sounds::{synth, UiSound, UiSounds};
 pub use usb::devices;
 
 pub const OUTPUT_HZ: u32 = 48_000;

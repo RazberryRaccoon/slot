@@ -152,10 +152,16 @@ pub enum QuickRow {
     BatteryDisplay,
     StartShelf,
     System,
+    /// Menu music and button sounds.
+    Sound,
+    MenuMusic,
+    MusicVolume,
+    ButtonSounds,
+    ButtonVolume,
 }
 
 impl QuickRow {
-    pub const ALL: [QuickRow; 139 + cfg!(feature = "nds") as usize] = [
+    pub const ALL: [QuickRow; 144 + cfg!(feature = "nds") as usize] = [
         QuickRow::FastForward,
         QuickRow::FastForwardSound,
         QuickRow::Screen,
@@ -297,15 +303,28 @@ impl QuickRow {
         QuickRow::BatteryDisplay,
         QuickRow::StartShelf,
         QuickRow::System,
+        QuickRow::Sound,
+        QuickRow::MenuMusic,
+        QuickRow::MusicVolume,
+        QuickRow::ButtonSounds,
+        QuickRow::ButtonVolume,
     ];
 
-    pub const MAIN: [QuickRow; 6] = [
+    pub const MAIN: [QuickRow; 7] = [
         QuickRow::General,
         QuickRow::Game,
         QuickRow::Controls,
         QuickRow::Screen,
+        QuickRow::Sound,
         QuickRow::Network,
         QuickRow::System,
+    ];
+
+    pub const SOUND: [QuickRow; 4] = [
+        QuickRow::MenuMusic,
+        QuickRow::MusicVolume,
+        QuickRow::ButtonSounds,
+        QuickRow::ButtonVolume,
     ];
 
     pub const GENERAL: [QuickRow; 9] = [
@@ -571,6 +590,10 @@ impl QuickRow {
             | QuickRow::CheckUpdates
             | QuickRow::About
             | QuickRow::Nickname => &QuickRow::SYSTEM,
+            QuickRow::MenuMusic
+            | QuickRow::MusicVolume
+            | QuickRow::ButtonSounds
+            | QuickRow::ButtonVolume => &QuickRow::SOUND,
             QuickRow::WifiPower | QuickRow::Networks => &QuickRow::WIFI,
             QuickRow::FetchArt | QuickRow::Romm | QuickRow::Server => &QuickRow::NETWORK,
             #[cfg(feature = "nds")]
@@ -631,6 +654,7 @@ impl QuickRow {
             QuickRow::ScSave => Some(QuickRow::Shortcuts),
             QuickRow::Theme => Some(QuickRow::General),
             QuickRow::Wifi => Some(QuickRow::System),
+            QuickRow::MenuMusic => Some(QuickRow::Sound),
             QuickRow::Server => Some(QuickRow::Network),
             QuickRow::RommProtocol => Some(QuickRow::Romm),
             QuickRow::WifiPower => Some(QuickRow::Wifi),
@@ -673,6 +697,7 @@ impl QuickRow {
             QuickRow::Shortcuts => Some(QuickRow::SHORTCUTS[0]),
             QuickRow::General => Some(QuickRow::GENERAL[0]),
             QuickRow::System => Some(QuickRow::SYSTEM[0]),
+            QuickRow::Sound => Some(QuickRow::SOUND[0]),
             QuickRow::Network => Some(QuickRow::NETWORK[0]),
             QuickRow::Romm => Some(QuickRow::ROMM[0]),
             QuickRow::Wifi => Some(QuickRow::WIFI[0]),
@@ -727,6 +752,11 @@ impl QuickRow {
             QuickRow::ResumeInsert => "Resume on Insert",
             QuickRow::ResumePowerOn => "Resume on Power On",
             QuickRow::Hints => "What Now? Hints",
+            QuickRow::Sound => "Sound",
+            QuickRow::MenuMusic => "Menu Music",
+            QuickRow::MusicVolume => "Music Volume",
+            QuickRow::ButtonSounds => "Button Sounds",
+            QuickRow::ButtonVolume => "Button Volume",
             QuickRow::Rewind => "Rewind",
             QuickRow::GbPalette => "Palette",
             QuickRow::Theme => "Theme",
@@ -867,6 +897,7 @@ impl QuickRow {
                 | QuickRow::PlayGameplay
                 | QuickRow::General
                 | QuickRow::System
+                | QuickRow::Sound
                 | QuickRow::Controls
                 | QuickRow::ControlsShelf
                 | QuickRow::ControlsCollections
@@ -1029,10 +1060,18 @@ pub enum QuickValue {
     GbcShelf,
     GbShelf,
     HintReady,
+    Wood,
+    Felt,
+    Kalimba,
+    Bubble,
+    Chip,
+    Quiet,
+    Normal,
+    Loud,
 }
 
 impl QuickValue {
-    pub const ALL: [QuickValue; 64] = [
+    pub const ALL: [QuickValue; 72] = [
         QuickValue::Speed1_5,
         QuickValue::Speed2,
         QuickValue::Speed3,
@@ -1097,6 +1136,14 @@ impl QuickValue {
         QuickValue::GbcShelf,
         QuickValue::GbShelf,
         QuickValue::HintReady,
+        QuickValue::Wood,
+        QuickValue::Felt,
+        QuickValue::Kalimba,
+        QuickValue::Bubble,
+        QuickValue::Chip,
+        QuickValue::Quiet,
+        QuickValue::Normal,
+        QuickValue::Loud,
     ];
 
     pub const LEVELS: [QuickValue; 16] = [
@@ -1163,6 +1210,14 @@ impl QuickValue {
             QuickValue::GbcShelf => "GBC",
             QuickValue::GbShelf => "GB",
             QuickValue::HintReady => "A hint is ready",
+            QuickValue::Wood => "Wood",
+            QuickValue::Felt => "Felt",
+            QuickValue::Kalimba => "Kalimba",
+            QuickValue::Bubble => "Bubble",
+            QuickValue::Chip => "Chip",
+            QuickValue::Quiet => "Quiet",
+            QuickValue::Normal => "Normal",
+            QuickValue::Loud => "Loud",
             QuickValue::Low => "25%",
             QuickValue::Medium => "45%",
             QuickValue::High => "65%",
@@ -1778,6 +1833,7 @@ pub struct QuickMenu<'a> {
     pub networks: Option<[(TexId, u32, u32); 2]>,
     pub romm: [Option<[(TexId, u32, u32); 2]>; 4],
     pub kid_shelf: Option<[(TexId, u32, u32); 2]>,
+    pub music: Option<[(TexId, u32, u32); 2]>,
     pub nickname: Option<[(TexId, u32, u32); 2]>,
     pub faces: Option<&'a QuickMenuFaces>,
     pub ground: Option<MenuGround>,
@@ -1866,6 +1922,7 @@ impl QuickMenu<'_> {
                 QuickRow::RommPort => self.romm[2].map(|c| c[lit as usize]),
                 QuickRow::RommStatus => self.romm[3].map(|c| c[lit as usize]),
                 QuickRow::KidShelf => self.kid_shelf.map(|c| c[lit as usize]),
+                QuickRow::MenuMusic => self.music.map(|c| c[lit as usize]),
                 QuickRow::Nickname => self.nickname.map(|c| c[lit as usize]),
                 QuickRow::Palette | QuickRow::GbPalette => self.palette.map(|c| c[lit as usize]),
                 QuickRow::GbaBezel => self.gba_bezel.map(|c| c[lit as usize]),

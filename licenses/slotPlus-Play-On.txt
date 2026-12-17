@@ -1,0 +1,6 @@
+The menu music's decoder (crates/slot/src/audio/song.rs) comes from Play-On, the music cart of
+slotPlus by nelynes, https://github.com/nelynes/slotPlus, which like slot is licensed under the
+GNU General Public License version 3 (see LICENSE). It was cut down for this fork in
+December 2026: no tags, no seeking, and the output rate is the caller's.
+
+It uses Symphonia (MPL-2.0, see symphonia-MPL-2.0.txt) to decode music.

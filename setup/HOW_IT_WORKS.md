@@ -231,6 +231,26 @@ How it works:
   started. On a start without a save state, slot used to ask too early. `memory_map` in `emu.rs`
   now makes it finish starting first. The same memory is used for RetroAchievements.
 
+## 9. Menu music and button sounds
+
+Both live in **Settings > Sound**.
+
+**Menu music.** Put `.mp3` or `.wav` files in the card's `Music` folder (no subfolders). *Menu Music*
+goes Off / Shuffle / each song by name. Shuffle plays every song once before any repeats, and is the
+default: with an empty folder it says "No Songs" and stays silent. Music plays on the shelf and in the
+shelf's menus. It fades out when a cart goes in, when the lid shuts and after five minutes without a
+button press (to save the battery), and picks up where it left off. A file that won't play is skipped
+and named in the log. No Wi-Fi is involved.
+Code: `audio/song.rs` decodes one file, `audio/bed.rs` runs the thread (about a second ahead) and mixes
+the music under everything else in `Ring::fill`, `App::music_gain` decides when it should be heard.
+
+**Button sounds.** *Button Sounds* goes Off / Classic / Wood / Felt / Kalimba / Bubble / Chip. They are
+made by the code in `audio/ui_sounds.rs`, not recordings. No page asks for a sound: `App::apply` looks
+at the screen before and after each press (`ui_mark.rs`) and what changed decides the sound: a step, a
+letter jump, another shelf, a cart turned, a page opened or closed, a setting changed. A press that does
+nothing is silent, and so are a running game's buttons. Both have their own volume (Quiet / Normal /
+Loud) on top of the console's.
+
 ## Card files at a glance (this fork's)
 | File | Made by | Holds |
 |---|---|---|

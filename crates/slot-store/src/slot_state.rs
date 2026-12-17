@@ -1,3 +1,4 @@
+use crate::sound::{Loudness, MusicPick, SoundPack};
 use std::path::{Path, PathBuf};
 
 use crate::atomic::atomic_write;
@@ -509,6 +510,10 @@ pub struct SlotState {
     pub resume_power_on: bool,
     /// The "What now?" hints in the pause menu.
     pub what_now: bool,
+    pub ui_sounds: SoundPack,
+    pub ui_volume: Loudness,
+    pub menu_music: MusicPick,
+    pub music_volume: Loudness,
     pub rewind: bool,
     pub gb_palettes: bool,
     pub gb_palette: GbPalette,
@@ -700,6 +705,10 @@ impl Default for SlotState {
             resume_insert: true,
             resume_power_on: true,
             what_now: true,
+            ui_sounds: SoundPack::default(),
+            ui_volume: Loudness::default(),
+            menu_music: MusicPick::default(),
+            music_volume: Loudness::default(),
             rewind: true,
             gb_palettes: false,
             gb_palette: GbPalette::DEFAULT,
@@ -851,6 +860,10 @@ pub fn write_slot_state(root: &Path, s: &SlotState) -> std::io::Result<()> {
     text.push_str(&format!("resume_insert={}\n", s.resume_insert as u8));
     text.push_str(&format!("resume_power_on={}\n", s.resume_power_on as u8));
     text.push_str(&format!("what_now={}\n", s.what_now as u8));
+    text.push_str(&format!("ui_sounds={}\n", s.ui_sounds.key()));
+    text.push_str(&format!("ui_volume={}\n", s.ui_volume.key()));
+    text.push_str(&format!("menu_music={}\n", s.menu_music.key()));
+    text.push_str(&format!("music_volume={}\n", s.music_volume.key()));
     if let Some(min) = s.lid_off_min {
         text.push_str(&format!("lid_off_min={min}\n"));
     }
@@ -945,6 +958,10 @@ fn parse(text: &str) -> Option<SlotState> {
     let mut resume_insert = None;
     let mut resume_power_on = None;
     let mut what_now = None;
+    let mut ui_sounds = None;
+    let mut ui_volume = None;
+    let mut menu_music = None;
+    let mut music_volume = None;
     let mut wallpapers_given = None;
     let mut rewind = None;
     let mut gb_palettes = None;
@@ -1017,6 +1034,10 @@ fn parse(text: &str) -> Option<SlotState> {
             "resume_insert" => resume_insert = flag(value),
             "resume_power_on" => resume_power_on = flag(value),
             "what_now" => what_now = flag(value),
+            "ui_sounds" => ui_sounds = SoundPack::parse(value),
+            "ui_volume" => ui_volume = Loudness::parse(value),
+            "menu_music" => menu_music = Some(MusicPick::parse(value)),
+            "music_volume" => music_volume = Loudness::parse(value),
             "wallpapers_given" => wallpapers_given = flag(value),
             "rewind" => rewind = flag(value),
             "gb_palettes" => gb_palettes = flag(value),
@@ -1099,6 +1120,10 @@ fn parse(text: &str) -> Option<SlotState> {
             .or(auto_load.map(|(insert, _)| insert))
             .unwrap_or(fallback.resume_insert),
         what_now: what_now.unwrap_or(fallback.what_now),
+        ui_sounds: ui_sounds.unwrap_or(fallback.ui_sounds),
+        ui_volume: ui_volume.unwrap_or(fallback.ui_volume),
+        menu_music: menu_music.unwrap_or(fallback.menu_music),
+        music_volume: music_volume.unwrap_or(fallback.music_volume),
         resume_power_on: resume_power_on
             .or(auto_load.map(|(_, power_on)| power_on))
             .unwrap_or(fallback.resume_power_on),

@@ -34,6 +34,7 @@ pub struct Ring {
     consuming: AtomicBool,
     priming: AtomicBool,
     awake: AtomicBool,
+    bed: std::sync::Arc<super::Bed>,
 }
 
 impl Ring {
@@ -60,6 +61,7 @@ impl Ring {
             consuming: AtomicBool::new(true),
             priming: AtomicBool::new(false),
             awake: AtomicBool::new(false),
+            bed: Default::default(),
         }
     }
 
@@ -185,6 +187,12 @@ impl Ring {
         if self.muted() {
             out.fill(0);
         }
+        self.bed.mix_into(out, self.sample_rate());
+    }
+
+    /// The menu music's place in the output. Emptying the ring or muting a game leaves it be.
+    pub fn bed(&self) -> std::sync::Arc<super::Bed> {
+        self.bed.clone()
     }
 
     pub fn queued_frames(&self) -> usize {

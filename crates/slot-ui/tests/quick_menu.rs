@@ -82,7 +82,7 @@ fn the_fast_forward_row_offers_off_a_slow_speed_and_the_four_ceilings() {
 fn the_rows_run_in_the_order_the_user_chose() {
     assert_eq!(
         QuickRow::MAIN.map(QuickRow::label),
-        ["Shelf", "Gameplay", "Controls", "Screen", "Tools", "System"]
+        ["Shelf", "Gameplay", "Controls", "Screen", "Sound", "Tools", "System"]
     );
     assert_eq!(
         QuickRow::GENERAL.map(QuickRow::label),
@@ -96,6 +96,15 @@ fn the_rows_run_in_the_order_the_user_chose() {
             "Game Titles",
             "Kid Mode",
             "Kid Shelf"
+        ]
+    );
+    assert_eq!(
+        QuickRow::SOUND.map(QuickRow::label),
+        [
+            "Menu Music",
+            "Music Volume",
+            "Button Sounds",
+            "Button Volume"
         ]
     );
     assert_eq!(
@@ -225,7 +234,8 @@ fn the_rows_run_in_the_order_the_user_chose() {
             QuickRow::RommPort,
             QuickRow::RommPair,
             QuickRow::RommDisconnect,
-            QuickRow::System
+            QuickRow::System,
+            QuickRow::Sound
         ]
     );
     for page in [
@@ -335,6 +345,14 @@ fn the_values_read_as_the_menu_prints_them() {
             "GBC",
             "GB",
             "A hint is ready",
+            "Wood",
+            "Felt",
+            "Kalimba",
+            "Bubble",
+            "Chip",
+            "Quiet",
+            "Normal",
+            "Loud",
         ]
     );
     assert_eq!(QuickValue::flag(true), QuickValue::On);
@@ -781,7 +799,7 @@ fn server_sits_first_on_the_tools_page() {
     assert_eq!(QuickRow::Network.child(), Some(QuickRow::Server));
     assert!(!QuickRow::MAIN.contains(&QuickRow::Server));
     assert_eq!(QuickRow::Server.parent(), Some(QuickRow::Network));
-    assert_eq!(QuickRow::MAIN.len(), 6);
+    assert_eq!(QuickRow::MAIN.len(), 7);
     assert_eq!(QuickRow::NETWORK.len(), tools_labels().len());
     assert_eq!(QuickRow::Server.label(), "Gamebit");
     assert!(QuickRow::Server.opens());

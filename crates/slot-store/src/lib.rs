@@ -28,6 +28,7 @@ mod ring;
 mod scan;
 mod shots;
 mod slot_state;
+mod sound;
 mod stamp;
 mod walkthrough;
 mod zone;
@@ -80,6 +81,7 @@ pub use slot_state::{
     CONTRAST_MAX, DIM_MAX, FF_SPEEDS, FF_SPEED_DEFAULT, KID_SHELF_ALL, LID_OFF_MIN, RECENTS_MAX,
     SATURATION_MAX, SUNLIGHT_MAX, VOLUME_MAX,
 };
+pub use sound::{song_path, songs, Loudness, MusicPick, SoundPack, MUSIC_DIR};
 pub use stamp::{
     civil_from_days, days_from_civil, days_in_month, format_stamp, parse_stamp, stamp_now,
 };

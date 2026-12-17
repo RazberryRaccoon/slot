@@ -52,6 +52,7 @@ pub const DIRS: &[&str] = &[
     #[cfg(feature = "nds")]
     "States/NDS",
     "System",
+    "Music",
     "Wallpapers",
 ];
 

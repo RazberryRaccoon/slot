@@ -8,10 +8,10 @@ use slot_power::{Battery, Charge, LedState, LidPolicy, Power, RepairResult};
 use slot_retro::LinkChannel;
 use slot_store::{
     format_stamp, parse_stamp, read_slot_state, scan, write_slot_state, BatteryDisplay, BezelPick,
-    Blending, Cart, Collection, Core, GbColors, KidMode, Platform, Recent, Scale, Shader,
-    ShelfMode, ShotDir, ShotEntry, SlotState, StartShelf, StateEntry, StateRing, Stretch,
-    WallpaperPick, WallpaperTint, BLUE_LIGHT_MAX, BRIGHTNESS_MAX, CONTRAST_MAX, DIM_MAX, FF_SPEEDS,
-    RING_MAX, SATURATION_MAX, SUNLIGHT_MAX, VOLUME_MAX,
+    Blending, Cart, Collection, Core, GbColors, KidMode, Loudness, MusicPick, Platform, Recent,
+    Scale, Shader, ShelfMode, ShotDir, ShotEntry, SlotState, SoundPack, StartShelf, StateEntry,
+    StateRing, Stretch, WallpaperPick, WallpaperTint, BLUE_LIGHT_MAX, BRIGHTNESS_MAX, CONTRAST_MAX,
+    DIM_MAX, FF_SPEEDS, RING_MAX, SATURATION_MAX, SUNLIGHT_MAX, VOLUME_MAX,
 };
 use slot_ui::{
     board_from_shaped, draw_empty_slot, draw_footer, draw_ground, draw_sticker, ease, footer_ink,
@@ -24,7 +24,7 @@ use slot_ui::{
 
 use crate::art::jobs::{no_art_jobs, ArtEvent, ArtJob, ArtJobs};
 use crate::art::make::Kind as ArtKind;
-use crate::audio::Sfx;
+use crate::audio::{Sfx, UiSound};
 use crate::ble::{Ble, BleWant, Heard};
 use crate::core_picker::{Chip, CorePicker, Outcome, Press};
 use crate::fetch_art::{
@@ -576,6 +576,20 @@ pub struct UpdateScene {
     pub logo_ground: [f32; 4],
 }
 
+/// The menu music rests after this long without a press, to save the battery.
+const MUSIC_REST_MS: Millis = 5 * 60 * 1000;
+
+/// The longest song name the Menu Music row shows whole.
+const SONG_CHARS: usize = 24;
+
+fn loudness_value(l: Loudness) -> QuickValue {
+    match l {
+        Loudness::Low => QuickValue::Quiet,
+        Loudness::Medium => QuickValue::Normal,
+        Loudness::High => QuickValue::Loud,
+    }
+}
+
 pub fn update_cart() -> Cart {
     shelled([0x7b, 0x3f, 0xe4], slot_store::ShellFinish::Clear)
 }
@@ -786,6 +800,9 @@ pub struct App {
     video_mode: VideoMode,
     link: Option<LinkSession>,
     sfx: Option<Sfx>,
+    ui_sound: Option<UiSound>,
+    /// When a button was last pressed: the menu music rests when nobody is there.
+    pressed_at: Millis,
     polaroids: Option<Polaroids>,
     pending: Option<(PendingUndo, Millis)>,
     legend_faces: Vec<TexId>,
@@ -799,6 +816,7 @@ pub struct App {
     quick_network_faces: Option<[(TexId, u32, u32); 2]>,
     quick_romm_faces: [Option<[(TexId, u32, u32); 2]>; 4],
     quick_kid_shelf_faces: Option<[(TexId, u32, u32); 2]>,
+    quick_music_faces: Option<[(TexId, u32, u32); 2]>,
     quick_nickname_faces: Option<[(TexId, u32, u32); 2]>,
     kid_faces: Vec<(TexId, u32, u32)>,
     kid_prompt: Option<KidMode>,
@@ -1347,6 +1365,8 @@ impl App {
             video_mode: VideoMode::default(),
             link: None,
             sfx: None,
+            ui_sound: None,
+            pressed_at: 0,
             polaroids: None,
             pending: None,
             legend_faces: Vec::new(),
@@ -1360,6 +1380,7 @@ impl App {
             quick_network_faces: None,
             quick_romm_faces: [None; 4],
             quick_kid_shelf_faces: None,
+            quick_music_faces: None,
             quick_nickname_faces: None,
             kid_faces: Vec::new(),
             kid_prompt: None,
@@ -3042,6 +3063,17 @@ impl App {
             QuickRow::ResumeInsert => Some(QuickValue::flag(self.state.resume_insert)),
             QuickRow::ResumePowerOn => Some(QuickValue::flag(self.state.resume_power_on)),
             QuickRow::Hints => Some(QuickValue::flag(self.state.what_now)),
+            QuickRow::ButtonSounds => Some(match self.state.ui_sounds {
+                SoundPack::Off => QuickValue::Off,
+                SoundPack::Classic => QuickValue::Classic,
+                SoundPack::Wood => QuickValue::Wood,
+                SoundPack::Felt => QuickValue::Felt,
+                SoundPack::Kalimba => QuickValue::Kalimba,
+                SoundPack::Bubble => QuickValue::Bubble,
+                SoundPack::Chip => QuickValue::Chip,
+            }),
+            QuickRow::ButtonVolume => Some(loudness_value(self.state.ui_volume)),
+            QuickRow::MusicVolume => Some(loudness_value(self.state.music_volume)),
             QuickRow::WhatNow => self.hint_ready().then_some(QuickValue::HintReady),
             QuickRow::Rewind => Some(QuickValue::flag(self.state.rewind)),
             QuickRow::Recents => Some(if self.state.show_recents {
@@ -3116,6 +3148,8 @@ impl App {
             | QuickRow::Screen
             | QuickRow::Game
             | QuickRow::Wallpaper
+            | QuickRow::Sound
+            | QuickRow::MenuMusic
             | QuickRow::Resume
             | QuickRow::UndoSave
             | QuickRow::UndoLoad
@@ -3209,6 +3243,29 @@ impl App {
 
     pub fn set_quick_romm_faces(&mut self, faces: [Option<[(TexId, u32, u32); 2]>; 4]) {
         self.quick_romm_faces = faces;
+    }
+
+    pub fn set_quick_music_faces(&mut self, dim: (TexId, u32, u32), lit: (TexId, u32, u32)) {
+        self.quick_music_faces = Some([dim, lit]);
+    }
+
+    /// What the Menu Music row says: Off, Shuffle, or the song.
+    pub fn music_text(&self, songs: usize) -> String {
+        match &self.state.menu_music {
+            MusicPick::Off => "Off".to_string(),
+            _ if songs == 0 => "No Songs".to_string(),
+            MusicPick::Shuffle => "Shuffle".to_string(),
+            MusicPick::Song(name) => {
+                let name = name.rsplit_once('.').map_or(&name[..], |(stem, _)| stem);
+                match name.chars().count() > SONG_CHARS {
+                    true => {
+                        let cut: String = name.chars().take(SONG_CHARS - 3).collect();
+                        format!("{}...", cut.trim_end())
+                    }
+                    false => name.to_string(),
+                }
+            }
+        }
     }
 
     pub fn set_quick_kid_shelf_faces(&mut self, dim: (TexId, u32, u32), lit: (TexId, u32, u32)) {
@@ -6174,6 +6231,156 @@ impl App {
     }
 
     pub fn apply(&mut self, action: Action) {
+        // a button let go changes nothing, and the volume keys are heard as they are
+        if matches!(
+            action,
+            Action::GbaUp(_)
+                | Action::VolumeUp
+                | Action::VolumeDown
+                | Action::MuteToggle
+                | Action::BrightnessUp
+                | Action::BrightnessDown
+                | Action::LidClose
+        ) {
+            return self.act_on(action);
+        }
+        self.pressed_at = self.now();
+        let before = self.ui_mark();
+        self.act_on(action);
+        if let Some(sound) = crate::ui_mark::earned(&before, &self.ui_mark(), action) {
+            self.ui_sound = Some(sound);
+        }
+    }
+
+    fn ui_mark(&self) -> crate::ui_mark::UiMark {
+        let menu = |row: QuickRow| row.page()[0].index();
+        let quiet = match self.phase {
+            Phase::Playing { .. } => self.in_game_menu.is_some() || self.game_menu.is_some(),
+            Phase::Inserting { .. } | Phase::Ejecting { .. } | Phase::Doze { .. } => false,
+            _ => !self.shutting_down(),
+        };
+        if !quiet {
+            return crate::ui_mark::UiMark {
+                place: String::new(),
+                cursor: String::new(),
+                shelf: 0,
+                cart: 0,
+                carts: 0,
+                turned: false,
+                settings: String::new(),
+                quiet,
+            };
+        }
+        let plain = self.plain_shelf();
+        let place = match (&self.phase, self.in_game_menu) {
+            _ if plain
+                && self.server.is_none()
+                && self.report.is_none()
+                && self.update.is_none() =>
+            {
+                "shelf".to_string()
+            }
+            (Phase::QuickMenu { row }, _) => format!("menu {}", menu(*row)),
+            (_, Some(row)) => format!(
+                "{} {} {} {}",
+                crate::ui_mark::PAUSE,
+                menu(row),
+                self.what_now_open(),
+                self.ach_page.is_some()
+            ),
+            (phase, _) => format!("{:?}", std::mem::discriminant(phase)),
+        };
+        let place = format!(
+            "{place}{}",
+            [
+                self.keyboard.is_some(),
+                self.game_menu.is_some(),
+                self.core_picker.is_some(),
+                self.studio.is_some(),
+                self.server.is_some(),
+                self.report.is_some(),
+                self.update.is_some(),
+                self.fetch_art.is_some(),
+                self.edit.is_some(),
+                self.choosing().is_some(),
+                self.guide.is_some(),
+                self.reset_prompt.is_some(),
+                self.delete_prompt,
+                self.kid_prompt.is_some(),
+            ]
+            .iter()
+            .enumerate()
+            .filter(|(_, up)| **up)
+            .map(|(at, _)| format!("+{at}"))
+            .collect::<String>()
+        );
+        let cursor = format!(
+            "{:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?} {:?}",
+            self.phase,
+            self.in_game_menu,
+            self.ach_selected(),
+            self.what_now
+                .as_ref()
+                .and_then(|w| w.page.as_ref())
+                .map(|p| p.cursor()),
+            self.polaroids.as_ref().map(|p| p.index),
+            self.core_picker.as_ref().map(|p| p.seat()),
+            self.picked_choice(),
+            self.keyboard.as_ref().map(|(kb, _)| format!("{kb:?}")),
+            self.guide.as_ref().map(|(g, _)| g.spot()),
+        );
+        let mut settings = self.state.clone();
+        settings.recents.clear();
+        crate::ui_mark::UiMark {
+            place,
+            cursor,
+            shelf: self.shelf_at,
+            cart: self.shelf().index,
+            carts: self.shelf().carts.len(),
+            turned: self.cart_turn.is_some_and(|t| !t.closing()),
+            settings: format!("{settings:?}"),
+            quiet,
+        }
+    }
+
+    pub fn take_ui_sound(&mut self) -> Option<UiSound> {
+        self.ui_sound.take()
+    }
+
+    pub fn ui_sounds(&self) -> (slot_store::SoundPack, f32) {
+        (self.state.ui_sounds, self.state.ui_volume.gain())
+    }
+
+    pub fn music_pick(&self) -> &MusicPick {
+        &self.state.menu_music
+    }
+
+    /// How loud the menu music should be now, 0 to 1. It belongs to the shelf and its menus:
+    /// it fades as a cart goes in, and rests once nobody has pressed anything for a while.
+    pub fn music_gain(&self) -> f32 {
+        let wanted = matches!(
+            self.phase,
+            Phase::Shelf
+                | Phase::QuickMenu { .. }
+                | Phase::About
+                | Phase::Networks { .. }
+                | Phase::NetworkScan { .. }
+                | Phase::NetworkPage { .. }
+                | Phase::RommPair
+                | Phase::Unwrap { .. }
+                | Phase::SetClock {
+                    from_menu: true,
+                    ..
+                }
+        );
+        let here = self.now().saturating_sub(self.pressed_at) < MUSIC_REST_MS;
+        match wanted && here && !self.shutting_down() && !self.powering_off && !self.muted() {
+            true => self.state.music_volume.gain(),
+            false => 0.0,
+        }
+    }
+
+    fn act_on(&mut self, action: Action) {
         self.track_held_dir(action);
         if !self.plain_shelf() {
             self.cart_turn_guard = self.now() + crate::cart_turn::GUARD_MS;
@@ -7049,6 +7256,7 @@ impl App {
             | QuickRow::Shortcuts
             | QuickRow::General
             | QuickRow::System
+            | QuickRow::Sound
             | QuickRow::Network
             | QuickRow::Romm
             | QuickRow::Wifi
@@ -7072,6 +7280,10 @@ impl App {
             | QuickRow::ResumeInsert
             | QuickRow::ResumePowerOn
             | QuickRow::Hints
+            | QuickRow::MenuMusic
+            | QuickRow::MusicVolume
+            | QuickRow::ButtonSounds
+            | QuickRow::ButtonVolume
             | QuickRow::Rewind
             | QuickRow::FastForward
             | QuickRow::FastForwardSound
@@ -7286,6 +7498,12 @@ impl App {
             self.persist();
             return;
         }
+        if row == QuickRow::MenuMusic {
+            let songs = self.root().map(slot_store::songs).unwrap_or_default();
+            self.state.menu_music = self.state.menu_music.step(&songs, right);
+            self.persist();
+            return;
+        }
         if row == QuickRow::Recents {
             self.state.show_recents = !self.state.show_recents;
             self.restock_recents();
@@ -7375,6 +7593,10 @@ impl App {
             QuickRow::ResumeInsert => s.resume_insert = !s.resume_insert,
             QuickRow::ResumePowerOn => s.resume_power_on = !s.resume_power_on,
             QuickRow::Hints => s.what_now = !s.what_now,
+            QuickRow::ButtonSounds => s.ui_sounds = s.ui_sounds.step(right),
+            QuickRow::ButtonVolume => s.ui_volume = s.ui_volume.step(right),
+            QuickRow::MusicVolume => s.music_volume = s.music_volume.step(right),
+            QuickRow::Sound | QuickRow::MenuMusic => return,
             QuickRow::Rewind => s.rewind = !s.rewind,
             QuickRow::GbaBlending => {
                 s.blending_gba = s.blending_gba.step(&Blending::ALL, right);
@@ -7802,6 +8024,22 @@ impl App {
     }
 
     pub fn update(&mut self, dt: f32) {
+        let at = self
+            .plain_shelf()
+            .then(|| (self.shelf_at, self.shelf().index));
+        self.step(dt);
+        // a direction held down runs along the shelf by itself
+        let now = self
+            .plain_shelf()
+            .then(|| (self.shelf_at, self.shelf().index));
+        if let (Some((shelf, cart)), Some((same, moved))) = (at, now) {
+            if shelf == same && cart != moved && self.ui_sound.is_none() {
+                self.ui_sound = Some(UiSound::Move);
+            }
+        }
+    }
+
+    fn step(&mut self, dt: f32) {
         self.clock += dt as f64 * 1000.0;
         if std::mem::take(&mut self.kid_toast_due) {
             self.hud.toast(Toast::KidUnlocked, self.now());
@@ -8978,6 +9216,7 @@ impl App {
                     networks: self.quick_network_faces,
                     romm: self.quick_romm_faces,
                     kid_shelf: self.quick_kid_shelf_faces,
+                    music: self.quick_music_faces,
                     nickname: self.quick_nickname_faces,
                     faces: self.quick_menu_faces.as_ref(),
                     ground: self.menu_ground(),
@@ -9242,6 +9481,7 @@ impl App {
                     networks: None,
                     romm: [None; 4],
                     kid_shelf: None,
+                    music: None,
                     nickname: None,
                     faces: self.quick_menu_faces.as_ref(),
                     ground: None,

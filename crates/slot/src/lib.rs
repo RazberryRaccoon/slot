@@ -26,6 +26,7 @@ pub mod core_picker;
 #[cfg(unix)]
 pub mod crash;
 pub mod play_time;
+pub mod ui_mark;
 pub mod what_now;
 #[cfg(not(unix))]
 pub mod crash {
