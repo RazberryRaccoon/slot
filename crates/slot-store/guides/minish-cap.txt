@@ -277,7 +277,7 @@ bring Bombs, shield, Gust Jar
 do Go out of the mine's west door, grow back, and go north into the cave. Go east, bomb the north wall and go through.
 do Let the beetles run into your shield, then hit them. Go west, then down the stairs, and ride the mine cart.
 do Go west and bomb the odd wall. Pull the Helmasaurs' masks off with the Gust Jar and beat them for a portal.
-do Shrink, then go through the small holes east and south to the lava room. Drop down and grow back.
+do Shrink and take the small hole marked with an arrow. Keep east, then south, to the lava room. Drop down and grow back.
 do Cross the crumbling stones to the switch, then go east to the door it opened. Blow the pots away before you cross to them.
 do Next door, climb up and float round on the whirlwinds to the northeast switch.
 do Push the block away, then push the chest's pillar into the hole and open it.
@@ -547,7 +547,7 @@ got found the fortress's first key
 goal Explore the west side of the Fortress of Winds for a key.
 nudge When there's an eye on the wall, shoot it. The key falls a long way, and so can you.
 bring Bow, sword
-do Take the leftmost door, go up, and go north. Shoot the red eye to open the way.
+do Take the door just left of the middle one, go up, and go north. Shoot the red eye to open the way.
 do Beat the four Stalfos, go on through the next room and climb the ladder.
 do Ride the platform across to the right and shoot both eyes there. Go through.
 do Clear the skulls off the tiles. Split on the rightmost tiles and push the block all the way right, then push the lower block out of the way.
@@ -623,7 +623,7 @@ goal Open the big door and beat the fortress's boss.
 nudge It has two hands and a big empty head. Put the hands to sleep first, then look inside.
 bring Bow, Mole Mitts
 do Push the block left and work your way back to the entrance hall.
-do Take the middle door, go up, climb the ladder and dig through to the top. Push the block that sticks out against the wall for a warp tile.
+do Take the middle door, go up, leave at the south, climb the ladder and dig through to the top. Push the block that sticks out against the wall for a warp tile.
 do Unlock the big door. Break the skulls for hearts and arrows.
 do Shoot each hand in the eye, then hit it until it stops moving. The head drops.
 do Shrink at a corner portal, run into its mouth and hit the pillar with the eye. Later you'll have to dig for it.
@@ -941,7 +941,7 @@ bring Flame Lantern, splitting sword
 do From Hyrule Town go to North Hyrule Field, to the northwest corner, and down the ladder.
 do Split into three and push the big block. Climb out the other side and go west into the Royal Valley.
 do Light your lantern and go north into the lost woods.
-do Go up, left, left, up, right, up.
+do Follow the signs: up, left, left, up, right, up.
 do Talk to Dampe in the house in the northeast. He'll give you the graveyard key.
 
 step key-thief loose
@@ -999,7 +999,7 @@ do From North Hyrule Field, take the northeast way out to Veil Falls.
 do Go north to the stone door and press L to fuse the King's golden Kinstone.
 do Light your lantern, take the stairs on the right, then go outside to the south and climb the rock wall.
 do Check the stone crest at the top, then go north into the cave.
-do Take the stairs down, leave by the door on the right, and climb the wall to the top.
+do Take the right-hand stairs, leave by the door on the right, and climb the bumpy wall to the top.
 do Go past the sleeping giant to the big whirlwind and jump in.
 
 step first-pinwheel loose
@@ -1178,7 +1178,8 @@ goal Reach the top of the palace and beat its two guardians.
 nudge They fly, so you'll be fighting on their backs. The red one's eyes need three of you.
 bring Roc's Cape, splitting sword
 do Go back to the room with the cracked floor, let it drop you, and unlock the door.
-do In the maze, go right, then up, and left at the fork. Push the two blocks under the skulls off the edge, and jump across.
+do In the maze, go right over the spikes, then up. By the chest, push the block on the right aside.
+do Go down and right over more spikes. At the end, break the skulls, push the two blocks off the edge, and jump across.
 do Climb the clouds to the big door. Break the skulls for hearts, then jump into the whirlwind.
 do When the blue Gyorg passes over the red one, walk across. Wait to see which eyes open, split to match them, and hit them.
 do When the blue one comes back, jump onto it. Hit its eyes and jump over its tail.
