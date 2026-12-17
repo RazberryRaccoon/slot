@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 5);
+    assert_eq!(walkthroughs().len(), 6);
     assert!(walkthrough_for("AXVE").is_none());
 }
 
@@ -256,4 +256,45 @@ fn link_to_the_past_lets_the_dark_world_go_in_any_order() {
     assert_eq!(at(w, &lttp(7, &[(0xA33F, 2)])), "agahnim-again");
     assert_eq!(at(w, &lttp(9, &[(0xA2DB, 0x20)])), "ganon");
     assert_eq!(w.spot(&lttp(26, &[(0xA2DB, 0x20)])), Spot::Finished);
+}
+
+/// Superstar Saga's memory with these event flags (the guide's `ev` numbers) and key items.
+fn saga(events: &[u32], items: &[u32]) -> Snapshot {
+    let bits = |on: &[u32], len: usize| {
+        let mut b = vec![0u8; len];
+        for e in on {
+            b[(e / 8) as usize] |= 1 << (e % 8);
+        }
+        b
+    };
+    Snapshot(vec![
+        (0x0DCA, vec![1]),
+        (0xC2F8, bits(events, 0x120)),
+        (0xC90A, bits(items, 8)),
+    ])
+}
+
+#[test]
+fn superstar_saga_lets_the_pieces_come_in_any_order() {
+    let w = walkthrough_for("A88E").expect("Superstar Saga has a guide");
+    let mut title = saga(&[], &[]);
+    title.0[0].1 = vec![0];
+    assert_eq!(w.spot(&title), Spot::NotPlaying);
+    assert_eq!(at(w, &saga(&[], &[])), "cruiser");
+    assert_eq!(at(w, &saga(&[0x234], &[])), "tolstar");
+    assert_eq!(at(w, &saga(&[0x46], &[])), "goblets");
+    assert_eq!(at(w, &saga(&[0x46, 0x31], &[])), "goblets");
+    assert_eq!(at(w, &saga(&[0x827], &[])), "hand-powers");
+    assert_eq!(at(w, &saga(&[0x827, 0x26A], &[])), "hand-powers");
+    assert_eq!(at(w, &saga(&[0x237], &[])), "crabbie-grass");
+    // the grass leaves the bag when Mario eats it, but by then the ship's card follows
+    assert_eq!(at(w, &saga(&[0x237], &[0xC])), "membership");
+    let learned = [0x3EB, 0x276, 0x277];
+    assert_eq!(at(w, &saga(&learned, &[])), "piece-hermie");
+    let theater_first = [0x3EB, 0x276, 0x277, 0x245, 0x873];
+    assert_eq!(at(w, &saga(&theater_first, &[])), "piece-harhall");
+    let all = [0x3EB, 0x276, 0x277, 0x245, 0x873, 0x1B4, 0xB8];
+    assert_eq!(at(w, &saga(&all, &[])), "fake-beanstar");
+    assert_eq!(at(w, &saga(&[0x22C], &[])), "fawful");
+    assert_eq!(w.spot(&saga(&[0x87E], &[])), Spot::Finished);
 }

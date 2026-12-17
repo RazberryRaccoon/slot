@@ -1,0 +1,360 @@
+# What now? guide: Mario & Luigi: Superstar Saga (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# ev is the game's own event flags, one bit per thing that has happened; ev.N is bit N % 8 of
+# byte 0xC2F8 + N / 8. item is the bag's key items, for the one thing that has no event of its own.
+# play.0 is set while a file is being played.
+# The four Beanstar pieces are loose: after the first, they can be fetched in any order.
+
+game A88E
+name Superstar Saga
+
+bytes play 0x0DCA
+bits ev 0xC2F8 1
+bits item 0xC90A 1
+
+ready play.0>=1
+
+# ---------------------------------------------------------------- to the Beanbean Kingdom
+
+step cruiser
+place Koopa Cruiser
+done ev.234
+hours 0.5
+got beat Fawful on the Koopa Cruiser
+goal Board Bowser's airship and see what's up on deck.
+nudge In the square, talk to everyone, then keep going north.
+do As Toad, walk left through the house to find Mario. Then follow the story to the town square.
+do Go north out of the square. Toadsworth gives you a suitcase and 100 coins, and the ship is just beyond.
+do On board, go right, past the photographer, and push the barrel out of the way. A Koopa will teach you to fight.
+do Hit the ! block by the stairs to meet Fawful. Red words mean he aims at Mario, green words at Luigi. Jump.
+
+step tolstar
+place Stardust Fields
+done ev.20
+hours 1.2
+got beat Tolstar
+goal Get across Stardust Fields. Tolstar wants 100 coins.
+nudge Enemies and ? blocks have plenty of coins. The old ones from home don't count.
+do Play Border Jump to get over the border, then go through the pipe once so you can come back.
+do Follow the path to Bowser in the cannon. Tolstar opens a bridge to the rest of the fields.
+do Step on the star in the far room to learn the High Jump and Spin Jump, and reach the flag.
+do Go back round with 100 coins. Tolstar throws high balls and low ones: jump over the low, stand still for the high.
+
+step hoohooros
+place Hoohoo Mountain
+done ev.15
+hours 2
+got beat Hoohooros
+goal Climb Hoohoo Mountain, beyond the village.
+nudge The hammer makers in the village need a stone from the top.
+do Fawful blocks the lower road. Take the upper one and visit the house on the bridge, then come back when it's finished.
+do On the mountain, let Mario fill up at a spring, stand before a burning statue and High Jump to put it out.
+do Each fire you put out starts a whirlwind. Spin Jump into it to float across a gap.
+do Where a spring is dry, look for a ! block reached by whirlwind.
+do Catch ten spirits for the golden statue, then break the pillar he isn't under first.
+
+step dragohoho
+place Hoohoo Mountain
+done ev.9
+hours 2.7
+got freed Prince Peasley
+goal Reach the top of Hoohoo Mountain.
+nudge Wait for the moving whirlwinds to come close before you jump.
+do Climb the new ledge, and hit the ! block on the upper left to start a spring further up.
+do Carry water from it to the right and down, and put out the fire there. Ride that wind to the top ledge.
+do Cross the gaps with the moving whirlwinds. Save, then wake the sleeper.
+do Break any stone the dragon calls up, so it can't stand closer to you. It gets easier to dodge when it shrinks.
+
+step hammers
+place Hoohoo Village
+done ev.A
+hours 2.9
+got got your hammers
+goal Go back to the hammer makers' house.
+nudge They have the stone now.
+do The dragon drops you in the village. Go left two screens to the house on the bridge.
+
+step queen-bean
+place Beanbean Castle
+done ev.46
+hours 4.3
+got beat Queen Bean
+goal Smash Fawful's statue and go on to Beanbean Castle.
+nudge Inside the castle, someone sends you down to mend the pipes.
+do Break the statue on the lower road in the village. Further on, hammer the peg at the bottom right to get water for the burning rock.
+do Ride the mine carts, and keep the light on Luigi. Then go south over the fields, and east into the town.
+do In the castle go up, then left, and talk to the one on the floor.
+do In the sewers hammer every open pipe shut. Spin into the valves to open more.
+do In the room on the right, shut them in this order: top left, bottom left, top right, bottom right.
+do Hit the Queen's arms first, then her head while they're down.
+
+# ---------------------------------------------------------------- the Chuckola Reserve
+
+step goblets
+place Chateau de Chucklehuck
+done ev.31 & ev.32
+hours 5.4
+got learned the new hammer tricks
+goal Find the Chuckola Reserve. Start at the Chateau, west of town.
+nudge The Brooch gets you past the guards. They're across the little bridge.
+do Leave town by the west and go south. Cross the bridge in the air going west, and Spin Jump to the guards.
+do Go north past them to the Chateau. In the barrel maze, feel your way along until each way is blocked, then turn.
+do Climb on the barrels, hug the left wall and take the small bridge. Beat Popple before his helper.
+do Break the barrel in the next room. Cork and Cask teach you to shrink Mario, and to send Luigi underground.
+do Try both in the room on the right to get two goblets, and take them back.
+
+step fruits
+place Chucklehuck Woods
+done ev.4C & ev.37 & ev.52
+hours 6.8
+got found the three Chuckola Fruits
+goal Find three fruits in Chucklehuck Woods for the big tree.
+nudge One is to the tree's right, two to its left.
+do On the way, pop Luigi up inside a barrel to wear it. With L, Mario can climb on the barrel and hammer a high switch.
+do Right side: take the lower right way out. Swap brothers to open each other's gates, then shrink Mario and run in before the last one shuts.
+do Left side, left path: dig up five beans for the little tree. Pull the thing out of the hedge, and go in as small Mario.
+do Wiggler: stomp every part of the body until it's all yellow, then go for the head.
+do Left side, right path: go into the mine and keep right. Cross the yellow moving blocks, then Spin Jump over the gap.
+
+step chuckolator
+place Chucklehuck Woods
+done ev.228 | ev.22
+hours 7.3
+got got the Chuckola Reserve
+goal Bring the fruits to the big tree, and follow the path behind him.
+nudge Someone is telling jokes to a barrel.
+do Give the tree the three fruits. Pick up the items past him, and save.
+do Hammer the soda's shield to break it, then use your Bros. attacks. It heals when it's told a joke.
+do Then, as Luigi, keep going through the caves until you find Mario and the barrel.
+
+# ---------------------------------------------------------------- the Beanstar
+
+step university
+place Woohoo Hooniversity
+done ev.827 | ev.26A | ev.26B
+hours 9.3
+got chased the Beanstar out of Woohoo Hooniversity
+goal Go to Woohoo Hooniversity after Cackletta.
+nudge It's in the south-east of the kingdom, past the guards. Inside, follow the beam of light.
+do Leave town by the east, go south to the guards and past them. On the next screen take the south-east way out; the school is there.
+do A light beam shows the way. Each mirror you turn opens the next shutter; follow the beam to see where.
+do The statues with red and blue buttons must match the picture on the wall outside. Hammer one to change its colour.
+do You need two barrels near the broken crane. One appears after a switch, the other after small Mario's maze on the far left.
+do Cackletta: avoid the dark holes. When there are three of her, hit the real one, the last to cast.
+do Then go down to the basement. Spit water at the wind-up toys to fill the gaps in the circuit, and beat Popple again.
+
+step hand-powers
+place Oho Oasis
+done ev.26A & ev.26B
+hours 9.9
+got learned Firebrand and Thunderhand
+goal Learn a new power in each of the two temples on the island.
+nudge Luigi goes to the temple in the north, Mario to the one in the west.
+do In the thunder temple, send Luigi under the gate, break the rock with the lightning mark, and look at the orb.
+do In the fire temple, send small Mario through the hole, break the rock and look at the orb.
+do Charge up a hand to light a fireplace or power an orb. That's how you both get out.
+
+step mom-piranha
+place Beanbean Airport
+done ev.229 | ev.8B
+hours 11
+got beat Mom Piranha
+goal Get back to the mainland under the sea, then meet Peach at the airport.
+nudge On the island's lower right, an orb and a fireplace raise a bridge to a pipe.
+do Under water go left. Light the fireplace on the right, swim past the spikes and go out at the lower left.
+do Power the orb, then go west and up to the cave. Light the fires in this order from the left: 1, 4, 3, 5, 2.
+do Take the pipe up. Outside, find the tree with the sign, south of town, and power the two orbs below it.
+do On the runway, spit water on each plant, then use Luigi's Thunderhand on it.
+do Use thunder on the big plant while it's red, and fire when it's blue.
+
+step super-hammers
+place Beanbean Outskirts
+done ev.30D
+hours 11.4
+got got the Super Hammers
+goal See Peach at the castle, then have your hammers made stronger.
+nudge The Hammerhead Bros. have moved to a cave north-east of town.
+do Talk to Peach in the throne room. Leave town by the east, go north, and power the orb to open the gate.
+do Follow the path south and left to a cave, and take the steps down.
+do In the next cave on the right a Thwomp sells a guessing game for 200 coins. Secret Scroll 1 is worth it.
+
+step trunkle
+place Teehee Valley
+done ev.237 | ev.254
+hours 12.2
+got brought Peach through Teehee Valley
+goal Walk Peach through Teehee Valley to Little Fungitown.
+nudge Never let her off the screen for long. Talk to her to make her turn round.
+do From the gate you opened, go north and break the rock. If Peach is taken, drop down the yellow pipe and go left to her.
+do Run ahead to beat enemies, and hit the ! block by the gate before she gets there.
+do In the next part, hit the switch for a barrel, send her back, and fetch the barrel with Luigi on the upper path. Use it for the high switch.
+do In the last part, Spin Jump left along the platforms to the block that opens the gate.
+do The tree splits up late in the fight. Only one of the small ones can be hurt.
+
+step crabbie-grass
+place Guffawha Ruins
+done item.C | ev.3EB | ev.48D
+hours 13.3
+got found the cure for Mario
+goal Mario's ill. Find Crabbie Grass in Guffawha Ruins.
+nudge First beat the arcade game if you haven't. Then Luigi needs his courage back: visit the house south of the bridge.
+do The prize from the arcade makes Mario ill. As Luigi, go south to the house on the lower right and talk to the man there.
+do Leave by the lift, take the other lift to the west, and follow the path down and west to Hoohoo Mountain.
+do Hit the middle statue with the hammer, and hit back the blue sparks. Don't touch a red one.
+do In the room of coloured platforms: blue switch, then green, then up to the red one, green again, and blue again.
+do Dodge the stone's fire for 30 seconds, take the grass, and go on to the pipes that lead back to town.
+
+# ---------------------------------------------------------------- the four pieces
+
+step membership
+place S.S. Chuckola
+done ev.3EB | ev.48D
+hours 13.9
+got joined the crew of the S.S. Chuckola
+goal Give Mario the grass. Then find the first Beanstar piece, on a ship in the sand.
+nudge The ship is east of the start of Teehee Valley. You need a card to get below.
+do From the first screen of the valley jump up the ledges on the right, and go east until you see the ship.
+do Climb the steps on its right side and Spin Jump aboard. Follow the skeletons inside and save.
+do Go to the fancy door. They're short of hands: take the job, and match barrels of one colour to win a Membership Card.
+
+step pearl-beans
+place Gwarhar Lagoon
+done ev.276 & ev.277 | ev.245
+hours 14.7
+got learned two new hand tricks
+goal Follow the piece out to sea, to Gwarhar Lagoon.
+nudge On the ship, Bloat is stuck. Something in the hall by the captain's room can help.
+bring 200 coins
+do Show the card below deck. Then hammer the X in the hall outside the captain's room, go back, and light the fuse with Firebrand.
+do In the sea, follow the piece and light the fireplace at the upper right. Further down, send small Mario through the hole to light another.
+do At the lagoon go east and north into the cave, and pay for a massage to learn the Dash and the Tickle.
+do Use them to get both pearls: tickle Mario to walk through the rollers on the left, and dash across on the right.
+
+step piece-hermie loose
+place Gwarhar Lagoon
+done ev.245
+hours 15.2
+got won the piece from Hermie
+goal Cross the lagoon. Hermie the crab has the piece on his shell.
+nudge The big Koopa in the way can be knocked aside with the Dash.
+do Go south and east past two Koopas and through the sea. After the rollers, go south.
+do Spin against a floating block to push it. Boo statues only move when Mario is tickled: walk him in backwards.
+do For the timed blocks, put Mario at the back with his hand ready before you start the clock.
+do Each statue and timed run adds a piece of bridge. When the stone bridge is whole, go north.
+do Hit Hermie's claws first, then his face. Fire brings him out of his shell.
+
+step piece-harhall loose
+place Harhall's Studio
+done ev.1B4
+hours 15.4
+got earned Harhall's piece
+goal Work for Harhall, the artist. He pays with a Beanstar piece.
+nudge His studio is on the south coast, past the Boo statue west of the guards.
+do Leave town by the east and go south to the guards, then west over the ledges. Push the Boo statue and go south.
+do Take the job. Fill up with water and hit the coloured bombs he asks for, so the colours land on the shirt.
+
+step piece-theater loose
+place Yoshi Theater
+done ev.873
+hours 16
+got lit the Yoshi Theater's sign
+goal Find seven Bean Fruits for the Yoshis at the theater.
+nudge The old man inside marks them on your map. Small Mario notices buried things.
+do Go north out of the west side of town, then up the small path and dash the Koopa away. Talk to Boddle outside, and the old man inside.
+do One is past a fence in the far north-east: Luigi goes under alone, and beats the plant that ate it.
+do The other six are buried by flowers. Two are in the middle of a ring of flowers, others just beside one.
+do Feed each Yoshi with its tongue out, then give Boddle the seven eggs.
+
+step piece-popple loose
+place Winkle Area
+done ev.B8
+hours 16.3
+got beat Popple to the piece
+goal Find the piece in Chucklehuck Woods, at the Winkles' place.
+nudge A big Koopa near the start of the woods blocks the cave. You can dash him now.
+bring 500 coins
+do From the pipe in the woods go back to the room with the save album on a ledge, and west of it.
+do Dash the Koopa, go through the cave, and follow the path south-west to the colosseum.
+do Pay 500 coins and score 20 to win a Winkle Card. Show it to the Winkle one screen north.
+do Popple throws things from his bag. Dodge the green mushrooms.
+
+# ---------------------------------------------------------------- the end
+
+step fake-beanstar
+place Beanbean Castle
+done ev.9C
+hours 16.4
+got put the Beanstar together
+goal Take the four pieces to the castle.
+nudge Go to the throne room.
+do Use the nearest green pipe to the town, and see the Queen. You get a Fake Beanstar and a dress.
+
+step ultra-hammers
+place Beanbean Outskirts
+done ev.30E | ev.BE
+hours 16.5
+got got the Ultra Hammers
+goal Get your hammers made stronger once more. You can't set sail without them.
+nudge It's the same cave as last time, north-east of town.
+do Leave town by the east, go north and through the gate, and down to the Hammerhead Bros.
+do The Thwomp behind the black rock in that cave has Secret Scroll 2.
+
+step jojora
+place Joke's End
+done ev.BE
+hours 17
+got beat Jojora and her friend
+goal Go to Joke's End, over the sea to the north.
+nudge Turn Luigi into a surfboard at the beach behind the black rock, east of town.
+do From the east of town go east through the gate and break the black rock. Hammer Luigi into the slot, and surf north and north-east.
+do To get up, light the fire under a big pot of soup, then Spin Jump on the grate above it to make a whirlwind.
+do When you're apart, open gates for each other. Stand under the paired blocks and have both jump at once.
+do To put out many torches at once, spit water at the whirlwind.
+do After the last save, hit the ! block and dash south and then east at once.
+do When Jojora's off fetching, hit her big friend. Both of you must hammer the snowball.
+
+step birdo
+place Teehee Valley
+done ev.22C
+hours 17.2
+got rescued Luigi
+goal Get the real Beanstar back, and bring Luigi home.
+nudge On the ship, power every orb. In the desert, Mario has to open the way to the yellow pipe.
+do Light the two torches and go east. As Luigi under the gate, hit the switch for Mario, then catch up with Fawful.
+do On the Koopa Cruiser go right and round, and use Thunderhand on each orb until the Beanstar is free.
+do In the valley, go north, break the rock, and go out and back in by the way just left. That lowers a block.
+do Cross it, keep west to the yellow pipe, and light the candle. Free Luigi with Firebrand.
+do Beat Popple first. Hammer Birdo when she tries to suck you in.
+
+step fawful
+place Bowser's Castle
+done ev.D0
+hours 17.7
+got beat Fawful for good
+goal Fly to Bowser's Castle.
+nudge Someone with wings owes you a favour, back in Hoohoo Village.
+bring nuts, syrups and mushrooms, as many as you can
+do See the Queen, then take the green pipe to Stardust Fields. Go through to the village and talk to the dragon.
+do Seven Koopalings are on the way, and each leaves a warp on. Some fights have a bomb: win before it counts down.
+do Iggy turns your controls round. Lemmy splits in four: hammer until you hit the right one.
+do At Wendy's pipes, send Luigi under the gate and have a brother wait at each pipe, hammer ready.
+do In the old-style castle, hit the axe at the end and take the pipe back.
+do Fawful: hit the dome with single moves until it overheats, then use your best Bros. attacks.
+
+step bowletta
+place Bowser's Castle
+done ev.87E
+hours 18
+got beat Cackletta
+goal Go in and face Bowletta.
+nudge There are two fights in a row. Save your nuts for the second.
+do Bowletta: hit the blocks over your heads five times each, then jump her big flame with both brothers.
+do You start the second fight with 1 health each. Dodge, then use an Ultra Nut at once.
+do Hit the arms, then the head, then the heart when it shows. The heart is the only thing that counts.
+do Hammer the big ball of light three times, and knock the small sparks back and forth.
+do Afterwards go south and run: the castle is about to blow up. The dragon's waiting outside.
+
+finished You've saved the Beanstar and the Beanbean Kingdom. Time to go home.
