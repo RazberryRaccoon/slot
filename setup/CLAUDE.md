@@ -48,12 +48,37 @@ work" or "why does it say Y", and keep it up to date when you change any of thes
 | 7 | `guides/7-labels-and-wallpapers.md` | Cart labels (incl. making one that doesn't exist), wallpapers |
 | 8 | `guides/8-play-time-and-saves.md` | Bring saves and earlier play time over from another emulator or device |
 
+## Just adding a few games (not a first-time setup)
+When the card is already set up and the person adds a game or two, do every step **for the new
+games only**. Never re-run the whole-card tools: a full HowLongToBeat run searches every game again
+(~10 minutes) and can re-match games the person already checked, and the whole-card RetroAchievements
+tools only see games slot has already started. Back up `Saves/hltb.txt`, `Saves/gameinfo.txt` and
+`Saves/RetroAchievements/times.txt` first.
+1. **Right version** (guide 3): fingerprint each file (`md5 -q`) and compare it with
+   RetroAchievements' list for that game (`API_GetGameHashes.php?i=<id>`). Patch if needed
+   (`apply_bps.py`). Copy it on with `add_game.py ... --md5`.
+2. **How Long to Beat** (guide 4): make a stand-in card holding only the new names, run `hltb.py`
+   on that, then append its lines to the real `Saves/hltb.txt`:
+   ```
+   mkdir -p /tmp/new/Games/GBA /tmp/new/Saves && : > "/tmp/new/Games/GBA/<rom stem>.gba"
+   python3 -I setup/tools/hltb.py /tmp/new        # check its report.csv lines for these games
+   grep -v '^#' /tmp/new/Saves/hltb.txt >> CARD/Saves/hltb.txt
+   ```
+3. **RetroAchievements times + badges** (guides 3 and 4), straight onto the card so the device
+   doesn't fetch them: `python3 -I setup/tools/ra_new.py CARD "GBA/<rom stem>=<game id>" ...`
+4. **Game details** (guide 5): add one line per new game to `Saves/gameinfo.txt`, reusing the genre
+   names the card already uses (`grep -o 'genre=[^\t]*' CARD/Saves/gameinfo.txt | sort | uniq -c`).
+5. **Label** (guide 7): check `Labels/<SYS>/<rom stem>.png` exists; make one if not.
+6. **Collections** (guide 6): suggest which existing collections fit; ask before adding.
+7. `dot_clean -m` the folders you touched, then eject.
+
 ## Tools (`setup/tools/`, Python 3; run with `python3 -I`)
 | Script | Use |
 |---|---|
 | `hltb.py CARD` | How Long to Beat times -> `CARD/Saves/hltb.txt` (network: howlongtobeat.com) |
 | `ra_times.py CARD` | RetroAchievements' play-time stats -> `CARD/Saves/RetroAchievements/times.txt` (needs the person's web API key in `setup/.work/ra_key.txt`; see guide 4) |
 | `ra_badges.py CARD` | Every achievement badge -> `CARD/Saves/RetroAchievements/badges/` (optional, guide 3; network, no account) |
+| `ra_new.py CARD "SYS/stem=ID" ...` | Times + badges for just-added games, by RetroAchievements game id (no device visit needed) |
 | `sweep_ra.py CARD` | Fingerprint every game, ask RetroAchievements which game/version it is (network, no account) |
 | `check_ra.py CARD` | From slot's own cache on the card: did each game's achievement list load? (no network) |
 | `apply_bps.py src patch out` | Apply a `.bps` patch, refusing a wrong source file (CRC-checked) |

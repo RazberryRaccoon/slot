@@ -29,4 +29,5 @@ the old ROM. **Back up the old ROM and `Saves/` first.** Battery saves usually c
 of the same game; check in the game afterwards.
 
 ## After any change to games
-Re-run the RetroAchievements check (step 3). Then run `hltb.py` (step 4): it only asks about new names.
+For a card that's already set up, follow "Just adding a few games" in `setup/CLAUDE.md`: every
+step for the new games only, nothing re-run for the whole card.
