@@ -87,7 +87,7 @@ pub use stamp::{
 };
 pub use walkthrough::{
     guide_key, has_walkthrough, read_guide_step, report_hint, rom_guide_key, walkthrough_for,
-    walkthroughs, write_guide_step, Snapshot, Spot, Step, StepSince, Walkthrough,
+    walkthroughs, write_guide_step, Snapshot, Spot, Step, StepSince, Walkthrough, Watch,
     GUIDE_REPORTS_FILE, GUIDE_STEPS_FILE,
 };
 pub use zone::Zone;

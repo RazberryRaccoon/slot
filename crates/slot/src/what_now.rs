@@ -17,26 +17,21 @@ pub const LOOK_EVERY: Duration = Duration::from_millis(500);
 const PATIENCE_SECS: f32 = 45.0 * 60.0;
 
 pub struct Tap {
-    runs: Vec<(u32, u32)>,
+    watch: slot_store::Watch,
     latest: Mutex<(u64, Snapshot)>,
 }
 
 impl Tap {
     pub fn new(guide: &Walkthrough) -> Arc<Tap> {
         Arc::new(Tap {
-            runs: guide.watches(),
+            watch: guide.watch(),
             latest: Mutex::new((0, Snapshot::default())),
         })
     }
 
     /// Copy the watched memory (on the emulator thread, between frames).
     pub fn look(&self, view: &slot_ra::MemoryView) {
-        let runs = self
-            .runs
-            .iter()
-            .filter_map(|(at, len)| Some((*at, view.read(*at, *len)?)))
-            .collect();
-        self.put(Snapshot(runs));
+        self.put(self.watch.read(|at, len| view.read(at, len)));
     }
 
     pub fn put(&self, seen: Snapshot) {

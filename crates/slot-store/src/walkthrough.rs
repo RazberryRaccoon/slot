@@ -10,6 +10,8 @@
 //! bytes save 0xAA40         "save.8" is the byte 8 (hex) past 0xAA40
 //! bits  f0 0xAC9C 1         "f0.14" is bit 14 (hex) of the bits from 0xAC9C
 //! bits  item 0xAB32 2       the same, two bits each
+//! pointer sb1 0x5008        a 4-byte GBA pointer kept at 0x5008: the game moves what it points to
+//! bits  flag sb1+0x0EE0 1   bits from 0x0EE0 past wherever sb1 points just now
 //! ready main.2=2 & save.1   when there is a story to follow at all
 //!
 //! step grip-ring            one step of the story; "step x loose" when the order is up to you
@@ -25,6 +27,11 @@
 //! Conditions: `a`, `!a`, `a=2`, `a>=3`, joined with `&` and `|` (`&` first). Addresses are
 //! RetroAchievements' (GBA: 0x03000000 is 0x0000, 0x02000000 is 0x8000; Game Boy: as the
 //! console sees them, 0xC000 up for its work RAM).
+//!
+//! Pointers: some games (Pokémon Emerald, FireRed, LeafGreen) move their save around in memory
+//! every so often and keep its address in a pointer. Slot reads the pointer, then the bytes past
+//! it, between frames, so never halfway through a move. A pointer that points nowhere sensible
+//! reads as nothing, so the guide waits.
 //!
 //! Where you are: the first step not done after the last one done that isn't `loose`. So a step
 //! whose mark is missing (an older save, a sequence break) can't hold you back, and one you may
@@ -46,7 +53,54 @@ const FILES: &[&str] = &[
     include_str!("../guides/links-awakening-dx.txt"),
     include_str!("../guides/oracle-of-ages.txt"),
     include_str!("../guides/oracle-of-seasons.txt"),
+    include_str!("../guides/firered-leafgreen.txt"),
+    include_str!("../guides/emerald.txt"),
+    include_str!("../guides/ruby-sapphire.txt"),
 ];
+
+/// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far
+/// above any real address.
+const POINTED: u32 = 0x1000_0000;
+
+/// A GBA pointer as a RetroAchievements address (0x03000000 is 0x0000, 0x02000000 is 0x8000).
+fn gba_ra(ptr: u32) -> Option<u32> {
+    match ptr {
+        0x0200_0000..=0x0203_FFFF => Some(ptr - 0x0200_0000 + 0x8000),
+        0x0300_0000..=0x0300_7FFF => Some(ptr - 0x0300_0000),
+        _ => None,
+    }
+}
+
+/// What to copy out of the game's memory for one guide.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Watch {
+    pub runs: Vec<(u32, u32)>,
+    /// Where each pointer is kept (RetroAchievements addresses).
+    pub pointers: Vec<u32>,
+}
+
+impl Watch {
+    /// Copy it with `read(address, length)`; pointers are followed first.
+    pub fn read(&self, read: impl Fn(u32, u32) -> Option<Vec<u8>>) -> Snapshot {
+        let mut out = Vec::new();
+        for &(at, len) in &self.runs {
+            let from = match at / POINTED {
+                0 => Some(at),
+                k => self
+                    .pointers
+                    .get(k as usize - 1)
+                    .and_then(|p| read(*p, 4))
+                    .and_then(|b| Some(u32::from_le_bytes(b.get(..4)?.try_into().ok()?)))
+                    .and_then(gba_ra)
+                    .map(|base| base + at % POINTED),
+            };
+            if let Some(bytes) = from.and_then(|from| read(from, len)) {
+                out.push((at, bytes));
+            }
+        }
+        Snapshot(out)
+    }
+}
 
 /// Bytes of the running game's memory, read together.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -133,6 +187,7 @@ pub struct Step {
 #[derive(Clone, Debug, Default)]
 pub struct Walkthrough {
     pub codes: Vec<String>,
+    pointers: Vec<u32>,
     pub name: String,
     ready: Condition,
     pub steps: Vec<Step>,
@@ -210,9 +265,18 @@ impl Walkthrough {
         runs
     }
 
+    /// What to copy out of the game's memory, pointers and all.
+    pub fn watch(&self) -> Watch {
+        Watch {
+            runs: self.watches(),
+            pointers: self.pointers.clone(),
+        }
+    }
+
     pub fn parse(text: &str) -> Result<Walkthrough, String> {
         let mut w = Walkthrough::default();
         let mut arrays: Vec<(String, u32, u32)> = Vec::new();
+        let mut pointers: Vec<String> = Vec::new();
         for (n, line) in text.lines().enumerate() {
             let line = line.trim();
             if line.is_empty() || line.starts_with('#') {
@@ -225,6 +289,13 @@ impl Walkthrough {
                 "game" => w.codes = rest.split_whitespace().map(String::from).collect(),
                 "name" => w.name = rest.into(),
                 "finished" => w.finished = rest.into(),
+                "pointer" => match rest.split_once(' ') {
+                    Some((name, at)) if hex(at.trim()).is_some() => {
+                        pointers.push(name.into());
+                        w.pointers.extend(hex(at.trim()));
+                    }
+                    _ => return Err(bad("not a pointer")),
+                },
                 "bytes" | "bits" => {
                     let p: Vec<&str> = rest.split_whitespace().collect();
                     let width = match (word, p.get(2)) {
@@ -232,7 +303,13 @@ impl Walkthrough {
                         ("bits", Some(b)) => b.parse().ok().filter(|b| [1, 2, 4].contains(b)),
                         _ => None,
                     };
-                    let base = p.get(1).and_then(|b| hex(b));
+                    let base = p.get(1).and_then(|b| match b.split_once('+') {
+                        Some((name, off)) => {
+                            let k = pointers.iter().position(|p| p == name)? as u32;
+                            Some((k + 1) * POINTED + hex(off).filter(|o| *o < POINTED)?)
+                        }
+                        None => hex(b),
+                    });
                     match (p.first(), base, width) {
                         (Some(name), Some(base), Some(width)) => {
                             arrays.push((name.to_string(), base, width))
@@ -455,6 +532,71 @@ pub fn report_hint(root: &Path, line: &str) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const MOVING: &str = "\
+game BPEE
+name Moving
+pointer sb 0x5D8C
+bytes fixed 0x0100
+bits flag sb+0x1270 1
+ready fixed.0=1
+step badge
+place Here
+done flag.807
+hours 1
+got won
+goal Win.
+nudge Go.
+do Go.
+finished Done.
+";
+
+    /// Memory where the save is at `ptr` (a GBA address), with or without the badge flag.
+    fn moved(ptr: u32, badge: bool) -> impl Fn(u32, u32) -> Option<Vec<u8>> {
+        move |at, len| {
+            let mut mem = vec![0u8; 0x48000];
+            mem[0x100] = 1;
+            mem[0x5D8C..0x5D90].copy_from_slice(&ptr.to_le_bytes());
+            if let Some(base) = gba_ra(ptr) {
+                if badge {
+                    mem[(base + 0x1270 + 0x807 / 8) as usize] |= 1 << (0x807 % 8);
+                }
+            }
+            mem.get(at as usize..(at + len) as usize)
+                .map(|b| b.to_vec())
+        }
+    }
+
+    #[test]
+    fn a_save_that_moves_is_found_through_its_pointer() {
+        let w = Walkthrough::parse(MOVING).unwrap();
+        let watch = w.watch();
+        assert_eq!(watch.pointers, vec![0x5D8C]);
+        for ptr in [0x0202_5A00, 0x0202_5A44, 0x0202_5A7C] {
+            assert_eq!(
+                w.spot(&watch.read(moved(ptr, false))),
+                Spot::Step(0),
+                "{ptr:x}"
+            );
+            assert_eq!(
+                w.spot(&watch.read(moved(ptr, true))),
+                Spot::Finished,
+                "{ptr:x}"
+            );
+        }
+        // pointing nowhere yet (before the game sets it): nothing to read, so no step is done
+        assert_eq!(w.spot(&watch.read(moved(0, true))), Spot::Step(0));
+        // the fixed byte is read as it always was
+        assert!(watch.read(moved(0, true)).byte(0x100) == Some(1));
+    }
+
+    #[test]
+    fn a_pointer_must_be_named_before_it_is_used() {
+        let late = MOVING
+            .replace("pointer sb 0x5D8C\n", "")
+            .replace("ready", "pointer sb 0x5D8C\nready");
+        assert!(Walkthrough::parse(&late).is_err());
+    }
 
     const SMALL: &str = "\
 game AAAA

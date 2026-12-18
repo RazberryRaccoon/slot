@@ -34,8 +34,8 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 12);
-    assert!(walkthrough_for("AXVE").is_none());
+    assert_eq!(walkthroughs().len(), 15);
+    assert!(walkthrough_for("AWRE").is_none());
 }
 
 #[test]
@@ -507,4 +507,99 @@ fn oracle_of_seasons_follows_the_seasons_and_essences() {
     assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC6B0, 0x0A)])), "poison-moth");
     assert_eq!(at(w, &m(&[(0xC2EE, 2), (0xC6BB, 0x07)])), "flippers");
     assert_eq!(w.spot(&m(&[(0xC2EE, 2), (0xC6CF, 0x01)])), Spot::Finished);
+}
+
+/// GBA memory (RetroAchievements addresses) with a Pokémon save: `sb1`/`sb2` are where the game
+/// put its save blocks (GBA addresses), kept at the pointers `p1`/`p2` (0 = no pointers, Ruby
+/// and Sapphire). The player is named and `flags` are set.
+fn pokemon(
+    w: &Walkthrough,
+    p: (u32, u32),
+    sb: (u32, u32),
+    flag_off: u32,
+    flags: &[u32],
+) -> Snapshot {
+    let ra = |gba: u32| {
+        if gba >= 0x0300_0000 {
+            gba - 0x0300_0000
+        } else {
+            gba - 0x0200_0000 + 0x8000
+        }
+    };
+    let mut mem = vec![0u8; 0x48000];
+    if p.0 != 0 {
+        mem[ra(p.0) as usize..][..4].copy_from_slice(&sb.0.to_le_bytes());
+        mem[ra(p.1) as usize..][..4].copy_from_slice(&sb.1.to_le_bytes());
+    }
+    if sb.1 != 0 {
+        mem[ra(sb.1) as usize] = 0xBB; // "A"
+        for f in flags {
+            mem[(ra(sb.0) + flag_off + f / 8) as usize] |= 1 << (f % 8);
+        }
+    }
+    w.watch()
+        .read(|a, n| mem.get(a as usize..(a + n) as usize).map(<[u8]>::to_vec))
+}
+
+#[test]
+fn firered_and_leafgreen_follow_their_save_wherever_it_moves() {
+    let w = walkthrough_for("BPGE").unwrap();
+    assert!(std::ptr::eq(w, walkthrough_for("BPRE").unwrap()));
+    let p = (0x0300_5008, 0x0300_500C);
+    let at_ = |sb1: u32, flags: &[u32]| at(w, &pokemon(w, p, (sb1, 0x0202_45A0), 0x0EE0, flags));
+    // the game moves its save block around; the guide follows
+    for sb1 in [0x0202_5544, 0x0202_5554, 0x0202_55A4] {
+        assert_eq!(at_(sb1, &[]), "starter");
+        assert_eq!(at_(sb1, &[0x828, 0x829, 0x820]), "fossil");
+    }
+    // no save loaded yet: the pointers are 0
+    assert_eq!(
+        w.spot(&pokemon(w, (0x0300_5008, 0x0300_500C), (0, 0), 0, &[])),
+        Spot::NotPlaying
+    );
+    // Blaine beaten: the Sevii Islands come next, but skipping them is fine
+    let blaine = [
+        0x828, 0x829, 0x820, 0x272, 0x821, 0x234, 0x237, 0x822, 0x894, 0x896, 0x823, 0x65C, 0x23D,
+        0x897, 0x824, 0x239, 0x2A6, 0x65D, 0x825, 0x898, 0x1A8, 0x826,
+    ];
+    assert_eq!(at_(0x0202_5544, &blaine), "one-island");
+    assert_eq!(
+        at_(0x0202_5544, &[&blaine[..], &[0x827]].concat()),
+        "victory-road"
+    );
+    assert_eq!(
+        w.spot(&pokemon(w, p, (0x0202_5544, 0x0202_45A0), 0x0EE0, &[0x82C])),
+        Spot::Finished
+    );
+}
+
+#[test]
+fn emerald_follows_its_save_wherever_it_moves() {
+    let w = walkthrough_for("BPEE").unwrap();
+    let p = (0x0300_5D8C, 0x0300_5D90);
+    let at_ = |sb1: u32, flags: &[u32]| at(w, &pokemon(w, p, (sb1, 0x0202_4A9C), 0x1270, flags));
+    for sb1 in [0x0202_5A3C, 0x0202_5A48] {
+        assert_eq!(at_(sb1, &[]), "starter");
+        assert_eq!(at_(sb1, &[0x860, 0x861, 0x876, 0x879]), "stone");
+    }
+    // Wattson beaten: Rock Smash is next, but it's loose
+    assert_eq!(at_(0x0202_5A3C, &[0x869]), "rock-smash");
+    assert_eq!(at_(0x0202_5A3C, &[0x869, 0x873]), "meteor-falls");
+    assert_eq!(at_(0x0202_5A3C, &[0x86D]), "space-center");
+    assert_eq!(
+        w.spot(&pokemon(w, p, (0x0202_5A3C, 0x0202_4A9C), 0x1270, &[0x864])),
+        Spot::Finished
+    );
+}
+
+#[test]
+fn ruby_and_sapphire_keep_their_save_in_one_place() {
+    let w = walkthrough_for("AXPE").unwrap();
+    assert!(std::ptr::eq(w, walkthrough_for("AXVE").unwrap()));
+    let m = |flags: &[u32]| pokemon(w, (0, 0), (0x0202_5734, 0x0202_4EA4), 0x1220, flags);
+    assert_eq!(at(w, &m(&[])), "starter");
+    assert_eq!(at(w, &m(&[0x800, 0x801, 0x816, 0x819, 0x807])), "devon");
+    assert_eq!(at(w, &m(&[0x6F])), "hideout");
+    assert_eq!(at(w, &m(&[0x81])), "cave-of-origin");
+    assert_eq!(w.spot(&m(&[0x804])), Spot::Finished);
 }

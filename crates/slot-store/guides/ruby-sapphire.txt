@@ -1,0 +1,396 @@
+# Guide: Pokemon Ruby and Sapphire (USA, Europe) (Rev 2), one guide for both.
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Unlike Emerald, these two keep their save in one place: the player's name at 0x02024EA4 and the
+# flag list at 0x02026954 (0x1220 into save block 1 at 0x02025734; RA's notes agree). The flag
+# numbers are the pret/pokeruby decomp's: system flags from 0x800 (badges 0x807-0x80E, visited
+# towns 0x80F-0x81E, game clear 0x804). Ruby's villains are Team Magma and Sapphire's Team Aqua,
+# so the words say "the team". Hours are RA's medians, scaled to its usual time to beat.
+
+game AXVE AXPE
+name Pokemon Ruby and Sapphire
+
+bytes name 0x2CEA4
+bits flag 0x2E954 1
+
+ready name.0
+
+# -------------------------------------------------------------------- the start
+
+step starter
+place Route 101
+done flag.800 | flag.52
+hours 0.15
+got saved Professor Birch
+goal Go north out of Littleroot. Professor Birch needs help on Route 101.
+nudge A wild Pokemon is chasing Birch. Grab a Poke Ball from his bag and fight it off.
+do Set the clock in your room, then go out. Visit the house next door if you like.
+do Walk north out of town. Birch is being chased on Route 101.
+do Open his bag and pick any of the three. The one you pick is yours to keep.
+
+step pokedex
+place Route 103
+done flag.801 | flag.74
+hours 0.28
+got got the Pokedex from Birch
+goal Birch's kid is out on Route 103, past Oldale Town. Go and battle them.
+nudge Route 103 is straight north of Oldale. After the battle, go back to Birch's lab in Littleroot.
+do Go north through Oldale Town to Route 103.
+do Battle Birch's kid by the water. Then head home to the lab for a Pokedex and Poke Balls.
+
+step petalburg
+place Petalburg City
+done flag.816
+hours 0.5
+got met your dad in Petalburg
+goal Head west from Oldale to Petalburg City, and visit the gym.
+nudge Your dad Norman runs Petalburg's gym. He'll ask you to help a boy called Wally catch his first Pokemon.
+do From Oldale, go west along Route 102 to Petalburg City.
+do The gym is in the middle of town. Help Wally catch a Ralts.
+
+step rustboro
+place Rustboro City
+done flag.819
+hours 1.1
+got made it to Rustboro City
+goal Go west from Petalburg, north through Petalburg Woods, to Rustboro City.
+nudge A grunt from the game's villain team is after a Devon worker in the woods. Beat him on the way.
+do Leave Petalburg to the west onto Route 104. Head north into Petalburg Woods.
+do Beat the grunt in the woods. Then keep going north up Route 104 to Rustboro City.
+
+step stone
+place Rustboro City
+done flag.807 | flag.4B1
+hours 1.58
+got won the Stone Badge from Roxanne
+goal Beat Roxanne in Rustboro's gym.
+bring a Water, Grass or Fighting Pokemon
+nudge Roxanne uses Rock types. Mudkip or Treecko make it easy. Torchic should catch a Marill or Shroomish first.
+do The gym is in the middle of Rustboro.
+do Water, Grass, Fighting, Steel and Ground moves all hit Rock types hard.
+
+step devon
+place Rusturf Tunnel
+done flag.BC | flag.8F
+hours 1.75
+got got the Devon Goods back
+goal A grunt stole goods from Devon. Chase him east to Rusturf Tunnel.
+nudge Follow Route 116 east from Rustboro. He's hiding in the tunnel with a man's Wingull.
+do Leave Rustboro to the north-east onto Route 116 and head east to the tunnel.
+do Beat the grunt inside and take back the Devon Goods.
+do Back in Rustboro, the Devon president gives you a PokeNav, a letter for Steven, and asks you to deliver the goods.
+
+step dewford
+place Dewford Town
+done flag.811
+hours 1.85
+got sailed to Dewford Town
+goal Mr. Briney can sail you to Dewford Town. His cottage is on Route 104, south of the woods.
+nudge Go back through Petalburg Woods. The cottage is on the beach on the south side of Route 104.
+do Head south down Route 104. Mr. Briney's cottage is on the beach.
+do Talk to him and he'll sail you to Dewford, an island town.
+
+step letter
+place Granite Cave
+done flag.BD
+hours 1.95
+got gave the letter to Steven
+goal Take the letter to Steven, deep in Granite Cave on the north side of Dewford.
+nudge Flash helps here. The man by the cave entrance gives you the HM. Steven is on the lowest floor.
+do Granite Cave is just north of Dewford. Get Flash from the man at the entrance.
+do Go down the ladders. Steven is at the back of the lowest floor.
+
+step knuckle
+place Dewford Town
+done flag.808 | flag.4B4
+hours 2.07
+got won the Knuckle Badge from Brawly
+goal Beat Brawly in Dewford's gym. The lights come on as you beat its trainers.
+bring a Flying or Psychic Pokemon
+nudge Brawly uses Fighting types. Flying and Psychic moves are strong. Wingull and Ralts both help.
+do The gym is in the middle of Dewford.
+do Each trainer you beat lights up more of the room.
+
+step slateport
+place Slateport City
+done flag.95
+hours 2.4
+got delivered the Devon Goods to Captain Stern
+goal Sail to Slateport City and take the Devon Goods to Captain Stern.
+nudge Stern is in the Oceanic Museum. The villain team want the goods too.
+do Ask Mr. Briney in Dewford to sail you to Slateport.
+do The Oceanic Museum is in the east of town. It costs 50 to go in.
+do Go to the top floor. Beat the grunts there and give Stern the goods.
+
+# -------------------------------------------------------------------- the middle of Hoenn
+
+step mauville
+place Mauville City
+done flag.818
+hours 3.2
+got reached Mauville City
+goal Go north from Slateport along Route 110 to Mauville City.
+nudge Your rival waits on Route 110. Mauville is at the top of the route.
+do Leave Slateport to the north.
+do Battle your rival along the way. Mauville is just north.
+
+step dynamo
+place Mauville City
+done flag.809 | flag.4B8
+hours 3.5
+got won the Dynamo Badge from Wattson
+goal Beat Wattson in Mauville's gym.
+bring a Ground Pokemon
+nudge Wattson uses Electric types. Ground types aren't hurt by them.
+do The gym is in the middle of Mauville.
+do Switches inside turn the electric barriers on and off. Wattson waits at the back.
+
+step rock-smash loose
+place Mauville City
+done flag.6B
+hours 3.6
+got got Rock Smash
+goal The man in the house beside Mauville's Pokemon Center gives you the Rock Smash HM.
+nudge You need it to clear the rocks on Route 111, north of Mauville.
+do Enter the house to the west of the Pokemon Center and talk to the man.
+do Teach Rock Smash to a Pokemon. The Dynamo Badge lets you use it outside battle.
+
+step fallarbor
+place Fallarbor Town
+done flag.813
+hours 4.1
+got reached Fallarbor Town
+goal Smash the rocks north of Mauville, go west through Fiery Path, then on to Fallarbor.
+nudge The desert needs goggles you don't have yet. Go round it: Route 112 west, Fiery Path, then Route 113's ash.
+do Use Rock Smash on Route 111 north of Mauville.
+do Turn west onto Route 112, and go through Fiery Path. Come out north of it on Route 111.
+do Route 113 runs west through falling ash to Fallarbor Town.
+
+step chimney
+place Mt. Chimney
+done flag.8B
+hours 5.28
+got stopped the team on Mt. Chimney
+goal The team took a meteorite at Meteor Falls, west of Fallarbor. Follow them up Mt. Chimney.
+nudge After Meteor Falls, go back to Route 112. The cable car up Mt. Chimney is open now. Their leader is at the top.
+do Go west of Fallarbor on Route 114 to Meteor Falls. The team grabs the meteorite and leaves.
+do Head back east to Route 112. The cable car station near Lavaridge is open.
+do At the top, beat the grunts and then their leader.
+
+step lavaridge
+place Lavaridge Town
+done flag.812
+hours 5.5
+got reached Lavaridge Town
+goal Go down Jagged Pass, the south side of Mt. Chimney, to Lavaridge Town.
+nudge The path is steep and only goes down. Lavaridge is at the bottom.
+do Leave the summit by the path on the south side.
+do Jump down the ledges. Lavaridge Town is just past the bottom of the pass.
+
+step heat
+place Lavaridge Town
+done flag.80A | flag.4BD
+hours 5.72
+got won the Heat Badge from Flannery
+goal Beat Flannery in Lavaridge's gym.
+bring a Water, Ground or Rock Pokemon
+nudge Steam vents in the gym carry you around. Flannery uses Fire types.
+do Stand on the vents to be thrown up and over the walls.
+do Afterwards, your rival gives you the Go-Goggles. They let you cross the desert.
+
+step balance
+place Petalburg City
+done flag.80B | flag.4C1
+hours 6.54
+got won the Balance Badge from your dad
+goal You have four badges. Go home to Petalburg and beat your dad.
+bring a Fighting Pokemon
+nudge Norman uses Normal types. Each gym room has two doors; the trainers inside test different skills.
+do Fly isn't open yet. Walk back down through Mauville, or take the cable car down.
+do Pick a door in each room. Norman waits at the back.
+
+step surf
+place Petalburg City
+done flag.7A
+hours 6.7
+got got the Surf HM
+goal Visit Wally's family's house, next to Petalburg's gym, for the Surf HM.
+nudge Wally's father gives it to you to say thanks.
+do The house is just to the right of the gym.
+do Teach Surf to a Pokemon. The Balance Badge lets you use it outside battle.
+
+step weather loose
+place Weather Institute
+done flag.37A | flag.97
+hours 7.6
+got drove the team out of the Weather Institute
+goal Go east from Mauville to Route 118, then north up Route 119 to the Weather Institute.
+nudge Surf across the water on Route 118. The team have taken over the Institute in the middle of Route 119.
+do From Mauville, head east to Route 118 and Surf across.
+do Follow Route 119 north through the rain and long grass.
+do Beat the grunts in the Institute and their admin upstairs.
+
+step fly
+place Route 119
+done flag.6E
+hours 7.79
+got got the Fly HM from your rival
+goal Keep going north up Route 119. Your rival waits by the bridge.
+nudge Beat them, and they give you the Fly HM.
+do Your rival waits on the far side of the river, north of the Institute.
+do Fly takes you to any town you've been to, once you have six badges.
+
+step fortree
+place Fortree City
+done flag.81A
+hours 7.85
+got reached Fortree City
+goal Fortree City is just west of the top of Route 119.
+nudge Cross the bridge after your rival, then head west.
+do The town is built up in the trees. Use the ladders.
+
+step scope
+place Route 120
+done flag.11D
+hours 7.95
+got got the Devon Scope from Steven
+goal Something invisible blocks Fortree's gym. Find Steven on Route 120, east of town.
+nudge Steven is on the bridge east of Fortree. He gives you the Devon Scope to see the hidden Pokemon.
+do Leave Fortree to the east onto Route 120. Steven is on the bridge.
+do Back at the gym, use the scope on the invisible Kecleon and battle it.
+
+step feather
+place Fortree City
+done flag.80C | flag.4C9
+hours 8.09
+got won the Feather Badge from Winona
+goal Beat Winona in Fortree's gym. Turn the gates to find the way.
+bring an Electric, Ice or Rock Pokemon
+nudge Push the turnstiles to open new paths. Winona uses Flying types.
+do The turnstiles turn when you walk through them. Go round and come back.
+do Winona waits at the top.
+
+step lilycove
+place Lilycove City
+done flag.81B
+hours 9.19
+got reached Lilycove City
+goal Follow Route 120 south, then east along Route 121 to Lilycove City.
+nudge Lilycove is at the east end of Route 121, by the sea. Your rival waits near the department store.
+do Head south past Steven's bridge, then east along Route 121.
+do Battle your rival in Lilycove.
+
+# -------------------------------------------------------------------- the team's plan
+
+step pyre
+place Mt. Pyre
+done flag.6F
+hours 9.6
+got saw the team steal an orb from Mt. Pyre
+goal The team are heading for the top of Mt. Pyre. Surf south from Route 121 to get there.
+nudge Go round the outside of the mountain, not through the halls. The old man at the top gives you the orb they left.
+do Surf south from Route 121 down Route 122. Mt. Pyre is the island in the middle.
+do Go out the back door and climb the outside paths to the summit.
+do The team take one orb. Keep the one the old man gives you: you'll need it later.
+
+step hideout
+place Lilycove City
+done flag.70
+hours 10.08
+got stormed the team's hideout
+goal The team's hideout is in a cove east of Lilycove. Surf over and go in.
+nudge Warp pads connect the rooms. They escape by submarine anyway, but you get the Master Ball here.
+do Surf east from Lilycove's beach. The entrance is in the cove.
+do Try every warp pad. Electrodes in the item balls are traps.
+do Their leader's submarine leaves. Beat the admin at the dock.
+
+step mossdeep
+place Mossdeep City
+done flag.81C
+hours 10.3
+got reached Mossdeep City
+goal Surf east from Lilycove, down Route 124, to Mossdeep City.
+nudge Mossdeep is an island east of Route 124.
+do Surf east out of Lilycove onto Route 124.
+do Mossdeep is to the south-east.
+
+step mind
+place Mossdeep City
+done flag.80D | flag.4CD
+hours 10.59
+got won the Mind Badge from Tate and Liza
+goal Beat Tate and Liza, a double battle, in Mossdeep's gym.
+bring a Dark, Ghost or Bug Pokemon
+nudge Arrow tiles slide you across the floor. They battle two on two with Psychic types.
+do Step on the arrows and see where they take you. Some paths only open from the other side.
+do Tate and Liza battle as a pair. Hit both with moves that strike both foes.
+
+step dive
+place Mossdeep City
+done flag.7B
+hours 10.7
+got got the Dive HM from Steven
+goal Visit Steven's house in the north of Mossdeep for the Dive HM.
+nudge Dive lets you sink under the dark water patches. The team's submarine went under the sea on Route 128.
+do Steven's house is in the north-west of Mossdeep.
+do Teach Dive to a Pokemon. The Mind Badge lets you use it outside battle.
+
+step seafloor
+place Seafloor Cavern
+done flag.81
+hours 11.0
+got watched the legend wake in the Seafloor Cavern
+goal Dive into Route 128's deep water and find the team's submarine in the Seafloor Cavern.
+nudge Go south of Ever Grande on Route 128. Dive down and follow the trench to the cave.
+do From Mossdeep, Surf south to Route 128 and Dive into the dark water.
+do Inside, push the boulders with Strength and smash the rocks. Their leader is at the end.
+do He wakes the legendary Pokemon. It leaves for Sootopolis.
+
+step cave-of-origin
+place Cave of Origin
+done flag.71
+hours 11.65
+got faced Groudon or Kyogre in the Cave of Origin
+goal Go to Sootopolis. Steven and Wallace send you into the Cave of Origin with your orb.
+nudge Sootopolis is inside a crater: Dive under its walls. Bring Flash. The Waterfall HM is on the way down.
+do Dive near the crater east of Mossdeep and surface inside Sootopolis.
+do Steven and Wallace meet you, and Wallace opens the Cave of Origin.
+do Pick up the Waterfall HM on B4F. At the bottom, beat or catch the legend. Save first.
+
+step rain
+place Sootopolis City
+done flag.80E | flag.4D4
+hours 11.84
+got won the Rain Badge from Wallace
+goal Beat Wallace in Sootopolis's gym. The ice floor cracks behind you.
+bring a Grass or Electric Pokemon
+nudge Step on every ice tile once, then the stairs appear. Wallace uses Water types.
+do The gym is in the middle of the crater.
+do Walk over every tile of each ice floor once. If you step on a crack, you fall back a floor.
+
+step victory-road
+place Victory Road
+done flag.7E | flag.4DD
+hours 12.37
+got made it to the Pokemon League
+goal Climb the waterfall at Ever Grande City and go through Victory Road.
+nudge Ever Grande is east of Sootopolis on Route 128. Wally waits at the far end of Victory Road.
+do Surf to Ever Grande. Use Waterfall to climb up.
+do Through Victory Road, you'll need Strength, Rock Smash and Flash.
+do Beat Wally near the exit.
+
+step league
+place Ever Grande City
+done flag.804
+hours 12.87
+got became the Hoenn Champion
+goal Beat the Elite Four and the Champion, one after another.
+bring lots of Revives and Hyper Potions
+nudge Sidney (Dark), Phoebe (Ghost), Glacia (Ice) and Drake (Dragon), then the Champion. You can't leave in between.
+do Save before you go in. You can't go back to the Poke Mart between fights.
+do Sidney uses Dark, Phoebe Ghost, Glacia Ice and Drake Dragon types.
+do The Champion is Steven, with Steel and Rock types.
+
+finished You're the Champion! Look for the hidden ruins and the legends still out there.

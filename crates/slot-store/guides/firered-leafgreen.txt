@@ -1,0 +1,338 @@
+# Guide: Pokemon FireRed and LeafGreen (USA, Europe) (Rev 1), one guide for both.
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Both games move their save around in memory every time you go through a door, and keep where
+# it is in a pointer: sb1 at 0x03005008, sb2 at 0x0300500C. flag is the game's flag list, 0x0EE0
+# into sb1; the numbers are the ones the pret/pokefirered decomp gives them (badges 0x820-0x827,
+# visited towns from 0x890, game clear 0x82C, the two Giovanni fights are trainer flags
+# 0x500 + 348 and 349). The Sevii Islands trip after Blaine isn't needed for the last gym, so it's
+# loose, and so is the Strength HM, which only matters at Victory Road.
+
+game BPRE BPGE
+name Pokemon FireRed and LeafGreen
+
+pointer sb1 0x5008
+pointer sb2 0x500C
+bytes name sb2+0x0000
+bits flag sb1+0x0EE0 1
+
+ready name.0
+
+# -------------------------------------------------------------------- the start
+
+step starter
+place Pallet Town
+done flag.828
+hours 0.16
+got chose your first Pokemon
+goal Try to leave town to the north. Professor Oak will stop you.
+nudge Walk into the tall grass at the top of Pallet Town, and Oak takes you to his lab to pick a Pokemon.
+do Go downstairs and out of the house. Head north to the grass at the top of town.
+do Oak stops you and leads you to his lab. Pick one of the three Poke Balls on the table.
+do Your rival picks the one that beats yours, and wants a battle at once. Win or lose, the story goes on.
+
+step pokedex
+place Viridian City
+done flag.829
+hours 0.5
+got got the Pokedex from Oak
+goal Go north to Viridian City's Poke Mart, then take Oak's parcel back to him.
+nudge The shopkeeper in Viridian's Poke Mart has a parcel for Oak. Take it back to his lab in Pallet Town.
+do Follow Route 1 north to Viridian City. The Poke Mart has the blue roof.
+do The clerk gives you Oak's Parcel. Walk back south to Pallet Town and give it to Oak in his lab.
+do Oak gives you and your rival a Pokedex each. Visit your rival's house next door for a Town Map.
+
+step boulder
+place Pewter City
+done flag.820 | flag.4B0
+hours 1.05
+got won the Boulder Badge from Brock
+goal Go north through Viridian Forest to Pewter City, and beat Brock in the gym.
+bring a Grass or Water Pokemon, or a Fighting one
+nudge Brock uses Rock types. Grass and Water moves hit them hard. Normal and Fire moves barely scratch them.
+do The old man in Viridian shows you how to catch Pokemon. Then go north up Route 2 into Viridian Forest.
+do The forest is a maze of trees and trainers. Keep heading north and you'll come out near Pewter City.
+do Brock's gym is in the middle of town. If you picked Charmander, catch a Mankey on Route 22 first.
+
+# -------------------------------------------------------------------- to the coast
+
+step fossil
+place Mt. Moon
+done flag.272 | flag.273
+hours 1.85
+got took a fossil in Mt. Moon
+goal Head east on Route 3 to Mt. Moon, and get through to the far side.
+nudge The way out is on the lowest floor. A scientist guards two fossils there. Beat him and take either one.
+do Go east from Pewter. The Pokemon Center at the foot of Mt. Moon is a good place to rest.
+do Inside, take the ladders down. Team Rocket are digging for fossils on the bottom floor.
+do Beat the Super Nerd guarding the two fossils, then take one. Either is fine. The exit is just past him.
+
+step cascade
+place Cerulean City
+done flag.821 | flag.4B1
+hours 2.47
+got won the Cascade Badge from Misty
+goal Follow Route 4 down to Cerulean City and beat Misty in the gym.
+bring a Grass or Electric Pokemon
+nudge Misty's Starmie is fast and strong. Grass and Electric moves work best. Oddish and Bellsprout are near Cerulean.
+do Route 4 runs east from Mt. Moon's exit down to Cerulean City.
+do The gym is in the middle of town. Misty uses Water types.
+
+step ss-ticket
+place Route 25
+done flag.234
+hours 2.8
+got got the S.S. Ticket from Bill
+goal Cross Nugget Bridge north of Cerulean, and find Bill's cottage at the end of Route 25.
+nudge Bill is stuck as a Pokemon. Use his machine to turn him back, and he gives you a ticket for the S.S. Anne.
+do Your rival waits at the south end of Nugget Bridge. After him, beat the five trainers on the bridge.
+do Keep going east along Route 24 and Route 25 to the cottage by the sea.
+do Talk to the Pokemon inside, use the computer when he steps into his machine, then talk to Bill.
+
+step cut
+place S.S. Anne
+done flag.237
+hours 3.3
+got learned Cut from the S.S. Anne's captain
+goal Go south through Cerulean to Vermilion City, and board the S.S. Anne.
+nudge The captain is seasick in his cabin at the top of the ship. Rub his back and he gives you HM01, Cut.
+do Go through the house that was robbed in Cerulean, then south down Route 5 and the Underground Path.
+do Route 6 leads to Vermilion City. Show your ticket at the dock to board the ship.
+do Climb to the top deck and go to the end. Your rival waits on the way. Teach Cut to a Pokemon after.
+
+step thunder
+place Vermilion City
+done flag.822 | flag.4B2
+hours 3.81
+got won the Thunder Badge from Lt. Surge
+goal Cut the small tree outside Vermilion's gym, and beat Lt. Surge.
+bring a Ground Pokemon, like Diglett from Diglett's Cave east of town
+nudge Two switches in the trash cans open the door. The second one is always next to the first.
+do Use Cut on the little tree in front of the gym.
+do Search the trash cans. When you find a switch, the second switch is in a can right beside it.
+do If you get it wrong, both reset. Lt. Surge uses Electric types. Ground types don't feel Electric moves.
+
+# -------------------------------------------------------------------- the middle of Kanto
+
+step lavender
+place Rock Tunnel
+done flag.894
+hours 4.5
+got made it to Lavender Town
+goal Cut through to Route 9 from Cerulean, and go east and south through Rock Tunnel.
+nudge Rock Tunnel is dark. Flash helps (HM05, from Oak's aide on Route 2 once you've caught 10 kinds), but isn't needed.
+do Go back to Cerulean and cut the tree on the east side, then follow Route 9 east.
+do Rest at the Pokemon Center by the tunnel. Inside, keep heading south through the floors.
+do Lavender Town is just south of the exit.
+
+step celadon
+place Celadon City
+done flag.896
+hours 4.8
+got reached Celadon City
+goal Go west from Lavender along Route 8, and take the Underground Path to Celadon.
+nudge Saffron's guards won't let you through yet. The little building on Route 8 has a tunnel under the city.
+do Head west out of Lavender onto Route 8.
+do The small building on the north side leads into the Underground Path. It comes out on Route 7.
+do Celadon City is just to the west.
+
+step rainbow
+place Celadon City
+done flag.823 | flag.4B3
+hours 5.51
+got won the Rainbow Badge from Erika
+goal Cut into Celadon's gym in the south of town and beat Erika.
+bring a Fire, Flying or Poison Pokemon
+nudge The gym is behind a small tree at the bottom of town. Erika uses Grass types.
+do Cut the tree by the gym's fence, on the south side of Celadon.
+do Fire, Flying, Ice and Poison moves are all strong against Erika's team.
+
+step hideout
+place Rocket Hideout
+done flag.65C
+hours 6.57
+got beat Giovanni and took the Silph Scope
+goal Team Rocket hide under Celadon's Game Corner. Find their boss, Giovanni.
+nudge A poster at the back of the Game Corner hides a switch. The lift needs a key, the Lift Key, from a Rocket on B4F.
+do In the Game Corner, beat the Rocket by the poster in the back, then press the switch behind it.
+do Floors have spinning arrow tiles. Step off them where you need to stop.
+do Get the Lift Key on B4F, ride the lift down, and beat Giovanni. He leaves the Silph Scope.
+
+step fuji
+place Pokemon Tower
+done flag.23D | flag.23C
+hours 7.3
+got saved Mr. Fuji and got the Poke Flute
+goal Take the Silph Scope to Lavender's Pokemon Tower, and climb to the top.
+nudge With the scope you can see the ghost on 6F. Mr. Fuji is held at the top, and gives you the Poke Flute.
+do Your rival waits on 2F. Keep climbing. Heal at the purified circle on 5F.
+do On 6F the ghost is a Marowak. Calm it, then beat the Rockets on 7F.
+do Mr. Fuji goes home. Talk to him in his house in Lavender for the Poke Flute.
+
+step fuchsia
+place Fuchsia City
+done flag.897
+hours 8.2
+got reached Fuchsia City
+goal Wake the sleeping Snorlax south of Lavender with the Poke Flute, and go to Fuchsia.
+nudge Route 12 runs south from Lavender. Play the flute next to Snorlax. Routes 12 to 15 lead to Fuchsia City.
+do Go south of Lavender to Route 12. Stand by Snorlax and use the Poke Flute. It wants a fight. Catch it if you like.
+do Follow the coast south, then west along Routes 13, 14 and 15 to Fuchsia City.
+
+step soul
+place Fuchsia City
+done flag.824 | flag.4B4
+hours 9.1
+got won the Soul Badge from Koga
+goal Beat Koga in Fuchsia's gym. The walls inside are invisible.
+bring a Psychic or Ground Pokemon, and some Antidotes
+nudge Bump around to find the gaps in the glass walls. Koga uses Poison types.
+do The gym is in the south-west of town. Invisible walls make a little maze.
+do Psychic and Ground moves work well against Koga.
+
+step surf
+place Safari Zone
+done flag.239
+hours 9.4
+got found the Surf HM in the Safari Zone
+goal Find the secret house deep in the Safari Zone for the Surf HM.
+nudge It's in the far west area. You have 600 steps per visit, so head straight there.
+do Pay at the Safari Zone gate in the north of Fuchsia. You can only catch with Safari Balls inside.
+do Go through the center, then the east and north areas, to the west area. The house is at the far end.
+do Pick up the Gold Teeth in the west area too, for the next step.
+
+step strength loose
+place Fuchsia City
+done flag.23A
+hours 9.6
+got got Strength from the Safari Zone Warden
+goal Give the Gold Teeth to the Safari Zone Warden in Fuchsia for the Strength HM.
+nudge The Warden's house is in the south of Fuchsia. You'll need Strength for Victory Road.
+do The Gold Teeth are on the ground in the Safari Zone's west area.
+do Take them to the old man in the house near the Pokemon Center. He gives you HM04, Strength.
+
+step tea
+place Celadon City
+done flag.2A6
+hours 9.8
+got got the Tea that lets you into Saffron
+goal Saffron's guards are thirsty. Get Tea from the old woman in Celadon Mansion.
+nudge Celadon Mansion is the big building north of the Pokemon Center. She's on the ground floor.
+do Fly or walk back to Celadon City.
+do Go in the front door of Celadon Mansion. The old woman on the left of the ground floor gives you Tea.
+do Any of the four gates into Saffron will now let you in.
+
+step silph
+place Silph Co.
+done flag.65D
+hours 10.39
+got drove Team Rocket out of Silph Co.
+goal Team Rocket have taken over Saffron's Silph Co. Climb to Giovanni on 11F.
+nudge Find the Card Key on 5F to open the doors. Teleport pads link the floors; the one on 3F goes to 7F.
+do Silph Co. is the tall building in the middle of Saffron.
+do The Card Key is on 5F. It opens every locked door.
+do On 7F your rival waits, and someone gives you a Lapras. A pad on 3F jumps to 11F, where Giovanni is.
+
+step marsh
+place Saffron City
+done flag.825 | flag.4B5
+hours 10.48
+got won the Marsh Badge from Sabrina
+goal Beat Sabrina in Saffron's gym. Teleport pads link its rooms.
+bring a Bug or Ghost Pokemon, or a hard hitter
+nudge Sabrina uses Psychic types. Bug moves are strong. Strong physical moves work too.
+do The gym is next to the Fighting Dojo, in the north of Saffron.
+do Try the pads one by one. Sabrina is in the room in the middle.
+
+# -------------------------------------------------------------------- the last badges
+
+step cinnabar
+place Cinnabar Island
+done flag.898
+hours 10.8
+got reached Cinnabar Island
+goal Surf south from Pallet Town down Route 21 to Cinnabar Island.
+nudge Teach Surf to a Pokemon. Pallet Town's south shore leads straight there.
+do Fly to Pallet Town, then Surf south along Route 21.
+do You can also Surf from Fuchsia west through the Seafoam Islands.
+
+step key
+place Pokemon Mansion
+done flag.1A8
+hours 11.1
+got found the Secret Key
+goal Cinnabar's gym is locked. Find the Secret Key in the burnt-out Pokemon Mansion.
+nudge The statues hide switches that open and close doors. The key is on the bottom floor.
+do The mansion is in the north-west of the island.
+do Press a statue's switch when a door is in your way. Go up to 3F and drop through the hole to get down.
+do The Secret Key is on the floor of B1F, in the room to the south-west.
+
+step volcano
+place Cinnabar Island
+done flag.826 | flag.4B6
+hours 11.56
+got won the Volcano Badge from Blaine
+goal Use the Secret Key on Cinnabar's gym and beat Blaine.
+bring a Water, Ground or Rock Pokemon
+nudge Answer the quiz machines right to skip the gym's trainers. Blaine uses Fire types.
+do Open the gym door with the Secret Key.
+do Each machine asks a question. Right answers open the next door without a fight.
+
+step one-island loose
+place One Island
+done flag.845
+hours 11.8
+got sailed to the Sevii Islands with Bill
+goal Bill waits outside the gym. Say yes, and sail with him to One Island.
+nudge If you said no, he's in the Pokemon Center. You can't come back to Kanto until you've helped out.
+do Talk to Bill outside Cinnabar's gym, or in the Pokemon Center.
+do On One Island, Celio gives you a Tri-Pass and a Meteorite for a man on Two Island.
+
+step lostelle loose
+place Berry Forest
+done flag.2A3
+hours 12.35
+got found Lostelle in Berry Forest
+goal Take the Meteorite to Two Island, then find his lost daughter, Lostelle, past Three Island.
+nudge Three Island's bikers block the way. Beat them, then cross Bond Bridge into Berry Forest.
+do Take the ferry to Two Island. The man in the Game Corner asks you to find his daughter.
+do Sail to Three Island and beat the bikers. Then go west across Bond Bridge to Berry Forest.
+do Lostelle is at the far end, with a Hypno. Then give the man his Meteorite, and see Celio and Bill to go home.
+
+step earth
+place Viridian City
+done flag.827 | flag.4B7
+hours 12.81
+got won the Earth Badge from Giovanni
+goal Viridian City's gym is open at last. Beat its leader.
+bring a Water, Grass or Ice Pokemon
+nudge The leader is Giovanni. He uses Ground types. Spinning tiles in the gym lead the way.
+do Fly to Viridian City. The gym is in the north-east.
+do Step on the arrows to slide across the floor. Giovanni waits at the end.
+
+step victory-road
+place Victory Road
+done flag.899
+hours 13.6
+got made it through Victory Road
+goal Go west from Viridian on Route 22, then north past the badge gates and through Victory Road.
+nudge Push the boulders onto the switches with Strength to open the way. Your rival waits on Route 22 first.
+do Your rival waits on Route 22. Then each gate on Route 23 checks one badge.
+do Use Strength on the boulders. Each one that drops onto a switch clears a rock wall.
+do The Indigo Plateau is just past the exit. Stock up at its Poke Mart.
+
+step league
+place Indigo Plateau
+done flag.82C | flag.4BC
+hours 14.97
+got became the Pokemon League Champion
+goal Beat the Elite Four and the Champion, one after another.
+bring lots of Revives and Hyper Potions
+nudge Lorelei (Ice), Bruno (Fighting), Agatha (Ghost) and Lance (Dragon), then the Champion. You can't leave in between.
+do Save before you go in. You can't go back to the Poke Mart between fights.
+do Lorelei uses Ice, Bruno Fighting and Rock, Agatha Ghost and Poison, Lance Dragon and Flying.
+do The Champion is your rival, with a mixed team.
+
+finished You're the Champion! The Sevii Islands open up more after the credits.

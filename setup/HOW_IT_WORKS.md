@@ -205,6 +205,7 @@ Not shown in link play. Games with a guide, all the USA version:
 - **Metroid:** Fusion, Zero Mission
 - **Castlevania:** Aria of Sorrow, Circle of the Moon, Harmony of Dissonance
 - **RPGs:** Golden Sun, Mario & Luigi: Superstar Saga
+- **Pokemon (GBA):** FireRed and LeafGreen (one guide), Emerald, Ruby and Sapphire (one guide)
 
 How it works:
 - **The seal:** every game with a guide wears a gold "Guide Inside" seal on its cart
@@ -235,6 +236,15 @@ How it works:
   Their addresses are as the Game Boy sees them (0xC000-0xDFFF), read through rcheevos with
   Gambatte. The Oracles' addresses come from the oracles-disasm project (treasure, essence, global
   flag bit arrays); Link's Awakening's from the LADX disassembly.
+  **Saves that move (Pokemon):** Emerald, FireRed and LeafGreen move their save around in memory
+  and keep its address in a pointer. A guide says `pointer sb1 0x5008`, then `bits flag
+  sb1+0x0EE0 1` reads past wherever the pointer points just now (`Watch::read` in walkthrough.rs:
+  read the pointer, turn its GBA address into an RA one, then read the bytes; a pointer that
+  points nowhere reads as nothing, so the guide waits). Reads happen between frames, never
+  mid-move. Pointers: FireRed/LeafGreen 0x03005008/0x0300500C, Emerald 0x03005D8C/0x03005D90.
+  Ruby and Sapphire don't move theirs (name 0x02024EA4, flags 0x02026954). Flag numbers come from
+  the pret decomps (pokefirered, pokeemerald, pokeruby: `include/constants/flags.h`), and RA's
+  code notes agree on the addresses.
   Try the memory addresses on the real game too. One trap: some games take an item out of the bag's
   count while it's worn (Harmony of Dissonance does), so check the worn slots as well.
 - **Code:** `crates/slot/src/what_now.rs` (following along), `crates/slot-ui/src/what_now_page.rs`
