@@ -38,7 +38,7 @@ hours 1.2
 got beat Tolstar
 goal Get across Stardust Fields. Tolstar wants 100 coins.
 nudge Enemies and ? blocks have plenty of coins. The old ones from home don't count.
-do Play Border Jump to get over the border, then go through the pipe once so you can come back.
+do Play Border Jump to get over the border. Outside, the way on is south (the pipe to the north is a shortcut for later).
 do Follow the path to Bowser in the cannon. Tolstar opens a bridge to the rest of the fields.
 do Step on the star in the far room to learn the High Jump and Spin Jump, and reach the flag.
 do Go back round with 100 coins. Tolstar throws high balls and low ones: jump over the low, stand still for the high.
@@ -50,7 +50,7 @@ hours 2
 got beat Hoohooros
 goal Climb Hoohoo Mountain, beyond the village.
 nudge The hammer makers in the village need a stone from the top.
-do Fawful blocks the lower road. Take the upper one and visit the house on the bridge, then come back when it's finished.
+do Fawful blocks the lower road. Take the upper one to the house on the bridge, where they need a stone from the top.
 do On the mountain, let Mario fill up at a spring, stand before a burning statue and High Jump to put it out.
 do Each fire you put out starts a whirlwind. Spin Jump into it to float across a gap.
 do Where a spring is dry, look for a ! block reached by whirlwind.
@@ -142,7 +142,8 @@ nudge It's in the south-east of the kingdom, past the guards. Inside, follow the
 do Leave town by the east, go south to the guards and past them. On the next screen take the south-east way out; the school is there.
 do A light beam shows the way. Each mirror you turn opens the next shutter; follow the beam to see where.
 do The statues with red and blue buttons must match the picture on the wall outside. Hammer one to change its colour.
-do You need two barrels near the broken crane. One appears after a switch, the other after small Mario's maze on the far left.
+do You need two barrels by the crane. One drops after a switch, the other after small Mario's maze on the far left. If the crane takes Luigi, climb up below to save him.
+do Where the beam ends, fill Mario at the fountain. Luigi's hammer makes him spit at the wind-up rat.
 do Cackletta: avoid the dark holes. When there are three of her, hit the real one, the last to cast.
 do Then go down to the basement. Spit water at the wind-up toys to fill the gaps in the circuit, and beat Popple again.
 
@@ -166,7 +167,7 @@ goal Get back to the mainland under the sea, then meet Peach at the airport.
 nudge On the island's lower right, an orb and a fireplace raise a bridge to a pipe.
 do Under water go left. Light the fireplace on the right, swim past the spikes and go out at the lower left.
 do Power the orb, then go west and up to the cave. Light the fires in this order from the left: 1, 4, 3, 5, 2.
-do Take the pipe up. Outside, find the tree with the sign, south of town, and power the two orbs below it.
+do Take the pipe up. Leave town by the east, go south past the guards, and find the tree with a sign. Power the orbs just south of it.
 do On the runway, spit water on each plant, then use Luigi's Thunderhand on it.
 do Use thunder on the big plant while it's red, and fire when it's blue.
 
@@ -241,7 +242,7 @@ got won the piece from Hermie
 goal Cross the lagoon. Hermie the crab has the piece on his shell.
 nudge The big Koopa in the way can be knocked aside with the Dash.
 do Go south and east past two Koopas and through the sea. After the rollers, go south.
-do Spin against a floating block to push it. Boo statues only move when Mario is tickled: walk him in backwards.
+do Spin against a floating block to push it. Boo statues only move when Luigi has tickled Mario first.
 do For the timed blocks, put Mario at the back with his hand ready before you start the clock.
 do Each statue and timed run adds a piece of bridge. When the stone bridge is whole, go north.
 do Hit Hermie's claws first, then his face. Fire brings him out of his shell.
