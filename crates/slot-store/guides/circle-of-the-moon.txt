@@ -21,7 +21,7 @@ hours 0.3
 got learned to run
 goal Find a way out of the Catacomb.
 nudge Climb down the pit. Start at the bottom right.
-do Go down the pit, then into the big square room. There's a save point off the middle floor, on the left.
+do Go down the pit, then left into the big square room. There's a save point at its top left.
 do Monsters drop cards and armor here, so it pays to fight a little.
 do Leave by the bottom right, and jump over the Earth Demon's spikes. The boots are just past it.
 do Tap left or right twice to run.
@@ -125,7 +125,7 @@ nudge It's the door right below the Stairway's first save point.
 do With the Cleansing, the water stops hurting you as soon as you touch it.
 do Each switch raises or lowers the blocks. If you're stuck, go back to the last switch and hit it again.
 do Keep working right. Enemies drop the only hearts here.
-do Save near the end, then go down and right to Camilla. Hit her, not the skull. Duck under the laser.
+do Save near the end. Camilla is back left, down, and right. Hit her, not the skull. Duck under the laser.
 do The relic is on the right. Press Up and R to leap.
 
 step last-key
