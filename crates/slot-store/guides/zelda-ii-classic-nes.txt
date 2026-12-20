@@ -1,0 +1,211 @@
+# Guide: Zelda II: The Adventure of Link, Classic NES Series (USA, Europe).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# The GBA re-release runs the NES game as it was, with the NES's 2 KB of memory at RA 0x7200.
+# Addresses from RetroAchievements' notes for set 749, checked on the real game: a new file
+# starts with attack level 1 (z.0) and the crystal count (z.1D, 0x7994) at 6, which drops by one
+# for each palace finished. Spells z.4-z.B: Shield, Jump, Life, Fairy, Fire, Reflect, Spell,
+# Thunder. Items z.E-z.14: Candle, Glove, Raft, Boots, Flute, Cross, Hammer. zone 0x0E is the
+# ending in the North Palace.
+
+game FLBE
+name Zelda II
+
+bytes z 0x7977
+bytes zone 0x796E
+
+ready z.0>=1
+
+# ---------------------------------------------------------------- West Hyrule
+
+step shield
+place Rauru
+done z.4
+hours 0.2
+got learned Shield in Rauru
+goal Leave the North Palace and walk east to the town of Rauru. A wise man there teaches magic.
+nudge The wise man lives in a house in the middle of town. Talk to the old men in each house.
+do Walk out of the palace and east along the road to Rauru.
+do Go into the houses. The wise man in one near the middle teaches you Shield.
+do Press Start to pick a spell and Select to cast it. Shield halves the damage you take.
+
+step parapa
+place Parapa Palace
+done z.1D=5 | z.1D=4 | z.1D=3 | z.1D=2 | z.1D=1 | z.1D=0
+hours 1.2
+got set the first crystal
+goal Go through the cave north of Rauru to the desert. Parapa Palace holds the Candle and the first boss.
+nudge A heart container sits in the oasis south of the desert. The palace is north.
+bring a few levels of Attack, and the Shield spell
+do Take the cave north of Rauru. In the desert, walk south to the oasis for a heart container first.
+do Head north into Parapa Palace. The Candle lights dark caves.
+do Beat Horsehead, a big knight with a mace: jump and strike his head.
+do Walk up to the statue at the palace's end to set the crystal.
+
+step jump
+place Ruto
+done z.5
+hours 1.7
+got learned Jump in Ruto
+goal Find a lost statue in a desert cave, then take it west to the town of Ruto.
+nudge The statue's cave is in the desert north of the North Palace. A woman in Ruto wants it back.
+do A magic container is in the cave south of the North Palace. The statue is in the cave north of it.
+do Follow the north road west to Ruto. Give the statue to the woman outside a house in the middle.
+do The wise man inside teaches you Jump.
+
+step life
+place Saria
+done z.6
+hours 2.4
+got learned Life in Saria
+goal Go south through the cave below Ruto to the woods, find Bagu's hut, then cross to Saria.
+nudge Bagu's hut is in the woods north of a bridge. His note lets you cross Saria's river.
+do Go through the cave south of Ruto. Jump to get out of it.
+do In the woods north of the bridge, find Bagu's hut. He gives you a note for the bridge guard.
+do In Saria, look under the table in a house in the middle of town for a mirror.
+do Give the mirror to the woman outside a house near the start of town. The wise man teaches you Life.
+do Show Bagu's note to the guard further on and cross the bridge south out of town.
+
+step hammer
+place Death Mountain
+done z.14
+hours 3.2
+got found the Hammer
+goal Death Mountain is a maze of caves south of Saria. The Hammer is in a cave by Spectacle Rock.
+nudge Through the caves: right, right, right, right, right, down, down, down. Don't take the lift.
+bring plenty of Life spells: the caves are tough
+do Follow the caves from the entrance: right five times (skip the lift), then down three times.
+do The Hammer is in the cave on the right side of Spectacle Rock.
+do Break the rock on its left side for a magic container. Leave by the cave to the far right.
+
+step fairy
+place Mido
+done z.7
+hours 3.8
+got learned Fairy in Mido
+goal Cross the long bridge east to the graveyard, find the Medicine in the swamp, then visit Mido.
+nudge Smash the boulders on the road with the Hammer. The Medicine is in a cave north-west of Bagu's hut.
+do Cross the long bridge to the graveyard. Smash the boulder on the road north of it and go west.
+do Break the boulder in front of the swamp cave north-west of Bagu's hut. The Medicine is inside.
+do In Mido, jump up to the church's high door: a knight there teaches the Downward Thrust.
+do Give the Medicine to the woman outside a house further on. The wise man teaches you Fairy.
+
+step midoro
+place Midoro Palace
+done z.1D=4 | z.1D=3 | z.1D=2 | z.1D=1 | z.1D=0
+hours 4.5
+got set the second crystal
+goal Midoro Palace is in the mountains above Bagu's hut. It holds the Glove.
+nudge Follow the mountain range above Bagu's hut up and round to the left.
+do Follow the mountains north of Bagu's hut up and around to the west.
+do The Glove breaks blocks. Strike the blocks in your way.
+do Beat Helmethead: knock his helmets off, then hit his head. Set the crystal in the statue.
+
+step island
+place Island Palace
+done z.1D=3 | z.1D=2 | z.1D=1 | z.1D=0
+hours 5.2
+got set the third crystal
+goal The Island Palace is reached through a false grave in the graveyard by Mido.
+nudge From the king's grave in the middle, go south to the grave that isn't real. Use Fairy to fly out of the pit.
+do In the graveyard, start at the big grave in the middle and walk south onto a grave that drops you in.
+do Turn into a fairy to fly through the tunnel, then walk round the island to the palace.
+do The Raft is inside. The boss is a knight on horseback: strike him as he charges past.
+
+# ---------------------------------------------------------------- East Hyrule
+
+step fire
+place Nabooru
+done z.8
+hours 5.7
+got learned Fire in Nabooru
+goal Sail the Raft from the dock below Mido to the east. Fetch water for a thirsty woman in Nabooru.
+nudge Nabooru is to the south-east of where you land. Its fountain is in the middle of town.
+do Stand on the dock below Mido with the Raft and you sail east.
+do Walk south-east to Nabooru. Take water from the fountain in the middle of town.
+do Give it to the woman outside a house nearby. The wise man teaches you Fire.
+
+step reflect
+place Darunia
+done z.9
+hours 6.4
+got learned Reflect in Darunia
+goal A child was taken to Maze Island. Rescue them, then take them home to Darunia in the far west.
+nudge The child is down a hole in Maze Island's south-east corner. Darunia is far west across the north.
+do Go through the cave north of Nabooru, then east over the bridge to Maze Island.
+do Drop into the hole in the island's south-east corner and find the child.
+do Walk far west across the north to Darunia. Jump across the roofs to a chimney for the Upward Thrust.
+do Take the child to the woman outside a house further on. The wise man teaches you Reflect.
+
+step maze
+place Maze Island Palace
+done z.1D=2 | z.1D=1 | z.1D=0
+hours 7.1
+got set the fourth crystal
+goal The palace is in Maze Island's north-east corner. The Boots inside let you walk on water.
+nudge A magic container waits in the north-west corner of the island on the way.
+bring Reflect, for the boss's beams
+do Go back to Maze Island. Drop into the hole in the north-west corner for a magic container.
+do Make your way round to the palace in the north-east corner. Find the Boots.
+do Carock warps around firing beams. Cast Reflect and his beams hurt him instead.
+
+step ocean
+place Ocean Palace
+done z.1D=1 | z.1D=0
+hours 7.8
+got set the fifth crystal
+goal Walk across the sea east of Nabooru with the Boots. The Ocean Palace holds the Flute.
+nudge A side path north off the water leads to a heart container before the palace.
+do From Nabooru walk east onto the sea. Take the branch north for a heart container.
+do Follow the water to the palace. The Flute is inside.
+do Gooma swings a ball and chain. Strike when it has passed, from below its reach.
+
+step spell
+place New Kasuto
+done z.A
+hours 8.4
+got learned Spell in New Kasuto
+goal Play the Flute to scare off the monster blocking the south-east. New Kasuto is hidden in the woods.
+nudge Smash the trees in the east-coast woods with the Hammer to find the town. The wise man needs seven magic bars.
+do Play the Flute at the monster south of Nabooru to clear the way, then pass through the mountains.
+do Go north along the river, east into the cave north of the lake, and on to the east-coast woods.
+do Smash the trees with the Hammer to uncover New Kasuto. Take the magic container in a house at its start.
+do The wise man teaches Spell if you have seven magic bars. Cast it in the last part of town for the Magic Key.
+
+step thunder
+place Old Kasuto
+done z.B
+hours 8.8
+got learned Thunder in Old Kasuto
+goal Old Kasuto, a ghost town south along the coast, has one wise man left. He needs eight magic bars.
+nudge Go back through the cave and follow the south-east coast. A heart container lies on the way.
+do Follow the south-east coast south from the cave. Cross the bridge to Old Kasuto.
+do The wise man in the first house teaches Thunder if your magic meter has eight bars.
+
+step hidden
+place Hidden Palace
+done z.1D=0
+hours 9.3
+got set the sixth crystal
+goal The last palace is hidden among three rocks east of Old Kasuto. Play the Flute there.
+nudge Stand in the middle of the three rocks and play the Flute. The palace rises.
+bring the Magic Key and the Flute
+do Cross the bridge east of Old Kasuto to the three rocks. Play the Flute in their middle.
+do The Cross inside lets you see invisible enemies.
+do Barba the dragon rises from lava. Jump and strike his head between his fire blasts.
+
+step grand
+place Great Palace
+done zone.0=14
+hours 10.0
+got woke Zelda
+goal With all six crystals set, the barrier at the Great Palace lifts. Find the Thunderbird and the end.
+nudge The way runs through the graveyard's south passage and the lava paths. Cast Thunder on the Thunderbird.
+bring Thunder, Shield, Reflect and as many magic bars as you can
+do Go through the graveyard's southern passage and follow the lava paths and caves to the palace.
+do Inside, find the Thunderbird. Cast Thunder to make it able to be hurt, then jump and strike its head.
+do Your own shadow waits past it. Crouch at the left edge and strike low.
+
+finished You've beaten your shadow and woken Zelda.
