@@ -1,0 +1,167 @@
+# Guide: Metroid, Classic NES Series (USA, Europe).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# The GBA re-release runs the NES game as it was: NES RAM at RA 0x7200, and the NES's $6000
+# work RAM at RA 0x38000. Addresses from RetroAchievements' notes for set 18464, checked on the
+# real game: 0x721E reads 0 on the title and menu, 8 then 3 once Samus appears, and taking the
+# Morph Ball sets bit 4 of 0x38878.
+# gear: b0 Bombs, b1 High Jump, b2 Long Beam, b3 Screw Attack, b4 Morph Ball, b5 Varia, b6 Wave,
+# b7 Ice (Wave and Ice replace each other). sam.3 = most missiles, sam.4 Kraid (1 beaten, bit 7
+# statue raised), sam.5 Ridley (2 beaten, bit 7 statue raised), sam.C = 1 when the ending plays.
+
+game FMRE
+name Metroid
+
+bytes mode 0x721E
+bytes sam 0x38877
+bits gear 0x38878 1
+
+ready mode.0=3 | mode.0=5 | mode.0=7 | mode.0=8 | mode.0=9
+
+# ---------------------------------------------------------------- Brinstar
+
+step morph-ball
+place Brinstar
+done gear.4
+hours 0.05
+got found the Morph Ball
+goal The way right is too low to walk through. Go left first: there's something on a pedestal.
+nudge Jump over the big rock to the left of where you start. The ball on the pedestal lets you roll up.
+do Run left from the start and jump over the rocks.
+do Jump onto the pedestal and touch the ball. Press Down to roll up into a ball.
+do Roll back right through the low gap and on to the tall shaft.
+
+step missiles
+place Brinstar
+done sam.3
+hours 0.3
+got found your first missiles
+goal You need missiles to open red doors. A pack lies at the bottom of the second big shaft.
+nudge Climb the first shaft to the bridge, cross to the second shaft and drop to its bottom door.
+do Climb the first tall shaft and take the bridge across to the second one.
+do Drop all the way down the second shaft and go through the door at the bottom.
+do Run along the corridor to the missiles. The lift down to Norfair is a short way past them.
+
+step long-beam loose
+place Brinstar
+done gear.2
+hours 0.5
+got found the Long Beam
+goal The Long Beam makes your shots reach across the screen. It's behind a red door in West Brinstar.
+nudge Red doors need five missiles. Climb the first shaft past the bridge and take the next door left.
+do Go back over the bridge to the first shaft and keep climbing. Take the next door to the left.
+do At the end of the room, fire five missiles at the red door. The Long Beam is inside.
+
+step bombs
+place Brinstar
+done gear.0
+hours 0.8
+got found the Bombs
+goal The Bombs are behind another red door, east past the acid lakes.
+nudge From the bridge, take the door across from it and head right over the acid to another shaft.
+do Cross the bridge and go through the door straight across. Hop the acid lakes heading right.
+do An Energy Tank waits along the way. Keep right to the next tall shaft.
+do Climb to the next door on the left. Open the red door at the end with five missiles.
+do In ball form, press B to drop a bomb. Bombs break some floors and walls.
+
+step varia loose
+place Brinstar
+done gear.5
+hours 1.1
+got found the Varia Suit
+goal The Varia Suit halves the damage you take. It sits high up in East Brinstar.
+nudge It's easier with the High Jump Boots from Norfair. Shoot the ceiling in the narrow corridor to climb up.
+do Get the Ice Beam first (bomb through the bridge left of the first Energy Tank), or come back with High Jump.
+do In the narrow corridor between two blue doors, shoot the ceiling blocks and jump up through the gap.
+do Reach the high blue door, then open the red door at the end of the next room.
+
+# ---------------------------------------------------------------- Norfair
+
+step high-jump
+place Norfair
+done gear.1
+hours 1.7
+got found the High Jump Boots
+goal Take the lift down to Norfair. The High Jump Boots are near the bottom of its long right-hand shaft.
+nudge Drop down the right-hand shaft. The floor that looks like the bottom can be bombed on its right side.
+do Ride the lift past the first missiles in Brinstar down to Norfair.
+do Go through the right door below the lift and cross the long lava hall to the far right shaft.
+do Drop down. Bomb the right side of the false floor and keep going to the door on the left.
+
+step screw-attack loose
+place Norfair
+done gear.3
+hours 2.1
+got found the Screw Attack
+goal The Screw Attack turns your spin jump into a weapon. Its room hides behind the High Jump room.
+nudge Bomb the floor under the High Jump statue, then tunnel left through the wall.
+bring the Ice Beam, to make stepping stones of enemies
+do In the High Jump room, bomb the floor below the statue and roll left into the wall.
+do Freeze enemies and jump off them to clear the tall walls in the hall beyond.
+do Keep going left into a green bubble room. Its floor and ceiling hide the way on.
+
+step ice-beam loose
+place Norfair
+done gear.7
+hours 2.4
+got have the Ice Beam
+goal You'll need the Ice Beam to stop the Metroids at the end. Brinstar and Norfair each have one.
+nudge Norfair's is at the top of the right-hand shaft. Taking the Wave Beam swaps the Ice Beam away.
+do Climb to the top of Norfair's right-hand shaft and squeeze through the gap in its ceiling.
+do Go left at the top, past more missiles. Bomb by the wall to reach the Ice Beam's room.
+do If you pick up the Wave Beam later, come back for the Ice Beam before Tourian.
+
+# ---------------------------------------------------------------- The hideouts
+
+step kraid
+place Kraid's Hideout
+done sam.4
+hours 3.3
+got beat Kraid
+goal Kraid hides under Brinstar. The way down is through the floor of the bridge where you started.
+nudge Bomb the bridge in the first room. At the bottom of the shaft a door leads to the lift.
+bring plenty of missiles, and the Ice Beam helps
+do Go back to the very first room. Bomb through the bridge and drop to the door below.
+do In the hideout, freeze the floating Rippers to climb to the lowest red door in the middle shaft.
+do Freeze the spikes Kraid throws, then stand close and fire missiles. Or bomb him up close.
+
+step ridley
+place Ridley's Hideout
+done sam.5
+hours 4.5
+got beat Ridley
+goal Ridley lives below Norfair. The door to his hideout is under the High Jump door.
+nudge Cross the platforms past the fire-breathing creatures, then take the door at the bottom of the next shaft.
+bring plenty of missiles and the Varia Suit
+do In Norfair's right-hand shaft, take the door below the High Jump door. Cross the lava hall.
+do Drop down the next shaft and take the bottom door to the lift.
+do Missiles bounce off his fireballs, so fight from up close or from underneath him.
+
+step statues
+place Brinstar
+done sam.4>=128 & sam.5>=128
+hours 4.9
+got raised both statues
+goal With both bosses gone, the statues of Kraid and Ridley at the top of West Brinstar open the way.
+nudge Climb to the very top of West Brinstar and go left. Shoot each statue to make it rise.
+do Climb West Brinstar's first shaft to the top and follow the long corridor left.
+do Shoot both statues. They rise and form a bridge over the acid to the lift to Tourian.
+
+# ---------------------------------------------------------------- Tourian
+
+step mother-brain
+place Tourian
+done sam.C
+hours 6.1
+got beat Mother Brain
+goal Mother Brain waits at the end of Tourian, behind five glass tanks. Then get out before it blows.
+nudge Freeze Metroids with the Ice Beam, then hit them with five missiles. Fill up on energy before the last door.
+bring the Ice Beam and every missile you can carry
+do Freeze each Metroid and finish it with missiles. If one latches on, roll up and drop bombs.
+do In the long last hall, beat Metroids to refill energy and missiles before going left.
+do Blast each of the five tanks with missiles without stopping, then do the same to Mother Brain.
+do Climb the shaft to the surface before the timer runs out.
+
+finished You've beaten Mother Brain and escaped Zebes.

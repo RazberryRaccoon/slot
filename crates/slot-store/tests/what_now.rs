@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 17);
+    assert_eq!(walkthroughs().len(), 18);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
