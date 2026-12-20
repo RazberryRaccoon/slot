@@ -56,6 +56,7 @@ const FILES: &[&str] = &[
     include_str!("../guides/firered-leafgreen.txt"),
     include_str!("../guides/emerald.txt"),
     include_str!("../guides/ruby-sapphire.txt"),
+    include_str!("../guides/crystalis.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far

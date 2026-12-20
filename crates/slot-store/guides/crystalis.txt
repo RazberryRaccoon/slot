@@ -1,0 +1,557 @@
+# Guide: Crystalis (USA), the Game Boy Color version.
+#
+# Every word here is our own, checked against at least two walkthroughs (the GBC remake moved a
+# lot from the NES original: the Alarm Flute's cave, the Necklace of Fate, Kensu's Body, Stom's
+# Pendant, the Storm Bracelet in the Oasis Cave, and DYNA before the last fight).
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Addresses from RetroAchievements' code notes for set 6385, checked on the real game: st.4 is
+# the hero's level (0 on the title screen), and the story's event bits start at 0xC2EE, lowest
+# bit first, so ev.1 is "$100 from Zebu's student" (seen set on a new game). ev.N is bit N%8 of
+# the byte N/8 past 0xC2EE.
+
+game gbc:AYJE
+name Crystalis
+
+bytes st 0xC2C7
+bits ev 0xC2EE 1
+
+ready st.4>=1
+
+# ---------------------------------------------------------------- Leaf and the Valley of Wind
+
+step sword
+place Leaf
+done ev.2
+hours 0.07
+got got the Sword of Wind
+goal Leave the cave you woke up in and visit the elder of Leaf. He has a sword for you.
+nudge The elder lives in the house in the top left of the village, not the shed beside it.
+do Walk out of the cave and follow the man into Leaf.
+do The man in the top right house gives you $100. Buy the Tanned Hide at the armor shop.
+do Talk to the elder in the top left house. He gives you the Sword of Wind.
+
+step windmill
+place Valley of Wind
+done ev.7 | ev.8
+hours 0.34
+got started the windmill
+goal The windmill in the Valley of Wind is broken. Find the Alarm Flute and wake its keeper.
+nudge The Alarm Flute is in a chest in a cave at the far east of the valley. The keeper sleeps in a cave over the bridge.
+do North of Leaf, Zebu waits in a cave on the west side of the valley. He asks you to fix the windmill.
+do Go to the far east of the valley and into the cave. Take the bottom fork, then go north and east to the Alarm Flute.
+do Go north to the mountains and a little west, up the path and over the bridge into the cave.
+do Take the north path to the sleeping keeper and wake him with the Alarm Flute for the Windmill Key.
+do Go back to the fork and west out of the cave. Use the key in the windmill next door.
+
+step refresh
+place Valley of Wind
+done ev.9
+hours 0.38
+got learned Refresh from Zebu
+goal The windmill opened a cave. Before you go in, see Zebu again.
+nudge Zebu is still in his cave on the west side of the valley. He teaches you your first spell.
+do Zebu appears as you leave the windmill and asks you to visit him first.
+do Go back to his cave. He teaches you Refresh, which heals you, and tells you about a monster in the new cave.
+
+step rabbit-boots
+place Windmill Cave
+done ev.12
+hours 0.63
+got beat the giant bat in the Windmill Cave
+goal Go through the new cave by the windmill and beat the giant bat at the far end.
+nudge The Ball of Wind is in a chest in the cave: it lets the sword fire a stronger shot that breaks cracked walls. Be level 3 before the bat.
+bring an Antidote for the red slimes' poison
+do Go through two rooms to a long hall. A door on its north side has an Antidote.
+do Take the last door in the corner. Go east at the 4-way, south at the 3-way, to the Ball of Wind.
+do Hold the button to charge a level 2 shot. Fire it at grey, cracked walls to break them.
+do Go back past the 3-way and break the wall to the north. Go on across, to the big room.
+do The bat flies fast and calls small bats. Hit it with charged shots. Zebu gives you the Rabbit Boots after.
+
+# ---------------------------------------------------------------- Cordel Plains and Oak
+
+step gas-mask
+place Brynmaer
+done ev.17
+hours 0.85
+got gave Akahana his Statue of Onyx
+goal Walk to the town of Brynmaer. A man there has lost a statue; find it for a Gas Mask.
+nudge The Statue of Onyx is in a chest east of the river: cross the bridge past the poison marsh.
+do Leave the cave, go south, then west into Brynmaer. Akahana stands by the entrance.
+do Go east to the river, north round the poison marsh, and east over the bridge. The chest has the statue.
+do Give it to Akahana. He gives you a Gas Mask and tells you of a school north of town.
+
+step telepathy
+place Tornel's house
+done ev.1A
+hours 1.01
+got won the sparring match at Tornel's house
+goal Visit the training house north of the bridge. Win a sparring match to learn Telepathy.
+nudge Press the attack button as fast as you can to push the pupil to the wall. It's easier at level 6.
+do The people of Oak, in the forest east of here, won't talk to you yet. You need Telepathy first.
+do From the bridge go north, across the rocks, to the house. Tornel asks you to spar with his pupil Stom.
+do Mash the attack button to push Stom against the wall. Tornel teaches you Telepathy.
+
+step sword-of-fire
+place Oak
+done ev.1E
+hours 1.27
+got got the Sword of Fire from Oak's elder
+goal Find the lost child of Oak, in the poison forest, and the elder will give you a new sword.
+nudge Wear the Gas Mask in the forest. The child is in the forest's south-east. His mother lives near Oak's entrance.
+bring the Gas Mask
+do Cross the bridge, hop the poison marsh with the Rabbit Boots, and go east into the forest.
+do In Oak, the mother in the south-west house has lost her son.
+do Go down from Oak, east one block, and south at the 4-way, round the corner. Walk him home.
+do The mother gives you the Insect Flute. The elder, in the north house, gives you the Sword of Fire.
+
+step ball-of-fire
+place Poison Forest
+done ev.21
+hours 1.44
+got beat the giant insect in the forest
+goal Call the giant insect with the Insect Flute, deep in the forest, and beat it.
+nudge The spot is at a dead end in the forest's north-east. Only the Sword of Fire hurts it. Be level 6.
+do From the forest's entrance go three blocks along the north side, up one, then east to the end of the path.
+do Play the Insect Flute there. Hit the insect with the Sword of Fire while it rests between shots.
+do The chest it leaves has the Ball of Fire: charged fire shots now melt ice walls.
+
+# ---------------------------------------------------------------- Mt. Sabre
+
+step tornado
+place Mt. Sabre West
+done ev.2A
+hours 1.69
+got found the Tornado Bracelet
+goal Climb Mt. Sabre, in the south-west corner of the plains, and find the Tornado Bracelet.
+nudge Take the left path at the first fork. Melt the ice wall inside the far cave with a charged fire shot.
+do From Brynmaer go east to the river, south as far as you can, then west along the bottom edge.
+do Go west at the fork, past the ice, into a cave. Come out, cross the bridge east, and enter the next cave.
+do Melt the wall with a level 2 fire shot. Either way at the fork leads to the Tornado Bracelet.
+
+step teleport
+place Mt. Sabre West
+done ev.2B
+hours 1.86
+got learned Teleport from Tornel
+goal Tornel waits higher up the mountain. Show him the Tornado Bracelet.
+nudge The way up is the cave at the end of the path south-west of the first fork.
+do Go back out, then west and south to the end of the path, past the ice, into the cave.
+do Go east, melt the wall, and take the door at the end. East at the 3-way, then north at the next.
+do Go through the next room, melt one more wall, and step outside. Tornel teaches you Teleport.
+
+step leaf-shed
+place Leaf
+done ev.2C
+hours 1.94
+got heard what happened to Leaf
+goal Go back to Leaf. Something terrible has happened there.
+nudge The village is empty. Someone is hiding in the shed next to the elder's house.
+do Teleport to Leaf, or walk back through the Valley of Wind.
+do Look in the shed beside the elder's house. The rabbit tells you soldiers took everyone away.
+
+step kelbesque
+place Mt. Sabre North
+done ev.3E
+hours 2.28
+got beat General Kelbesque
+goal The people of Leaf are prisoners on the north side of Mt. Sabre. Climb up and free them.
+nudge The way up is north of the poison forest's entrance. Kelbesque only feels the Sword of Wind. Be level 8.
+do From the forest's entrance, go north to the mountains, west above the trees, and hop north over the marsh.
+do Zebu lifts a barrier for you. Rest at Nadare's Inn, then beat the two soldiers at the cave.
+do Through the caves, melt the ice walls and keep heading north and west. The prison is far east past the ice.
+do In the prison hall the Key to the Prison is in a chest to the west. Melt the walls to free the prisoners.
+do Go out the north door. Fight General Kelbesque with the Sword of Wind; he drops the Flame Bracelet.
+
+step paralysis
+place Mt. Sabre North
+done ev.43
+hours 2.37
+got freed the elder of Leaf
+goal Open the locked cell behind Kelbesque with the Key to the Prison.
+nudge Leaf's elder is inside. Walk on past him and Tornel meets you.
+do Use the Key to the Prison on the cell door. Talk to the elder.
+do Go north. Tornel teaches you Paralysis, which stops people in their tracks.
+do Go out the door, slide down the ice, and go left over the bridge to Portoa.
+
+# ---------------------------------------------------------------- Portoa and the Waterfall Valley
+
+step flute-of-lime
+place Portoa
+done ev.49
+hours 2.54
+got got the Flute of Lime
+goal The Queen of Portoa hides a secret. Follow her when she slips out the back.
+nudge Paralysis freezes the guards. Talk to the queen, then the fortune teller behind the inn, then the queen again.
+do Go into the palace behind the armor shop. Paralyze the guard and talk to the queen through the middle door.
+do Visit the fortune teller behind the inn, then go back to the queen. She leaves by the back door.
+do Paralyze the guard there and follow her through the cave to the fortune teller's room.
+do The woman there gives you the Flute of Lime. It brings stone people back to life.
+
+step sword-of-water
+place Waterfall Cave
+done ev.53
+hours 2.87
+got found the Sword of Water
+goal Find the real queen, turned to stone, in the cave behind the waterfall, and the sword beyond her.
+nudge The cave is behind the waterfall north of Portoa. The Medusas turn you to stone: keep a Fruit of Lime.
+bring a Fruit of Lime, in case you're turned to stone
+do From Portoa go east to the river, then north to the waterfall and walk behind it.
+do North past the 4-way, break the cracked walls, then east at the 4-way. Melt the ice wall above.
+do Play the Flute of Lime at the two stone people. One is the real queen.
+do Go on. In the next room take the right-hand way, then north along the river to the Sword of Water.
+do On the left-hand way, a second Flute of Lime frees Akahana, who gives you the Shield Ring.
+
+step ball-of-water
+place Lime Tree Lake
+done ev.55
+hours 2.96
+got got the Ball of Water from Rage
+goal Take the Sword of Water to Rage, who stands in the lake in the valley's south-west.
+nudge Cross the wooden bridge south of Portoa, hop the marsh, and head to the south-west corner.
+do From Portoa go east to the wooden bridge, then south-east over the marsh to the valley's south side.
+do Go south-west, then west, into the corner. Go north to Rage. He gives you the Ball of Water.
+do Fire a charged water shot at the water to freeze a bridge. Inside is a message from Mesia.
+
+step shell-flute
+place Portoa
+done ev.5B
+hours 3.13
+got helped the hurt dolphin
+goal Go through the shed by Portoa's pawn shop. A hurt dolphin in the cave needs a Medical Herb.
+nudge The shed is to the right of the pawn shop. The dolphin is west across an ice bridge.
+bring a Medical Herb (the item shop sells them)
+do Buy a Medical Herb. Go into the shed right of the pawn shop and through its back door.
+do Asina teaches you Recover. Freeze a bridge, then go west to the dolphin.
+do Give it the Medical Herb. It gives you the Shell Flute to call it at the sea.
+
+step kirisa loose
+place Kirisa Cave
+done ev.C2
+hours 3.21
+got picked a Kirisa Plant
+goal A Kirisa Plant grows in a hidden field south-east of Portoa. Amazones' queen will want one.
+nudge Go south along the river bank from the way to the lake. Freeze a bridge between two marshes and go east.
+do Head toward Lime Tree Lake, but go south along the river. Freeze a bridge between the two marshes.
+do Go east into the cave. Break the cracked walls and keep going to the field at the far end.
+do The plant is in a chest in the flower bed in the field's top right corner.
+
+step blizzard loose
+place Amazones
+done ev.BD
+hours 3.3
+got found the Blizzard Bracelet
+goal The Blizzard Bracelet is in the queen's cellar in Amazones, south-east of Brynmaer.
+nudge Paralyze the guard at the last door on the right before she blocks it, then go downstairs.
+do From Brynmaer go east to the river and south. Freeze a bridge between the marshes and keep going south.
+do Hop the last marsh and take the path south into Amazones.
+do Paralyze the guard at the right-hand door. Inside, go round the queen to the stairs. The chest is downstairs.
+
+step fog-lamp
+place East Cave
+done ev.6B
+hours 3.47
+got gave the Fog Lamp back to the boatman
+goal The boatman west of Portoa lost his Fog Lamp. It's in the cave east of Portoa.
+nudge Cross the marsh and freeze a bridge over the river to the east. The lamp is deep in the cave.
+do From Portoa go east, hop the marsh, freeze a bridge over the river, and go on east into the cave.
+do Go north, east at the 3-way, and south through the door. In the next room go east, then south twice.
+do Go west through a door and back, then east to the far door. Either way round leads on to the Fog Lamp.
+do Give it to the boatman in the house at Portoa's west end. He lends you his boat.
+
+# ---------------------------------------------------------------- The Angry Sea
+
+step love-pendant
+place Angry Sea
+done ev.6E
+hours 3.63
+got found the Love Pendant
+goal Ride the boat to the lookout house, then call the dolphin. A pendant lies in a cave to the south.
+nudge Play the Shell Flute on the shore. Ride the dolphin south along the wall to a cave at the far side.
+do Take the boat to the house on the shore. Kensu sits inside, lost in thought.
+do Go out and play the Shell Flute. Ride the dolphin south along the southern wall to the far side.
+do Go into the cave there and ride east to the end. The chest holds the Love Pendant.
+
+step necklace
+place Joel
+done ev.6F
+hours 3.8
+got opened the cave with the Necklace of Fate
+goal Find Joel, on an island north-west of the lookout house. Its elder has a key of sorts.
+nudge The elder's house is in Joel's top left. The Necklace of Fate opens a gate west, past the whirlpools.
+do From the lookout house, ride north-west to an island with a cave. It leads into Joel.
+do The elder, in the top left house, tells you of Sabera and gives you the Necklace of Fate.
+do Ride west past the whirlpools to a big rock with a locked gate. Use the necklace on it.
+
+step sabera
+place Sabera's Castle
+done ev.79
+hours 4.14
+got beat Sabera
+goal Cross the cave to the Island of Spirits and storm Sabera's castle. She has Mesia.
+nudge The Mesia in the last room is Sabera: hit her and she shows herself. Only fire hurts her. Be level 11.
+bring the Sword of Fire
+do In the cave, freeze bridges and break walls, heading north and west. Ride the moving platform over the pit.
+do In the ruined town, Clark hides in the cellar of the left-hand house. The castle is north, up the stairs.
+do Go north twice and beat the giant bat again. Later go south, then east, and beat it once more.
+do Through the last door, the woman in the middle of the room is Sabera. Strike her until she changes.
+do Don't go up to the real Mesia: it's a trap and you'll drop through the floor. Sabera leaves a Broken Statue.
+
+step lighthouse
+place Joel
+done ev.7C | ev.E6
+hours 4.31
+got gave Kensu the Love Pendant
+goal Clark gives you Eye Glasses. Use them in Joel's shed to find the way to the lighthouse.
+nudge Wear the Eye Glasses in the shed's top right corner. A hidden passage leads to the lighthouse.
+do Talk to Clark in the cellar again. He gives you the Eye Glasses.
+do Back in Joel, use the Eye Glasses in the top right corner of the shed and follow the passage.
+do In the lighthouse, give Kensu the Love Pendant. He gives you the Glowing Light.
+do Use the Glowing Light on the Broken Statue to make the Statue of Gold.
+
+step sea-shrine
+place Angry Sea
+done ev.7E | ev.7F
+hours 4.48
+got calmed the Angry Sea
+goal Set the Statue of Gold on the sea shrine to calm the whirlpool. The way north opens.
+nudge The shrine is on a small island just north, behind the cave you opened with the necklace.
+do Ride the dolphin to the cave in the big rock, round behind it and a little north, to the small island.
+do Place the Statue of Gold in the shrine. A whirlpool vanishes.
+do Ride north along the waterfalls to the gap, then east to a shore with a cave. Asina teaches you Barrier.
+
+# ---------------------------------------------------------------- Swan and Amazones
+
+step change
+place Swan
+done ev.81
+hours 4.65
+got learned Change from Kensu
+goal Kensu is hiding in Swan. Paralysis shows him for who he is.
+nudge In the bar, cast Paralysis on the traveller by the right-hand table. Then try the last house on the right.
+do Go through the cave into Swan, then north into the bar.
+do Talk to the man by the table on the right and cast Paralysis on him. Kensu runs off.
+do Go east to the last door on the right. Paralyze the person standing in the bottom left. Kensu teaches you Change.
+
+step bow-of-moon
+place Amazones
+done ev.CC
+hours 4.82
+got got the Bow of Moon from Aryllis
+goal Change into a woman and give Queen Aryllis of Amazones a Kirisa Plant.
+nudge Only women may talk to the queen. The Kirisa Plant grows in a field south-east of Portoa.
+bring a Kirisa Plant
+do Teleport to Amazones and use Change to turn into a woman.
+do Walk past the guards into the right-hand house and give the queen the Kirisa Plant. She gives you the Bow of Moon.
+
+step checkpoint
+place Swan
+done ev.85
+hours 4.9
+got got past the checkpoint west of Swan
+goal Soldiers guard the door west of Swan. Change into one of them.
+nudge They open the door for a fellow soldier and leave it open for good.
+do Leave Swan to the west. Change into a soldier and talk to the guards.
+do Go through to the Goa plains.
+
+# ---------------------------------------------------------------- Mt. Hydra and Shyron
+
+step key-of-styx
+place Shyron
+done ev.87
+hours 5.07
+got got the Key of Styx from Zebu
+goal Find the rebels' town of Shyron, hidden on Mt. Hydra in the far west of the Goa plains.
+nudge Go all the way west, north round the corner, then down a path to the south-west. Freeze the lava flow.
+do Cross the plains west, go north round the corner and west to a path heading south-west.
+do On the mountain go west, then west at the fork. Freeze the lava flow and go through the cave.
+do Go west to the guards and into Shyron. Zebu, in the temple at the north end, gives you the Key of Styx.
+
+step sword-of-thunder
+place Cave of Styx
+done ev.8C
+hours 5.41
+got found the Sword of Thunder
+goal The Sword of Thunder lies deep in the Cave of Styx, behind a locked gate high on Mt. Hydra.
+nudge Take the cave north of the first fork, go round over a frozen bridge, and left at the next fork to the stairs.
+bring Rabbit Boots for the spikes
+do Back at the fork, go north into the cave, through it, west over the bridge, and freeze a gap.
+do Go east to a fork. Left leads to the stairs and the gate: use the Key of Styx.
+do Inside, east at the 3-way, up the stairs past the mage. Follow the river west, freezing two bridges.
+do Go south and east to a door, west to a 3-way, then right over the spikes and north to the chest.
+
+step mado
+place Shyron
+done ev.92
+hours 5.66
+got beat Mado in Shyron
+goal Head north from the Goa plains to the fortress city of Goa. Something is about to happen.
+nudge Mado only feels water. The Blizzard Bracelet's level 3 shot reaches all over the room. Be level 12.
+bring the Sword of Water and the Blizzard Bracelet
+do Back in Shyron, Azteca sends you to Goa. Go north across the Goa plains into the city.
+do Kensu, dressed as a soldier, waits by the north gate. Go through into the fortress.
+do Halfway up, Zebu tells you Shyron is under attack. Teleport there.
+do Fight Mado in the temple with water. He leaves the Ball of Thunder: thunder shots break the demon walls.
+
+# ---------------------------------------------------------------- The Fortress of Goa
+
+step warrior-ring loose
+place Goa
+done ev.B1
+hours 5.75
+got got the Warrior Ring
+goal A woman in Goa's top right house has a ring she borrowed from Akahana.
+nudge Change into Akahana before you go in.
+do Use Change to turn into Akahana and go into the top right house in Goa.
+do She gives back the Warrior Ring. With it you fire small shots without charging.
+
+step kelbesque-2
+place Fortress of Goa
+done ev.94
+hours 6
+got beat Kelbesque again
+goal Fight through the fortress's first floor. Kelbesque waits at the end.
+nudge Use Barrier past the statues that spit fire. Kelbesque is still weak to wind. Be level 13.
+bring the Sword of Wind and the Tornado Bracelet
+do Cast Barrier past the firing statues and break the demon wall with a level 2 thunder shot.
+do North to the 3-way, then west and north on the ground, past the stairs, to another 3-way.
+do Go west to the first stairs. Up top, go north to the far side, then east and south to Kelbesque.
+do Zebu waits in the next room. He heals you, and you can save.
+
+step sabera-2
+place Fortress of Goa
+done ev.A2
+hours 6.26
+got beat Sabera again
+goal Cross the second floor's rivers to Sabera's room.
+nudge Follow the river west to the end and freeze a bridge, then go back east, freezing bridges as you go.
+bring the Sword of Fire
+do Go north to the river. Follow it west to the end and freeze a bridge. A side path south has a Fruit of Repun.
+do Follow the river east to its end and freeze another bridge. Go south, round, and freeze one more.
+do Go north to a path heading north, break the demon wall, and go through the door to Sabera.
+do Her web drains your magic. Tornel waits past her room and heals you.
+
+step mado-2
+place Fortress of Goa
+done ev.A7
+hours 6.59
+got beat Mado again
+goal Cross the third floor's spikes and pits to Mado.
+nudge Wear the Rabbit Boots for the spikes. The way crosses two pits on moving platforms. Be level 14.
+bring the Sword of Water and the Blizzard Bracelet
+do Go north to the 4-way, west, then hop the spikes north and follow the path to a door.
+do East and south to a pit: ride the platform over. South at the 3-way to a door.
+do East to the spikes, then north across them and on to the next door.
+do West to another pit and ride across, south at the 3-way, over a second pit, and north to Mado. Asina waits past him.
+
+step karmine
+place Fortress of Goa
+done ev.AA
+hours 6.85
+got beat Karmine
+goal Karmine, the strongest of the four, waits at the top of the fortress.
+nudge Only thunder hurts him. The Warrior Ring lets you fire fast without charging. Be level 15.
+bring the Sword of Thunder, and the Warrior Ring if you have it
+do Go north to the 3-way, west to a door, then north to the next door.
+do East to the second 3-way, north to another, then west over two pits and north to a door.
+do Hop the spikes east to the third 4-way, then go west to the second and north to the door.
+do Karmine moves fast and throws bouncing fireballs. Hit him with thunder shots. He drops Kensu's Body.
+
+step flight
+place Fortress of Goa
+done ev.AC
+hours 6.93
+got set Kensu free and learned Flight
+goal Kensu was turned into a slime. Bring him what Karmine left behind.
+nudge The small slime waits in the room north of Karmine's. It won't attack you.
+do Go north to the next room and use Kensu's Body on the small slime.
+do Kensu tells you about DYNA and the Bows of Sun and Moon, and teaches you Flight.
+
+# ---------------------------------------------------------------- The desert
+
+step bow-of-sun
+place Mt. Hydra
+done ev.B6
+hours 7.27
+got found the Bow of Sun
+goal The Bow of Sun lies on a ledge high on Mt. Hydra. You'll need Flight to reach it.
+nudge Take the caves on the right of the forks this time. Fly over the gap at the top; don't step off the edge.
+do On Mt. Hydra go right at the first fork into the cave, left at its 3-way, and out.
+do Go round to the next fork, right into a cave, and left at its 3-way, through the door.
+do West, round to the top, then east through a door. Break walls going north, and out the far door.
+do Go west to the gap and cast Flight to cross it. The chest holds the Bow of Sun.
+
+step oasis
+place Oasis Cave
+done ev.AF
+hours 7.61
+got found the Storm Bracelet
+goal South of the Goa plains, a desert hides the Oasis Cave. The Storm Bracelet is inside.
+nudge The stairs are on an island west of four whirlpools. Fly across the rivers in the cave.
+do From the gate of Goa go straight south to the rocks, a little west, and down the path to the desert.
+do Go south to four whirlpools, then west to an island with stairs.
+do Inside, go north and fly over the river: the chest is the Storm Bracelet.
+do East through the door, rivers lead to the Battle Armor, the Leather Boots and the Power Ring.
+
+step stoms-pendant loose
+place Sahara
+done ev.CE
+hours 7.78
+got got Stom's Pendant
+goal A man in Sahara keeps a pendant for Stom. It slowly refills your magic.
+nudge The house right of the town's entrance. A rabbit in the field outside wants to see Stom: Change into him.
+do Fly over the whirlpools to the cave south-east in the desert, and walk through it.
+do In the rabbit field, change into Stom and talk to Deo the rabbit for a Magic Ring.
+do In Sahara, the man in the house right of the entrance gives you Stom's Pendant.
+
+step draygon
+place Sahara Pyramid
+done ev.CF
+hours 8.11
+got beat the Emperor in the pyramid
+goal The Emperor is in the pyramid east of Sahara. Face him.
+nudge In the maze: from the first 4-way go south two, west one, then a little further west to the door. Be level 15.
+bring the Sword of Thunder, the Storm Bracelet and the Power Ring
+do Leave Sahara by the east exit and walk through the cave. Fly over the whirlpools at the pyramid door.
+do Go north, through the door, then east at the 3-way to the maze.
+do From the first 4-way go south two blocks, west one, and on west to a door.
+do Use level 3 storm shots. Dodge when he dives at you. He leaves the Psycho Armor.
+
+step bow-of-truth
+place Sahara Pyramid
+done ev.D2
+hours 8.2
+got got the Bow of Truth from Azteca
+goal The floor gives way. Talk to Azteca at the pyramid's entrance.
+nudge Azteca waits just north of where you land. He gives you the Bow of Truth.
+do Talk to Azteca. He gives you the Bow of Truth and sends you to a cave north of the pyramid.
+
+# ---------------------------------------------------------------- The Flying Tower
+
+step dyna
+place Flying Tower
+done ev.D5
+hours 8.62
+got destroyed DYNA
+goal Find the cave north of the pyramid, break the Sun and Moon statues, and climb to the Flying Tower.
+nudge Each bow breaks one statue. In the tower, DYNA's eye is the only weak spot, and only while it's open.
+bring the Bow of Sun and the Bow of Moon
+do Go north round the mountain to stairs between two whirlpools. Fly over them.
+do Use the Bow of Sun and the Bow of Moon on the two statues. The door between them opens.
+do East at the 3-way, north over spikes with the Leather Boots, west over more spikes, and fly over the pit.
+do In the tower: north to a 4-way, west past the next, north at the 3-way, east to the second 4-way, then north.
+do Stand below DYNA's eye with Barrier up. Shoot only while the eye is open.
+
+step draygon-2
+place Flying Tower
+done ev.FE
+hours 8.96
+got beat the Emperor's true form
+goal Mesia joins the four swords into Crystalis. Climb to the Emperor and end this.
+nudge Use the Bow of Truth on him first. Then shoot the eye on his chest while it's open.
+bring the Bow of Truth
+do Through the doors: east two, then east three, west two, and west one. Take the left of the three doors.
+do Use the Bow of Truth to show his true form. Strike with Crystalis when the chest eye opens.
+do Stay in an upper corner, away from his lasers. Keep Barrier or Refresh ready.
+
+finished You've beaten the Emperor and brought down the Flying Tower.
