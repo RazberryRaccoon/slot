@@ -52,7 +52,7 @@ goal Find your first Missiles. Red doors need them.
 nudge They're at the bottom of the tall shaft you just came up, in the room that shakes.
 do Go right, through the tunnel and up, shooting blocks, to the passage at the top. Go right.
 do Beat the spiny creature that drops from the ceiling, then use the next statue to mark your map.
-do Go down the tall shaft. Take the right-hand door behind the rocks, then all the way down the tunnel past the red door.
+do Drop down the tall shaft to a door on the right behind a row of blocks. Shoot them out, cross the bridge, and go down past the red door.
 do Go through the door at the very bottom and right to the Missile Tank.
 
 step bombs
@@ -64,9 +64,9 @@ goal Go through the red door and find the Bombs.
 nudge A giant centipede gets in the way twice. Shoot its eye with Missiles when it's open.
 do Go back left. If the centipede blocks you, shoot its eye. Its falling spikes refill you.
 do Take the door, climb to the red door on the right, and open it with a Missile.
-do Keep right, shooting the hives out of the way, until the centipede comes back. Beat it for the Charge Beam.
+do Keep right, shooting the hives out of the way. If the centipede got away before, it comes back. Beating it gives the Charge Beam.
 do Go right past the Energy Tank, shooting through the walls, then up the next shaft to the left door.
-do Climb to the top half of the room and go left. Open the red door and shoot what the statue holds.
+do Take the top way, roll through the passage on the upper ledge, and open the red door. Shoot what the statue holds.
 
 # ---------------------------------------------------------------- norfair and crateria
 
@@ -77,10 +77,10 @@ hours 0.8
 got got the Power Grip
 goal Head down to Norfair, and then up to Crateria.
 nudge The elevator down is to the right of where you got your first Missiles. You can bomb your way there now.
-do Bomb the pillar of blocks to unlock the door. Go back left through the hives to the first tall shaft, and to the bottom.
+do You're shut in: bomb the wall below the door and shoot the bugs that latch on. Then go back left through the hives to the first tall shaft, and to the bottom.
 do Take the bottom door and go right. Bomb the blocks on the ledge at the far end, then ride the elevator down.
 do In Norfair bomb the floor by the metal barriers and take the left door. Keep left: bomb the base of the wall and roll on.
-do Ride the elevator up to Crateria. Go right, climb to the top of the big room, and roll right to a statue for an odd item.
+do Ride up to Crateria. Bomb the right wall, climb the ledges, then go left and up, bombing through the ruins. Keep right to a statue with an odd item.
 do Glowing blocks break now. Go back up the tunnel, left, and up to the stone beak with a door in it.
 do Fall with the floor, shoot the left wall, and bomb through to the Power Grip.
 
@@ -91,7 +91,7 @@ hours 1
 got got the Ice Beam
 goal Go back to Norfair, now that you can hang from ledges.
 nudge The way on is to the right of the elevator: past the Save Room, then up the shaft with the green bubbles.
-do Climb the statue that rises from the floor and go left, past your ship, and down the elevator.
+do Climb the tower that rises, take the left door, and drop to your ship. Then go right to the elevator and ride down.
 do Go right to the first Norfair elevator room. Take its right-hand door and go through the Save Room.
 do Cross the room with stone platforms over the lava to the right door.
 do Climb the green bubble shaft to its first door on the left. Cross the small platforms.
@@ -106,7 +106,7 @@ hours 1.21
 got made it into Kraid's Lair
 goal Kraid's Lair is next. The elevator is in Brinstar.
 nudge It's at the bottom left of Brinstar, from the tall shaft near where you began.
-do Roll left under the statue and bomb your way out. Freeze the flyers to climb, and take the upper left door.
+do Roll under the statue and bomb your way out. Freeze the flyer above, stand on it to get over the wall, and go on to the next room.
 do Climb the next shaft on frozen flyers to the top right door. The statue past the acid marks your map.
 do Go right, shooting the wall, and down the tall room. The very hot side door isn't for you yet.
 do Go left through the bottom rooms to the elevator up to Brinstar, then left to the tall shaft.
@@ -119,12 +119,12 @@ hours 1.45
 got found the odd item in Kraid's Lair
 goal Find a way to break the strange blocks in Kraid's Lair.
 nudge A statue in the bottom right holds another odd item. Red balls on the ceiling call a rail you can ride.
-do From the shaft, take the red door by the Save Room. Go right, bomb under the glass tube, and use the launcher.
+do From the shaft, take the red door across from the Save Room. Go right, bomb down through the floor, and use the launcher.
 do At the top go left over the acid, then take the red door on the right. Roll up in the stone device to power the rails.
-do Ride the rail right. Past the Save Room you'll meet an acid worm: hang from the rail as it lunges, then shoot its glowing spot.
+do Ride the rail right. Past the Save Room, drop through the floor and go left. An acid worm waits: hang from the rail as it lunges, then shoot its glowing spot.
 do Go back to the shaft. Further down, a blue door on the left leads to tunnels and a rail. Shoot ahead as you ride.
-do Go up and round past the big jumpers, and bomb down at the end. The acid at the bottom there is fake: drop right in.
-do Go right, bomb the cracked floor twice, and save. By the right door, shoot the ceiling, then the wall beside it.
+do Go up and round past the big jumpers, and bomb down at the end. Bomb the floor over the acid to drain it, and drop.
+do Go right, bomb the cracked floor twice, and save. Go right to the far door, but don't go in: jump onto the ledge and shoot the cracked wall above.
 
 step kraid
 place Kraid's Lair
@@ -135,7 +135,7 @@ goal Beat Kraid. He's close.
 nudge He's under the big room past the next Save Room. His mouth is the weak spot, once you make him open it.
 do Break the glowing block in the ceiling tunnel, go left, and take the top door. Go right to the Save Room.
 do In the next room, bomb the floor just right of the middle and drop.
-do From the bottom, get onto the left ledge, shoot the two glowing blocks, and beat the eyeball door.
+do Go down, then right, then up and left. Break the glowing blocks, jump the gap, and beat the eyeball door in the next room.
 do Hit his head with a Missile or charged shot so he roars, then fire into his mouth.
 do When the ledge breaks, stand on the spikes he shoots into the wall.
 
@@ -160,9 +160,9 @@ goal Leave Kraid's Lair, then look deeper in Norfair.
 nudge You can run through walls now. In Norfair, start far back and crash through the floor of the green bubble shaft.
 do Drop below the statue and run right without stopping, shooting the doors open. Freeze flyers to climb the shaft you reach.
 do Take the upper left door, ride the rail (shoot back at what follows you), and work back to the elevator up.
-do A fallen wall by the elevator leads to a statue that marks your map. Head back to Norfair.
-do From the left end of the room left of the Norfair elevator, run right. Crouch before the acid, then jump and press right.
-do You'll crash through the floor of the bubble shaft. Go left along the next room, run right, and crash down again.
+do A fallen wall by the elevator leads to a statue that marks your map. Climb the tall shaft and go right to the Norfair elevator.
+do In Norfair, cross the big room. On the long flat stretch, run right, shooting the door open, and you'll crash through the floor of the bubble shaft.
+do Go down and into the room on the left. From its far left end, run right, and crash down again.
 do Go left past the ceiling creatures and open the red door.
 
 step varia
@@ -172,9 +172,10 @@ hours 2.09
 got got the Varia Suit
 goal Find the Varia Suit in the upper right of Brinstar.
 nudge Up the tallest shaft on Brinstar's right side. You can jump while rolled up now, so small high tunnels are fair game.
-do Use the jump to climb out to the right, mark your map at the statue, and use the launcher in the floor to get up.
-do Ride up to Brinstar, go left to the tall shaft, and climb to the top door. Shoot the red light to lift the gate.
-do Bomb the wall gap, jump up into the top pipe, and go right. Use the Save Room.
+do Back in the bubble shaft, climb the left side to the top left door. The statue there marks your map.
+do Leave by the top right door and drop into the hidden launcher. At the top, take the last door on the left and run left. Ride the elevator up.
+do In Brinstar, go left to the tall shaft and climb to the very top. Take the last door on the right.
+do Roll through the gaps and take the top pipe right. Where a barrier blocks it, shoot the cracked block above and roll through.
 do Shoot the ceiling just right of the middle and climb through. Let the bugs eat the hanging fruit out of your way.
 do Cross the crumbling floor by holding jump, then drop at the left end.
 do Let the bugs on you eat the last fruit, then open the red door on the left.
@@ -192,8 +193,8 @@ do Go back to the Norfair elevator, and crash down through the bubble shaft to t
 do Roll into the tunnel under it. Bomb the barrier, then the ceiling, climb up, and go left over the lava.
 do Clear the blocks from the slope, then run up it from the right and jump at the top to smash through on the left.
 do Keep left past the Save Room and across on frozen enemies. Go down, where creatures crawl out of the lava: it's fake.
-do Drop in and take the right door. Keep going right, through the vines, to a Save Room.
-do Go back left one room. Shoot the floor by the left door, drop, beat the big jumper, and open the far door.
+do Drop in and take the right door. Keep going right, clearing the barriers with Missiles.
+do In the next room, bomb the floor so the lava vanishes, then go down and left. Bomb the walls, beat the big jumper, and open the far door.
 
 step cocoon loose
 place Norfair
@@ -218,9 +219,9 @@ hours 2.57
 got beat Imago and got Super Missiles
 goal Find something for the green doors, here in Ridley's Lair.
 nudge The grub isn't where you left it. Follow the hole it made.
-do From the elevator go down, save on the left, then climb up past the far side to where the grub was stuck.
-do Go back up to Norfair. The grub is gone, so drop through the hole in the floor.
-do Go all the way down to its empty shell and through the gap in the left wall.
+do From the elevator drop down and save on the left. The green door won't open yet, so ride back up.
+do In Norfair, go left to the room where the grub fell. It's gone, so drop into the deeper pit it left.
+do It brings you back into Ridley's Lair. Go down and left, then up the slope.
 do Shoot the eggs on the floor and keep going left.
 do Imago: get behind it and shoot its stinger. Roll up low near the sides when it swoops.
 do When it crashes through the eggs on the left, pick up the Super Missiles there.
@@ -233,10 +234,10 @@ got beat Ridley
 goal Find Ridley, at the bottom of his lair.
 nudge Through the green door by the Save Room, down the left side, then back right along the bottom.
 do Go right, shoot the block in the floor with a Missile, and drop down. The green door is left of the Save Room.
-do Keep left. Jump over the fake floor for an Energy Tank, then fall, and go left and down to the map room.
-do Go right through the bottom rooms, past a Save Room, then up to the second door and on right.
-do Go right through the tunnel to the last room, fall down, and save. Then go left to the eyeball door.
-do Take the odd item behind it. On your way back, Ridley lands.
+do Keep left. Jump over the fake floor for an Energy Tank. Bomb through the wall past the bird, and drop down the next shaft. The Map Room is at its bottom right.
+do Go right through the long room to a Save Room. In the shaft past it, drop through the floor.
+do Go left to the next Save Room. In the room after it, drop through the crumbling ledge and keep left to the eyeball door.
+do Roll under its wave, then hit it three times. Take the odd item past it. On your way back, Ridley lands.
 do Missiles all the time. Stay at the far end, crouch under his fire, and roll up when he swoops.
 
 step screw-attack loose
@@ -250,7 +251,7 @@ do Go right. Where you're blocked, freeze a creature from the pipe, jump up, and
 do Run right to open the way, then bomb the floor at the far right and roll on until you drop.
 do Climb, breaking the glowing block, then go left to the big ledges. Shoot a Missile at the square block in the top floor.
 do Take the elevator up. Go right past the fallen wall and open the red door.
-do Roll behind the broken statue and bomb down. Run left, then use the launcher in the floor.
+do Pass the broken statue and bomb down. Go left, through a tube behind the elevator, then run left to break the blocks and find a launcher.
 do Go left to the red door.
 
 # ---------------------------------------------------------------- tourian
@@ -329,7 +330,7 @@ hours 4.26
 got took back the Power Bombs
 goal Go back through the ship and take the Power Bombs the pirates stole.
 nudge They're behind the bridge, the room with the big window. Nothing here can stop you now.
-do Space Jump up out of the mural room to the upper right, and save.
+do Space Jump to the upper right ledge and drop through the floor. Go down, right, then left into a Save Room.
 do Work back through the ruins and the ship to the right side. The glass tube leads to the Mother Ship.
 do Climb, and take the upper right doors. Red doors need a Missile, and the walking robots move if you shoot them.
 do Bomb through the long tunnel, then go up to the bridge. Fall through the floor by the window.
