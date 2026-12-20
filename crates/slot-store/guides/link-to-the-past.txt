@@ -202,7 +202,7 @@ do Go in at the front, up a side of the castle, and out onto the wall. Walk roun
 do Climb the tower. Beat the guards in each room; they or the chests have the keys.
 do On the fifth floor you can run past the last three knights to the stairs.
 do At the top, cut through the curtain behind where Zelda was.
-do Hit his fireballs back at him with your sword, six times. Dodge the ring of ice. When he stands at the top middle, get out from below him.
+do Hit his glowing ball back at him with your sword, six times. Dodge the swirling blue orbs. When he stands at the top middle, run to a top corner.
 
 # ---------------------------------------------------------------- the dark world
 
@@ -216,9 +216,12 @@ nudge A monkey opens the palace for 110 rupees in all.
 bring 110 rupees, arrows and bombs
 do Go down the pyramid's steps, east and south to a path between green statues, then east and north to a maze of hedges.
 do Pay the monkey, Kiki, twice. He opens the palace door.
-do Take the left door first: a switch under a skull makes a chest with a key appear. The Mirror takes you back to the entrance.
-do Through the middle door, bomb the cracked part of the left bridge. You land by the locked door that leads up to the Big Key.
-do Dash over the bridge that falls apart. Go left into the dark maze, and bomb the far right wall to reach the big chest.
+do Left door first: downstairs, a switch under the bottom left skull makes a chest with a key appear. Go back up.
+do Right door: take the warp tile, dash into the south wall, and shoot the red Goriya. By the Map, bomb the west wall for a key. Use the Mirror to get back to the entrance.
+do Middle door: bomb the cracks on the left bridge and drop through. Follow the ledge up and right to a locked door; the Big Key is upstairs.
+do Downstairs, a skull at the end of the row of blocks hides a key. Mirror back to the entrance.
+do Middle door again: on the right bridge push the lower block into the pit. Take the key from the chest and go up and left to a locked door.
+do Dash over the bridge that falls apart. In the dark maze the bottom right chest has a key; bomb the crack in the east wall for the big chest.
 
 step dark-palace
 place Palace of Darkness
@@ -228,7 +231,7 @@ got saved the first maiden
 goal Beat the boss of the Palace of Darkness.
 nudge Break its mask with the hammer, then go for the green stone under it.
 bring arrows
-do The turtles flip over when you hit the ground next to them with the hammer. The dark room at the top has another key.
+do Through the maze's east door, the turtles flip over when you hammer the ground by them. Stairs down from there lead to the last key.
 do In the room with the statues, pull the top right one onto the switch to hold the door open.
 do In the dead end with the one-eyed statue, shoot an arrow into its eye. Take the stairs.
 do In the dark, hammer the pegs down. Throw the Boomerang at the crystal from between the fences to get by.
@@ -346,7 +349,7 @@ goal Bring the lost smith home and get a stronger sword.
 nudge He's a frog now, shut in by dark rocks south of the Village of Outcasts.
 bring 10 rupees
 do Go south out of the Village of Outcasts, then west along the trees. Lift the rocks and talk to the frog.
-do Take the path east of the village, past the dark rocks, and use the Mirror there. The smithy is right above.
+do Back in the village, go north to the path heading east. Lift the dark rocks and use the Mirror there. The smiths' house is right above.
 do Go out and back in, pay them, and leave your sword. Walk one screen away and come back for it.
 
 step blue-mail loose
@@ -445,7 +448,7 @@ got freed Zelda
 goal Open Turtle Rock, on the east of Death Mountain. Zelda's there.
 nudge On the light side there's a mound with three pegs. Hit them in the right order.
 bring the Cane of Somaria, both rods, and potions for magic
-do East of the Tower of Hera, climb to the pegs. Start at the bottom right and go counter-clockwise. Step on the tile and use Quake.
+do East of the Tower of Hera, climb to the pegs. Hammer the top one, then the lower right, then the lower left. Step on the tile and use Quake.
 do Use the cane at a question mark to make a platform, and steer it along the dotted line.
 do Top right first, for a small key. The door at the top left leads down to the pipes. Take them one by one for the Big Key.
 do From the pipes, go down and out to the cliff, then in at the next door for the Mirror Shield. It stops the wall eyes' beams.
