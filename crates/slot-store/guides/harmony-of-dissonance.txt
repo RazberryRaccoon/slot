@@ -31,9 +31,9 @@ got learned to slide
 goal Explore to the right, and look for a way to slide under low gaps.
 nudge Go through the Marble Corridor, then down through the graveyard.
 do Outrun the giant, then climb to the top of the Entrance. Save, and go right into the Marble Corridor.
-do Get the ice book first: push the box in the upper left rooms to reach it. It makes your axe much stronger.
+do Get the ice book first: from the room with the map, take the top right way out. Push the box down the gap and use it as a step. The book makes your axe much stronger.
 do Keep right. There's a save point above the Giant Bat, and a red stone for your whip up on the right.
-do Past the bat take the lower right way out, through the Wailing Way. Go down, then right into the Shrine.
+do After the bat, go back to the room with the red stone and take its bottom way out, into the Wailing Way. Go down, then right into the Shrine.
 do Keep to the bottom, then left and up, then left. There's a save point just before the boss.
 do When the Living Armor lifts his sword, dash back. The relic is in the next room, with a shortcut to the Entrance.
 
@@ -112,7 +112,7 @@ nudge Up at a warp takes you to the other castle. The map now shows two: A and B
 do Climb on from the Slimer's room to the warp at the top left. Press Up for Castle B.
 do Go down, and work left past the giant gears. Corner the Peeping Big, and stay back when its shield is up.
 do Go left to the tall room, then out at its lowest right door. The stone is in a press, below the room of spikes.
-do Cross the spikes to the right and go down. Go left, down, left, and up to the big screw, and whip it till it moves.
+do Cross the spikes to the right and go down. Go left, down, left, and up, then right to the big screw, and whip it till it moves.
 do Go back up for the stone. Put it on your whip, then hold B until you flash, and let go to smash cracked walls.
 
 step shadow
@@ -171,7 +171,7 @@ hours 7
 got got the Crush Boots
 goal Find boots that let you leap through stone, in Castle B.
 nudge Press Down, then Up and jump, to leap. Look in the graveyard.
-do The warp left of the Cavern's save point, behind a cracked wall, takes you to Castle B.
+do From the Cavern's save point go right, smash the cracked wall at the top left, and go left to the warp. Press Up for Castle B.
 do Go left through the Skeleton Cave, and up from its far left end into the Entrance.
 do Climb up through the Entrance, and go right into the Marble Corridor. Keep right, then go down on the far side.
 do In the Wailing Way go right and down, then take the upper left door, and left again. The boots are in the top left corner.
@@ -215,7 +215,8 @@ hours 7.2
 got found the Fang of Vlad
 goal One of Vlad's relics is in the Clock Tower of Castle A.
 nudge It's off the maze where a great ball rolls after you.
-do The maze is at the bottom of the tower. Race the ball to the end first.
+do The maze is at the bottom of the tower. If a barrier blocks the way, knock it down in Castle B: lure the armor under the hammer and step on the switch.
+do Race the ball to the end of the maze first.
 do Then find the small shaft with ledges on the left side. Stand level with its top ledge, and slide through the wall.
 do Go left.
 
@@ -246,7 +247,7 @@ got beat Dracula's wraith
 goal Go down to the very center of the castle.
 nudge It matters which castle you choose, and what you wear. Think of the two friends.
 do With all six relics, the way is open in Castle B. The other castle gives a sadder ending.
-do It's at the bottom of the great shaft, in the middle of the Treasury. The Lure Key opens a warp close by.
+do It's at the bottom of the great shaft, in the middle of the Treasury. From the warp in the Castle Tower go right, up, left, left, and down.
 do Save first. Beat Maxim: only one of his two images can be hurt.
 do Have both bracelets on, JB's and MK's, as he falls. You can put them on in the menu right after the last hit.
 do The wraith warps in and throws fire. Whip the fireballs, and jump or duck the dark ones.
