@@ -40,7 +40,7 @@ do Go back to the Navigation Room and talk to Adam.
 do Leave on the right and climb the shaft. The door halfway up on the right is a Save Room.
 do Keep climbing to the next Navigation Room and talk to Adam again.
 do Go right, take the upper right door, and ride the elevator up to the Operations Deck.
-do Go left to the Data Room and stand in the machine.
+do Go left past the Recharge and Save Rooms, then up through the Navigation Room to the Data Room. Stand in the machine.
 
 step morph-ball
 place Main Deck
@@ -53,9 +53,9 @@ do Talk to Adam, then go back to the big room on the right and jump across the t
 do Hit the glowing panel in the wall with a Missile and go in. Three Missiles clear the slimy barrier.
 do Follow the pipes down, shooting cracked walls, until you're back on the Main Deck.
 do Three Missiles in the open eye get rid of the eyeball door. Its red X refills you.
-do Climb, go left for an Energy Tank, then drop into the pit to face Arachnus.
+do Grab the ledges and climb to an Energy Tank, then drop into the pit to face Arachnus.
 do Missiles in the face, never the back. Hang from the side ledges when it breathes fire or rolls.
-do When the core floats free, hit it with Missiles until it opens, then touch it.
+do When the core floats free, hit it with a Missile each time it stops flashing. When it breaks, touch what's inside.
 
 step main-elevator
 place Main Deck
@@ -64,9 +64,9 @@ hours 0.37
 got saw the SA-X for the first time
 goal Report to Adam, then find the way down to the sectors.
 nudge You can roll through small gaps now. The way is up and to the left of the Navigation Room.
-do Press Down twice to roll. Go left through the tunnels, past the Save Room, to the Navigation Room.
-do After talking to Adam, leave on the left and climb to the top of the shaft.
-do Go left, roll through the low cracked wall, and keep going left to the elevator.
+do Press Down twice to roll. Go left through the tunnels. Missiles clear the barrier by a Recharge Room, and the Navigation Room is above it.
+do After talking to Adam, go left through the Save Room, then on down and left, past the first Navigation Room.
+do Climb up to the top left door, roll under the wreckage, and keep going left to the elevator.
 do Ride it down.
 
 # ---------------------------------------------------------------- sector 1
@@ -79,12 +79,12 @@ got got the Charge Beam
 goal Clear the X out of the five air stabilizers in Sector 1.
 nudge Hazy rooms have a stabilizer with an X inside: three Missiles each. They come one after another, working down and to the right.
 do From the elevator go left to Sector 1, and talk to Adam.
-do First room: take the bottom right door, past an eyeball barrier, to stabilizer one.
+do First room: take the bottom right door. Missiles clear the slimy barrier. Go up and round to stabilizer one.
 do Go right through the next room and its far right door to stabilizer two. Shoot the ceiling to get up to it.
 do Back out, drop halfway down the shaft, and go left. Go to the bottom of the next shaft and right for number three.
 do Number four is further right, through the lower right door. Cross on the ceiling rungs.
 do Go out the lower right door and up the shaft to its top left door. Hit the switch, cross the rungs, and shoot the wall.
-do Save, break the eyeball door, and shoot the Chozo statue's eye when it opens. That gives you the Charge Beam.
+do Save, break the eyeball door, and shoot the ball the statue holds. Fire a Missile into the core's eye each time it opens, then jump its shot.
 
 step stabilizers
 place Sector 1 (SRX)
@@ -110,8 +110,8 @@ nudge Report to Adam in Sector 1 first. In Sector 2, the way on is up and to the
 do Talk to Adam in Sector 1, ride up, go right to the Sector 2 elevator, and talk to him again there.
 do Go right, past the Save and Recharge Rooms, into the big room.
 do Work your way down it, shooting blocks, then back up the other side to the upper right door.
-do Go up the next shaft, past the blue door, to the top right door.
-do Drop down and stand in the machine.
+do Go right and up the next shaft to its top door.
+do Go left, drop down, and stand in the machine.
 
 step bombs
 place Sector 2 (TRO)
@@ -146,9 +146,9 @@ got slipped past the SA-X
 goal Get out of Sector 2 without the SA-X seeing you.
 nudge You can't win that fight yet. Stay still until its footsteps are gone, then climb all the way up.
 do Head back left. At the broken door, bomb the floor and drop down, then don't move or shoot.
-do When the SA-X has left and it's quiet, shoot or bomb the floor and go through the door below.
-do Climb the tall shaft on the cocoons. At the top, jump while rolled up and bomb the block in the way.
-do Go through the mossy hallway and its top door to the big first room.
+do When the SA-X has left and it's quiet, roll right, bomb your way down, and go left to the tall shaft.
+do Climb it with bombs, using the cocoons as steps, and take the right-hand door at the very top.
+do Go right and up, then left, back into the big first room.
 do Go up and left to the Navigation Room and talk to Adam.
 
 # ---------------------------------------------------------------- sector 4
@@ -162,7 +162,7 @@ goal Hunt down Serris in Sector 4.
 nudge The water is live, so stay on the ceiling rungs. Adam's marker is at the far left, reached from above.
 do Ride up, take the Sector 4 elevator, and talk to Adam. Then go left two rooms.
 do Bomb the block on the ceiling, cross on the rungs, and take the top left door.
-do Take the bottom left door of the next room and cross the rungs again to the far left door.
+do Take the bottom left door of the next room, cross the rungs again, and bomb the wall at the far left to reach a door.
 do In the tall room, skip the blue door. Shoot your way up to the Save Room at the top.
 do Bomb the cracked wall there, go right past the bones, climb up and over, and break the eyeball door.
 do Serris: only its head can be hurt. From the pool floor, aim where bubbles rise, and move as soon as you hit it.
@@ -178,7 +178,8 @@ do Leave Serris's room at the upper right, run right, and drop to the lower leve
 do From the far left of that lower level, run right to crash through the floor.
 do Go back left to the tall room before the Save Room, and take its blue door.
 do Run left without stopping to smash the blocks, then stand in the machine.
-do The water's safe now. Go back right, running through the yellow arrow blocks, to the Navigation Room.
+do The water's safe now. Go back right, running through the yellow arrow blocks.
+do In the small room near the start, beat both creatures and take their X before the doors open. The Navigation Room is right.
 
 # ---------------------------------------------------------------- sector 3
 
@@ -205,7 +206,7 @@ nudge It's at the far right. The way there starts at the lower right door of the
 do Go back right to the big room and through its lower right door.
 do Beat the head sticking out of the wall and drop through the floor where it was. Shoot the red light to open the gate.
 do Go to the far left of that room and run right, to break through the floor of the next one.
-do In the tall shaft, climb to the top door. Bomb the middle of the wall there and roll through the tunnels.
+do In the tall shaft, climb to the top left door. Bomb the left wall, take the top tunnel, and bomb up, then roll right under the floor.
 do Keep going right to the green door and the Data Room.
 
 step box
@@ -268,11 +269,11 @@ hours 2.32
 got unlocked the yellow doors
 goal Unlock the yellow doors, in Sector 5.
 nudge In the first shaft, don't go down: the wall hides a way through near the top. After that, keep going down and right.
-do Go to Sector 5 and talk to Adam. In the first shaft, climb the left rungs to the top and shoot Missiles at the wall.
+do Go to Sector 5 and talk to Adam. In the first shaft, climb the wall on the left to the top and shoot Missiles at the wall to your right.
 do Roll through, cross the big frozen room, and take its lower right door.
 do Halfway down the next room go left to the locked door, then turn round and run right to break the floor.
 do Go down to the bottom right door and on right. In the room where you drop down, bomb the floor by the lower door.
-do Go left through the Save Room to the machine.
+do Keep going left to the machine.
 
 step ice-missiles
 place Sector 5 (ARC)
@@ -296,8 +297,8 @@ do Leave by the right door, bomb the floor, and drop to the bottom of the shaft.
 do When an X makes the stubby creature grow tall, freeze it, stand on it, and shoot the ceiling. Go up and left.
 do In the next room, shoot the wall creature twice but leave its X alone. It makes the one under the gap grow.
 do Freeze that one, run left over it, and smash through the wall in the next room.
-do Go up to the big frozen room, then take the yellow door at its lower left.
-do Go left and up the first shaft to the Navigation Room. The countdown starts after you talk, so save first.
+do Go up into the big frozen room and leave by its upper left door, back to the first shaft.
+do Take the yellow door at the lower left and go up to the Navigation Room. The countdown starts after you talk, so save first.
 
 # ---------------------------------------------------------------- the boiler
 
@@ -364,8 +365,7 @@ goal Go back to your ship, as Adam asked.
 nudge The elevator dies halfway up. There's a way out of the shaft on the right.
 do Ride the main elevator up. When it stops, shoot the wall on the right and roll through.
 do Charge your shots for the crawlers. Go on to the frozen room, and walk until the floor gives way.
-do Go right along the tunnel, then run right to smash through into the next room.
-do Lay a Power Bomb there to open a way up to the Main Deck. The ship is to the right.
+do Follow the tunnel back right to a dead end. A Power Bomb there opens the way up to the Main Deck. The ship is to the right.
 
 step yakuza
 place Reactor Core
@@ -403,9 +403,9 @@ goal Follow the roots down to Sector 2, and get past the SA-X.
 nudge You can't beat it, but Ice Missiles hold it still. Keep it frozen instead of running.
 do Back in the Reactor Core, save at the bottom right.
 do Space Jump to the upper left. Below that door a vine-covered tunnel goes left. Clear it with a Power Bomb.
-do When you land by the SA-X, hit it with an Ice Missile straight away, jump over it, and leave to the left.
+do When you drop down by the SA-X, hit it with an Ice Missile straight away, jump over it, and leave to the left.
 do Next room: freeze it as it comes in, lay a Power Bomb to open the left wall, and freeze it again.
-do Then the gates: freeze it, hit the light above, go on. After the next door, pull yourself up behind the pillar and wait.
+do Then the gates: freeze it, hit the light above, go on. In the next room, jump over the pillar fast and wait behind it.
 
 step nettori
 place Sector 2 (TRO)
@@ -415,7 +415,7 @@ got beat Nettori and got the Plasma Beam
 goal Find what the roots are growing from.
 nudge The floor of the room with three gates has a weak spot that only a Missile breaks. Later, the ceiling matters.
 do Go back right to the room with the gates. Bomb the floor, then hit the block that shows with a Missile. Drop down.
-do Lay a Power Bomb on the upper ledge, drop, and go left through the next door, then left again.
+do Go left to the tall shaft and Space Jump up to the weeds. Clear them, shoot the floor under them, and drop to a door. Go left.
 do Space Jump to the top of that tall room and go right, through a Save Room, to a long room.
 do Shoot the odd bricks in its ceiling, go up, then right and up to the eyeball door.
 do Nettori: stand on the platforms and keep firing. If a floor plant grabs you, jump straight up and hold the button.
@@ -428,9 +428,9 @@ hours 3.55
 got got the power back on
 goal Report to Adam in Sector 2.
 nudge Doors and elevators work again. Head up and to the left.
-do Leave by the right door, drop to the bottom of the shaft, and take the door on the left.
-do Go left past the Save Room, then climb the tall hallway to the top and take the left door.
-do That leads back to the big first room. The Navigation Room is at its upper left.
+do Go right, drop down, and go back left to the tall shaft. Space Jump to the top and take the left door.
+do Roll through the tunnel. A Power Bomb gets you out into the big first room.
+do The Navigation Room is at its upper left.
 
 # ---------------------------------------------------------------- nightmare
 
@@ -442,7 +442,7 @@ got beat Nightmare and got the Gravity Suit
 goal Find and stop the Nightmare in Sector 5.
 nudge The wrecked cold area opens new ways. Where the red door was, there's a hole now.
 do Go to Sector 5 and talk to Adam. Cross the big room to its lower right door.
-do Take the upper right door, go on right to the dead end, and shoot the floor. You'll fall into water.
+do Take the upper right door, go on right to the dead end, and bomb the floor. You'll fall into water.
 do Go right through the next door. In the long flooded room, take the top left door, and swim up the shaft to its top door.
 do Shoot the ceiling and go up to the top right. Lay a Power Bomb by the good door there for a Recharge Room.
 do Take the broken door below the Save Room. Go right, then jump up through the ceiling to the eyeball door.
@@ -475,8 +475,8 @@ do Climb back to the top of the room outside and go right, through the glass tub
 do Power Bomb the next glass tube for a Missile Tank, or just go right and up to the big room with the puffing fish.
 do At its upper left, freeze the fish with an Ice Missile, jump over it rolled up, and take the upper right door.
 do Go right two rooms. From the far right, run left to smash the floor, drop, and take the door on the right.
-do Run right, and crouch as you enter the shaft. Jump to shoot straight up to the rungs.
-do Shoot a Missile at the ceiling there, roll left, and follow the rooms down to the Data Room.
+do Go right into the next shaft and Space Jump up to the rungs near the top.
+do Shoot a Missile at the block above you, roll through to the top left door, and go left. The Data Room is the next room's bottom right door.
 
 # ---------------------------------------------------------------- sector 6 again
 
@@ -504,7 +504,7 @@ nudge Your Wave Beam goes through walls, so a switch on the far side is no troub
 do Go back down to the gate and shoot the light behind it. Go through.
 do Roll left and drop down. There's a Save Room on the way.
 do Walk through the lab to the end. When it shakes, go back the way you came.
-do You have 60 seconds. Space Jump to the top, staying clear of the Metroids, and take the top left door.
+do You have 60 seconds. Space Jump to the top, staying clear of the Metroids, and take the top right door.
 
 # ---------------------------------------------------------------- ridley
 
@@ -516,11 +516,11 @@ got beat Ridley and got the Screw Attack
 goal Make your way up through the closed part of Sector 1.
 nudge Talk to Adam, then ride up. Golden pirates can only be hurt from behind, so let them jump over you.
 do Talk to Adam, go right, and take the elevator up.
-do Climb to the upper left door. In the room with green acid, stay off the floor and go right.
-do Save on the right, climb up, and bomb the pillar at the top right to reach the rungs. Take the top door.
-do Bomb the pillar in the middle. Shoot the crawlers on the floor: their X turn into golden pirates.
+do Space Jump up the first shaft and take the top right door, then the far right door of the next hall.
+do In the tall shaft, the Save Room is the bottom right door. Then take the top left door. A Power Bomb shows the way up.
+do Power Bomb the wall in the middle and the creatures. Let their X turn into golden pirates.
 do Stand close so a pirate jumps over you, then shoot its back. Beat two and the left door opens.
-do Save at the top of the next room, then go down and left. Freeze the flyers to cross, and break the eyeball door.
+do In the next shaft, the top left door is a Save Room. Take the bottom left door, freeze the flyers with a charged Missile, and break the eyeball door.
 do Ridley: charged shots, all the time. Run under him when he bounces on his tail.
 
 step last-talk
@@ -530,10 +530,10 @@ hours 4.82
 got heard what Adam had to say
 goal Report to Adam. This is your last chance to go and look for upgrades.
 nudge Once you use a Navigation Room, the sectors close until you've finished the game. The Screw Attack opens every way between them.
-do Leave at the top of Ridley's room and go right, back to the room with the rungs. Screw Attack clears the way.
-do Shoot a charged Diffusion Missile at the blocks by the thick wall on the right, and roll through to the door.
-do Open the gate, drop to the bottom, and go right through the acid room, spinning through the walls.
-do Climb the pirates' shaft and break the striped platform at the top. The Navigation Room is up from there.
+do Go back to the shaft with the Save Room and leave by its top right door. Go right and down the next shaft.
+do Halfway down, from the left wall, fire a charged Missile at the right wall, and go through the door it opens.
+do Shoot the light through the gate. Screw Attack down to the bottom right, and spin through the acid room's walls.
+do Space Jump up the tall shaft, breaking the yellow floor at the top. Then follow the map to the Navigation Room.
 do Want more tanks first? Stay away from Navigation Rooms until you've got them.
 
 # ---------------------------------------------------------------- the end
@@ -548,7 +548,7 @@ nudge It's the deck where you got your first Missiles. The SA-X will be there, a
 do Ride the main elevator up and go right, through the Main Deck, to the elevator up to the Operations Deck.
 do Save and recharge on the way, then charge your beam and Space Jump to the red door at the top left.
 do The SA-X: keep well away, and hit it with charged shots between its spins. Your own Screw Attack goes through its ice.
-do After about 15 hits it turns into a big brute. Run under its jumps, with three more charged shots.
+do Then it turns into a big brute. Hit its head with charged shots when it lands, and Space Jump while it leaps.
 do Then shoot the core's eye with Missiles.
 
 step orbit
