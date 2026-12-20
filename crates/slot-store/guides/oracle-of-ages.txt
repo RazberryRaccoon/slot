@@ -225,10 +225,10 @@ done got.44 & got.45 | ess.5
 hours 9.0
 got found both Mermaid Keys
 goal A new Goron tunnel leads east. The next dungeon needs two keys, one in each time.
-nudge Win the Goron Dance for a Brother Emblem. Goron trades and the shooting game get you the keys.
+nudge Win the Goron Dance for a Brother Emblem. Goron trades lead to the Big Bang Game and a second Goron Dance for the keys.
 do Go east through the new tunnel. Win the Goron Dance for a Brother Emblem and show it to the guard.
 do Trade with the Gorons in both times: the meat, the Goron Vase, the Goronade.
-do One Mermaid Key is in the present, the other in the past at the Goron Shooting Gallery.
+do In the present, win the Big Bang Game for the Old Mermaid Key. In the past, trade for a Letter of Introduction, then win the Goron Dance for the other key.
 
 step mermaid
 place Mermaid's Cave

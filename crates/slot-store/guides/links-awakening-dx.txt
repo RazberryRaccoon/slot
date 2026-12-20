@@ -176,7 +176,7 @@ got found the Pegasus Boots
 goal Open Key Cavern, near Richard's villa, with the Slime Key, and find its big chest.
 nudge The miniboss is two snakes that each need three bombs in the mouth. Buy bombs first.
 bring bombs
-do Use the Slime Key in the keyhole among the slime statues south of the dungeon.
+do The dungeon is north of Richard's villa: go round the villa and jump the water with the feather. The Slime Key fits one of the slime statues.
 do Take the east path. Up the stairs, beat the hidden Zols and the teleporting pairs for keys.
 do Feed bombs to the two Dodongo Snakes, three each. The Pegasus Boots are in the room to the right.
 
@@ -247,7 +247,7 @@ goal The Angler Key stops the waterfall on Tal Tal Heights. Find the dungeon beh
 nudge The keyhole is in the river above the waterfall, on Tal Tal Heights. You reach it from the mountains above.
 do Climb into the mountains north of the swamp and come down to the river above the waterfall. The key in the keyhole there stops the falls.
 do Inside, the miniboss Hydrosoar is armoured in front. Let it pass and hit it from behind.
-do The big chest has the Flippers. Press A to dive in deep water.
+do The big chest has the Flippers. Now you can swim, and dive in deep water.
 
 step harp
 place Angler's Tunnel
@@ -288,7 +288,7 @@ place Southern Face Shrine
 done key.7 | gear.0>=2 | ins.29
 hours 10.6
 got took the Face Key from the Armos Knight
-goal The owl sends you to the ruins south of the desert's edge.
+goal The owl sends you to the ruins on the island's east side, south of the Face Shrine.
 nudge Read the mural inside. The ruins' guardian, the Armos Knight, has the key.
 do The Southern Face Shrine is on Koholint's east side, north of Animal Village. The way in is from the north-east.
 do Get past the Armos statues and go in. Read the wall: it tells the truth about the island.
@@ -301,8 +301,8 @@ hours 11.03
 got found the stronger bracelet
 goal Unlock the Face Shrine to the north with the Face Key.
 nudge The keyhole is on a small island past the Armos. Inside, the big chest has a stronger bracelet.
-do Go north to the Face Shrine region. The keyhole sits under an Armos on the little island.
-do Inside, beat the dog-like miniboss Rover. The big chest holds the Power Bracelet L-2.
+do Go north to the Face Shrine region. An Armos on the little island in the water hides stairs to the shrine and its keyhole.
+do Inside, the dog-like miniboss Rover throws a big ball. Pick it up and throw it back. The big chest holds the Power Bracelet L-2.
 do With it you can lift the big pots and statues. Throw them to open the way.
 
 step triangle

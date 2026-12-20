@@ -98,9 +98,9 @@ done flag.BD
 hours 1.95
 got gave the letter to Steven
 goal Take the letter to Steven, deep in Granite Cave on the north side of Dewford.
-nudge Flash helps here. The man by the cave entrance gives you the HM. Steven is on the lowest floor.
+nudge Flash helps here. The man by the cave entrance gives you the HM. Steven's room is off the top floor, reached from below.
 do Granite Cave is just north of Dewford. Get Flash from the man at the entrance.
-do Go down the ladders. Steven is at the back of the lowest floor.
+do Go down two ladders. On the lowest floor go west, north, then east to a ladder. Climb up twice, then go west into Steven's room.
 
 step knuckle
 place Dewford Town
@@ -121,7 +121,7 @@ got delivered the Devon Goods to Captain Stern
 goal Sail to Slateport City and take the Devon Goods to Captain Stern.
 nudge Stern is in the Oceanic Museum. The villain team want the goods too.
 do Ask Mr. Briney in Dewford to sail you to Slateport.
-do The Oceanic Museum is in the east of town. It costs 50 to go in.
+do Stern isn't at the shipyard: the Oceanic Museum is just north of it. It costs 50 to go in.
 do Go to the top floor. Beat the grunts there and give Stern the goods.
 
 # -------------------------------------------------------------------- the middle of Hoenn
@@ -152,9 +152,9 @@ place Mauville City
 done flag.6B
 hours 3.6
 got got Rock Smash
-goal The man in the house beside Mauville's Pokemon Center gives you the Rock Smash HM.
+goal The man in a house in the south-east of Mauville gives you the Rock Smash HM.
 nudge You need it to clear the rocks on Route 111, north of Mauville.
-do Enter the house to the west of the Pokemon Center and talk to the man.
+do Enter the house in the south-east corner of town, next to the yellow building with no door, and talk to the man.
 do Teach Rock Smash to a Pokemon. The Dynamo Badge lets you use it outside battle.
 
 step fallarbor
@@ -355,7 +355,7 @@ hours 11.65
 got faced Groudon or Kyogre in the Cave of Origin
 goal Go to Sootopolis. Steven and Wallace send you into the Cave of Origin with your orb.
 nudge Sootopolis is inside a crater: Dive under its walls. Bring Flash. The Waterfall HM is on the way down.
-do Dive near the crater east of Mossdeep and surface inside Sootopolis.
+do Surf to Route 126, south-west of Mossdeep. Dive in the dark water by the crater and surface inside Sootopolis.
 do Steven and Wallace meet you, and Wallace opens the Cave of Origin.
 do Pick up the Waterfall HM on B4F. At the bottom, beat or catch the legend. Save first.
 

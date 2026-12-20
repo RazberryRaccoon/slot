@@ -111,7 +111,7 @@ goal North of the village, Ricky the kangaroo lost his boxing gloves. Win them b
 nudge Blaino's gym is east of Ricky. Bet 10 rupees and press A fast to punch him out of the ring.
 do Go north onto Holodrum Plain and talk to Ricky. Find Blaino's gym east of him.
 do Box Blaino: press A as fast as you can. Give Ricky his gloves; he gives you his flute.
-do Instead of Ricky, you can buy a flute in the Horon shop for Moosh, or win one at the Subrosian dance hall for Dimitri.
+do Ricky becomes your animal friend. (A linked game from Ages can give you a different one.)
 
 step summer
 place Tower of Summer
@@ -167,8 +167,8 @@ goal Make it spring on Mt. Cucco. Moosh the bear will fly you to the Dragon Key,
 nudge Spring Bananas grow on the mountaintop. Moosh flies you over the pits north of Goron Mountain.
 do Make it spring on Mt. Cucco. Grab a Flying Cucco with the bracelet and glide up. Pick the Spring Bananas at the top.
 do Give them to Moosh. Ride him west to Goron Mountain and north, flying over the pits, to the Dragon Key.
-do Back on Mt. Cucco, spring makes a flower that launches you up. Wake Talon and, in winter, use a rooster to glide down.
-do Make it summer and put the Dragon Key in the lock to open the dungeon.
+do Back on Mt. Cucco, make it winter: snow opens a cave west of the waterfall. From its upper exit, carry a flying rooster to the keyhole.
+do The Dragon Key stops the waterfall. Jump down, make it summer, and go in.
 
 step dancing-dragon
 place Dancing Dragon Dungeon

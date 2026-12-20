@@ -209,9 +209,9 @@ done flag.23A
 hours 9.6
 got got Strength from the Safari Zone Warden
 goal Give the Gold Teeth to the Safari Zone Warden in Fuchsia for the Strength HM.
-nudge The Warden's house is in the south of Fuchsia. You'll need Strength for Victory Road.
+nudge The Warden's house is in the bottom right corner of Fuchsia. You'll need Strength for Victory Road.
 do The Gold Teeth are on the ground in the Safari Zone's west area.
-do Take them to the old man in the house near the Pokemon Center. He gives you HM04, Strength.
+do Take them to the Warden: the left of the two houses in the bottom right corner of town. He gives you HM04, Strength.
 
 step tea
 place Celadon City
@@ -219,7 +219,7 @@ done flag.2A6
 hours 9.8
 got got the Tea that lets you into Saffron
 goal Saffron's guards are thirsty. Get Tea from the old woman in Celadon Mansion.
-nudge Celadon Mansion is the big building north of the Pokemon Center. She's on the ground floor.
+nudge Celadon Mansion is the big building beside the department store. She's on the ground floor.
 do Fly or walk back to Celadon City.
 do Go in the front door of Celadon Mansion. The old woman on the left of the ground floor gives you Tea.
 do Any of the four gates into Saffron will now let you in.
@@ -233,7 +233,7 @@ goal Team Rocket have taken over Saffron's Silph Co. Climb to Giovanni on 11F.
 nudge Find the Card Key on 5F to open the doors. Teleport pads link the floors; the one on 3F goes to 7F.
 do Silph Co. is the tall building in the middle of Saffron.
 do The Card Key is on 5F. It opens every locked door.
-do On 7F your rival waits, and someone gives you a Lapras. A pad on 3F jumps to 11F, where Giovanni is.
+do Take the pad on 3F to 7F, where your rival waits and someone gives you a Lapras. A pad on 7F takes you to 11F and Giovanni.
 
 step marsh
 place Saffron City
