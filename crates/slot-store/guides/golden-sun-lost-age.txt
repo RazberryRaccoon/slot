@@ -1,0 +1,306 @@
+# Guide: Golden Sun: The Lost Age (USA, Europe).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# f is the game's flag list from 0x02000040 (RA 0x8040), numbered as the game numbers them:
+# flag N is bit N%8 of the byte N/8 past 0x8040. Flag numbers from Karanum's randomiser tracker
+# (gstla_emotracker_pack) and RetroAchievements' notes for set 2592, which agree where both
+# name one (Briggs 0x8AB = 0x8155 bit 3; the Doom Dragon 0x778 = 0x812F bit 0).
+# map is the map number at 0x8428: 0 on the title screen, 1 the clear-data screen.
+
+game AGFE
+name Golden Sun: The Lost Age
+
+bytes map 0x8428
+bits f 0x8040 1
+
+ready map.0>=2 | map.1>=1
+
+# ---------------------------------------------------------------- Indra
+
+step lash
+place Kandorean Temple
+done f.84A
+hours 1.5
+got found the Lash Pebble
+goal Walk from Daila to the Kandorean Temple to the east, and follow a trainee monk into the cave.
+nudge The monks block the gate: go round the left side of the wall and blow the ivy away with Whirlwind.
+do Leave Daila to the south and head east to the temple.
+do Go round the left of the wall. Use Whirlwind on the ivy to find a cave that leads inside.
+do Follow the trainee monk into the cave behind Master Poi, and help him at its far end.
+do The Lash Pebble lets you tie ropes to posts.
+
+step pound
+place Dehkan Plateau
+done f.878
+hours 2.5
+got found the Pound Cube
+goal Climb the Dehkan Plateau, north-east of the temple. The Pound Cube waits near the top.
+nudge Cracks with a hole drop you to the floor below; cracked pillars break under you.
+do Head up the plateau's stairs. Fall through holed cracks to reach the lower rooms.
+do Hop across the solid pillars and follow the path up to the Pound Cube.
+do Pound knocks tall pillars into the ground.
+
+step tremor
+place Madra
+done f.F16
+hours 3.5
+got found the Tremor Bit
+goal Go west to Madra. A man named Piers sits in its jail, and the catacombs hold the Tremor Bit.
+nudge The catacombs are reached from the left side of town. Follow the only path down to the chest.
+do Walk west through the Indra Cavern, then follow the path south to Madra.
+do Visit Piers in the jail on the left side of town.
+do Go down into the catacombs. Move the pillar into the gap and follow the stairs to the Tremor Bit.
+do Leave Madra to the east and cross the drawbridge to Osenia.
+
+# ---------------------------------------------------------------- Osenia
+
+step airs-rock
+place Air's Rock
+done f.8D4
+hours 6.0
+got cleared Air's Rock
+goal Air's Rock, in the desert east of Mikasalla, is long. At its heart lies the power to Reveal.
+nudge Keep Whirlwind and Move on your shortcuts. Whirlwind clears sand from the holes in the rock.
+do Follow the south coast to Mikasalla, then go east and over two bridges. Turn right at the fork.
+do Cross the river into the desert and go to the pink rock in the middle.
+do Blow the sand aside with Whirlwind and Move pillars to climb the outside, then work through the inside.
+do The tablet at the heart of the rock teaches Reveal, which shows hidden paths.
+
+step scoop
+place Yampi Desert
+done f.88C
+hours 7.0
+got found the Scoop Gem
+goal Head north from Garoh into the Yampi Desert. The Scoop Gem lets you dig.
+nudge Pound pillars to make walls you can climb. The gem is in the middle of the desert.
+do Visit Garoh, the werewolf town, then follow the path north to the Yampi Desert.
+do Pound the pillars blocking walls, and ride the sand falls along the right-hand side.
+do Find the Scoop Gem, then leave to the north-east and walk north to Alhafra.
+
+step briggs
+place Alhafra
+done f.8AB
+hours 7.8
+got beat Briggs
+goal The pirate Briggs is on the ship in Eastern Alhafra. Make him tell the truth about Piers.
+nudge Put a few Djinn on standby before you go down the stairs; summons win this one. Be around level 13.
+do Go through Alhafra and down the stairs on its east side to the docked ship.
+do Go in by the door at the top and down the stairs. Set Djinn to standby first.
+do Fight Briggs. Summon, then unleash attack Djinn, and keep healing.
+
+# ---------------------------------------------------------------- Gondowan
+
+step piers
+place Kibombo
+done f.8F4
+hours 9.0
+got got Piers back
+goal Cross the Gondowan Cliffs to the south and sneak through the mountain pass to Kibombo. Piers is there.
+nudge In the pass, don't let the soldiers see you: hide in boxes and take the grooves round them.
+do At the Gondowan Cliffs, Scoop the patch the dog sniffs to make a geyser, then climb and slide on.
+do Pass Naribwe and go into the Kibombo Mountains. Stay out of the guards' sight, using the boxes.
+do In Kibombo, Lash the rope left of town and hop the pillars north. Piers joins you there.
+
+step gabomba
+place Gabomba Statue
+done f.8FF
+hours 10.0
+got won back the Black Orb
+goal The Black Orb that drives Piers's ship is inside the Great Gabomba statue above Kibombo.
+nudge Scoop the cracked ground just below the vines to find the ladder in. Lash the cog ropes to stop the fans.
+do Scoop the cracked ground below the vines north of Kibombo. A ladder leads into the statue.
+do Lash ropes onto the turning cogs to stop them, so the fans let you past.
+do Climb to the top of the statue and stop the ceremony. The Black Orb comes back to you.
+
+step ship
+place East Indra Shore
+done f.8DE
+hours 11.5
+got set sail in the Lemurian Ship
+goal Take the Black Orb back to Piers's ship on East Indra Shore, south of the Dehkan Plateau.
+nudge Go back past Gondowan Cliffs to Madra first: freeze puddles with Frost on the way. A sea monster waits on board.
+do Head back across Gondowan Cliffs and east to Madra. Visit the mayor, then go on to East Indra Shore.
+do On the ship, beat the jellyfish and freeze their puddles to cross.
+do The Aqua Hydra waits in the big room. Then the ship sails, and the sea is yours.
+
+# ---------------------------------------------------------------- The Eastern Sea
+
+step right-prong
+place Shrine of the Sea God
+done f.8C7
+hours 12.5
+got found the Right Prong
+goal Back at the Shrine of the Sea God near Daila, a prong of an old trident lies deeper in.
+nudge Go back to where the wind Djinni was, then left. Freeze the puddles and ride the water down.
+do Lash the rope and go to the spot where you found Breath the Djinni, then go left.
+do Freeze the puddles with Frost, cross the pillars, and drop through the cracked bridge into the current.
+do Follow the water down to the Right Prong.
+
+step aqua-rock
+place Aqua Rock
+done f.9AE
+hours 14.5
+got cleared Aqua Rock
+goal Sail to the Apojii Islands and wake Aqua Rock. Parch, to dry up water, waits inside.
+nudge Use Douse on the blue rock shaped like a drop at Apojii. The statues on Aqua Rock move.
+do Sail east to the Apojii Islands. Use Douse on the droplet-shaped blue rock.
+do Sail to the island with the rock and walk round to the entrance.
+do Move pillars so the water stops blocking the climbable walls, then work inside to Parch.
+
+step tundaria
+place Tundaria Tower
+done f.945
+hours 16.0
+got found the Center Prong
+goal Cross the cold south to Tundaria Tower. The Burst Brooch and another prong are inside.
+nudge The only beach is on the east side, so it's a long walk. Use Parch on the water at the entrance.
+do Land on the east coast of the southern continent and walk to the blue tower.
+do Parch the water by the door. Slide across the ice to reach the Burst Brooch.
+do Burst blows up the block of ice in your way. The Center Prong lies behind it.
+
+step gaia-rock
+place Gaia Rock
+done f.9EE
+hours 17.5
+got calmed the serpent at Gaia Rock
+goal Izumo, north-east of the clouds, lives in fear of a serpent. It sleeps at Gaia Rock on the same island.
+nudge Climb the outside of the rock first. Sand lets you sink into the ground and slip under rocks.
+do Sail to the island north-east of the cloudy middle sea and visit Izumo.
+do Go round the mountains to the brown rock, Gaia Rock. Climb the outside first.
+do Find Sand inside, then use it to reach the serpent's den, and beat it.
+
+step boat-fixed
+place Alhafra
+done f.97F
+hours 18.2
+got freed Briggs's ship
+goal Back in Alhafra, a rock still pins Briggs's ship's mast. Burst can fix that.
+nudge Land on the beach west of Alhafra. Use Burst on the big rock on the deck.
+do Land west of Alhafra and walk in. Go down to Eastern Alhafra.
+do Use Burst on the rock that holds the mast. Briggs and his crew make their move.
+
+step left-prong
+place Ankohl Ruins
+done f.F80
+hours 19.5
+got found the Left Prong
+goal Sail north to Champa, Briggs's home. The last prong lies in the Ankohl Ruins along the coast.
+nudge The ruins are east of Champa. It's easy to get lost; Sand and Whirlwind open the way.
+do Sail north to the south-east coast of Angara and walk to Champa.
+do Sail east along the coast to the next beach and enter the Ankohl Ruins.
+do Use Whirlwind on ivy and Sand on the sand paths. The Left Prong is at the top.
+
+step trident
+place Champa
+done f.978
+hours 20.0
+got got the Trident of Ankohl
+goal Take the three prongs to the old woman in Champa to make the Trident.
+nudge The old woman is Briggs's grandmother. A flying monster attacks once the Trident is made.
+do Bring the Right, Center and Left Prongs to Champa's grandmother.
+do Beat Avimander when it attacks. The Trident is yours.
+
+step poseidon
+place Sea of Time
+done f.940
+hours 21.0
+got beat Poseidon
+goal With the Trident, sail into the Sea of Time in the cloudy middle of the Eastern Sea. Poseidon guards its end.
+nudge Follow the currents round the volcanoes and stop at the star-shaped rock. Keep Healing Aura ready.
+do Go up through the two rocks at the bottom of the clouds. Ride round the volcanoes until the current stops.
+do The Trident breaks Poseidon's shield. Summon hard and keep everyone healed.
+do Go north after the battle. Lemuria is just ahead.
+
+step lemuria loose
+place Lemuria
+done f.F67 | f.94D
+hours 22.0
+got visited Lemuria
+goal Meet the king of Lemuria. Then grind through the rocks to reach the Western Sea.
+nudge Use Move on the statue by the dock. In the Sea of Time, use Grind on the rocks to the left to leave.
+do Park at the dock, walk round to the statue, and use Move on it. The guards let you in.
+do Talk to the king, and find the Grindstone in the old city.
+do Leave the Sea of Time by grinding through the rocks, then grind the rock at Gondowan Cliffs.
+
+# ---------------------------------------------------------------- The Western Sea
+
+step trial-road
+place Shaman Village
+done f.94D | f.9FE
+hours 23.0
+got won the Hover Jade
+goal Sail to Shaman Village on Hesperia. The Trial Road decides who gets the Hover Jade.
+nudge Take the river up from south Hesperia to the big lake, then the right-hand fork to a cave.
+do Sail up Hesperia's southern river to a lake, take the right fork, and go through the cave to the village.
+do Use the Shaman's Rod at Moapa's house. You must leave some gear in chests to take the trial.
+do Climb the Trial Road and beat Moapa and his knights at the top.
+
+step jupiter
+place Jupiter Lighthouse
+done f.672 | f.A21
+hours 25.5
+got lit Jupiter Lighthouse
+goal Sail to Atteka Inlet, visit Contigo, and climb Jupiter Lighthouse. Karst and Agatio wait on top.
+nudge Hover over gaps on the green pads. A lot of the climb is outside the walls.
+do Sail up the river between two beaches on Atteka's east coast to Atteka Inlet, then north to Contigo.
+do Go up to the Anemos sanctum by Contigo, then into the lighthouse at the crater.
+do Hover across the gaps and find the keys. Beat Karst and Agatio at the top.
+
+step reunion
+place Contigo
+done f.9D0
+hours 26.0
+got met Isaac's party
+goal Go back to Contigo. Some old friends are waiting in the house at the north of the village.
+nudge Go straight to the house at the top of Contigo.
+do Walk back down the lighthouse and into Contigo. Go to the house at the north end.
+do Isaac, Garet, Ivan and Mia join you.
+
+step magma-rock
+place Magma Rock
+done f.9F9 | f.9FA
+hours 27.8
+got found the Magma Ball
+goal The last Elemental Rock is the red rock near the Gondowan Settlement on Hesperia. The Magma Ball is inside.
+nudge Lift the boulder at the start. Burst on the statues fires shots that break the cracked pillars.
+do Sail to Hesperia's west bank and walk north over the bridge to the red rock.
+do Lift the boulder, then use Burst on the statues to blast pillars out of your way.
+do Work your way through the lava inside to the Magma Ball.
+
+step cannon
+place Loho
+done f.A5F
+hours 28.2
+got fitted the cannon
+goal An ice wall blocks the way north. The dwarves in Loho, on Angara's west coast, have a cannon.
+nudge Land at the small beach on Angara's west coast. Use the Magma Ball on the cannon.
+do Land on the small beach on the west coast of Angara and walk to Loho.
+do Use the Magma Ball on the cannon. The dwarves fit it to your ship.
+do Sail through the foggy gap at the far north of the Western Sea and blast the ice wall.
+
+# ---------------------------------------------------------------- Mars Lighthouse
+
+step mars
+place Mars Lighthouse
+done f.A4B
+hours 30.0
+got lit Mars Lighthouse
+goal Go north through the Northern Reaches to Prox, then climb Mars Lighthouse to light it.
+nudge Two dragons wait near the top. Everyone at full health, and Djinn ready for summons.
+do Steer through the rocks of the Northern Reaches, then walk north to Prox.
+do Enter Mars Lighthouse. Pound, Burst and Teleport circles open the way up.
+do Beat the two dragons and light the beacon.
+
+step doom-dragon
+place Mars Lighthouse
+done f.778
+hours 31.7
+got beat the Doom Dragon
+goal One last battle waits at the top of the lighthouse.
+nudge Once you go up, you can't come back. Do anything else you want to first.
+do Teleport up to the top of the lighthouse and walk to the well.
+do Keep healing every turn, and use your strongest summons.
+
+finished You've lit the last lighthouse and beaten the Doom Dragon.

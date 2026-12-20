@@ -60,6 +60,7 @@ const FILES: &[&str] = &[
     include_str!("../guides/zelda-classic-nes.txt"),
     include_str!("../guides/metroid-classic-nes.txt"),
     include_str!("../guides/zelda-ii-classic-nes.txt"),
+    include_str!("../guides/golden-sun-lost-age.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far
