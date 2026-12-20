@@ -214,8 +214,7 @@ got found the Magic Hammer
 goal Find the Palace of Darkness, east of the pyramid, and the hammer inside.
 nudge A monkey opens the palace for 110 rupees in all.
 bring 110 rupees, arrows and bombs
-do Go down the pyramid's steps, east and south to a path between green statues, then east and north to a maze of hedges.
-do Pay the monkey, Kiki, twice. He opens the palace door.
+do Go down the pyramid's steps, east and south to a path between green statues, then east and north into a maze of hedges. Pay the monkey, Kiki, twice; he opens the palace door.
 do Left door first: downstairs, a switch under the bottom left skull makes a chest with a key appear. Go back up.
 do Right door: take the warp tile, dash into the south wall, and shoot the red Goriya. By the Map, bomb the west wall for a key. Use the Mirror to get back to the entrance.
 do Middle door: bomb the cracks on the left bridge and drop through. Follow the ledge up and right to a locked door; the Big Key is upstairs.
