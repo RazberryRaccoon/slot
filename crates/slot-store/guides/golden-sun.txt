@@ -28,7 +28,7 @@ goal Get out of the house, and down through the village.
 nudge Everyone's heading for the square at the bottom. Garet will want to come along.
 do Go down to the south side of the village. The main path is blocked, so go round.
 do Fight your way to the square, then follow the others back up.
-do You can't win the fight on the way. It's meant to go like that.
+do On the way back up, two strangers attack. You can't win that fight. It's meant to go like that.
 
 step kraden
 place Vale
@@ -143,8 +143,8 @@ got met Mia in Imil
 goal Tret still needs healing water. Look in the far north, in Imil.
 nudge Go through Bilibin Cave, north-west of Bilibin. Then see the old couple, and the sanctum.
 do Rest in Bilibin, go north to the mountains, then west along them to the cave.
-do In the cave, go left, then north and right. Move the torches next to the ice pillar to melt it.
-do Leave by the south, and walk west and north to Imil.
+do In the cave, go left and up, and take the right-hand way where the path splits. Follow it round and down to the far exit.
+do The torch you can push melts an ice pillar, but that only leads to a chest. Walk north from the exit to Imil.
 do Talk to the old man in bed in the first house, then go to the sanctum and talk to the children.
 do Go back to the old man's house.
 do Take the Empty Bottle from the chest there. You'll need it.
@@ -373,7 +373,8 @@ nudge It's north-west of Tolbi. It's dark, so use Reveal. Somebody's there, even
 do Go west from Tolbi, then north over the bridges. Follow the cave to the door at the end.
 do Go left and down, then left and north, to an outline on the floor. Talk to it, and note the colours it says.
 do In the next dark room, go along the south wall to the far right, then north.
-do Roll the pillars into a path, with Frost to hold one in place. Then left, over the rocks, and down.
+do Roll the pillars into a path, with Frost to hold one in place. Then go along the bottom of the dark room, and Reveal a way over the rocks.
+do In the last lit room, roll the near upright pillar right and the flat one down. Go up, round the right side, slide down, and roll the pillar by the door left.
 do In the stone room, Reveal shows the true colours. Turn them as he said: blue, green, white, yellow, red.
 do When the wheel spins, turn the colour it stops on. Take the Mystic Draught back to him.
 
@@ -449,7 +450,7 @@ goal The real way in is under Babi Lighthouse, north of Lalivero.
 nudge In Lalivero, shop for the best equipment there is. Then look for ladders at the building site.
 bring Carry Stone, from the front part of the Venus Lighthouse.
 do Go north from Lalivero to the building site. Past the first part there's a ladder on the left.
-do Inside, Move the pillar one space left and come back up. Push the pillar in the box off the second ladder.
+do Inside, Move the pillar one space left and come back up. On the far side, push the pillar in the box aside and climb down the ladder under it.
 do Go down it, Move the pillar, jump across and up. Grow the small plant, climb, slide down, and go in.
 do Slide into the hole, then go left up two sets of stairs and slide down the north side.
 do Round the corner, use Reveal by the big door for a button.
