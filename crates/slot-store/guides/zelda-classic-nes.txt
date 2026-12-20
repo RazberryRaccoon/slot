@@ -1,0 +1,185 @@
+# Guide: The Legend of Zelda, Classic NES Series (USA).
+#
+# Every word here is our own, checked against at least two walkthroughs.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# The GBA re-release runs the NES game as it was, with the NES's 2 KB of memory at RA 0x7200
+# (NES $0000 is 0x7200). Addresses from RetroAchievements' notes for set 748, checked on the real
+# game: the start screen reads 0x77 at 0x72EB, and taking the first sword sets 0x7857 to 1.
+# This is the First Quest only: on a Second Quest file (q = 1 for the file in play, slot in sl)
+# the dungeons are elsewhere, so the guide stands aside.
+# it.0 sword (1 wooden, 2 white, 3 magical), it.2 arrows, it.6 bait, it.18 hearts (high half = most).
+
+game FZLE
+name The Legend of Zelda
+
+bytes sl 0x7216
+bytes q 0x782D
+bytes it 0x7857
+bits tri 0x7871 1
+bytes ganon 0x7872
+
+ready it.18 & sl.0=0 & q.0=0 | it.18 & sl.0=1 & q.1=0 | it.18 & sl.0=2 & q.2=0
+
+step sword
+place Hyrule
+done it.0
+hours 0.03
+got took the sword from the old man
+goal Step into the cave on the first screen. An old man there has something for you.
+nudge The cave is the dark doorway at the top left of the screen you start on.
+do Walk up into the cave and touch the sword between the two fires.
+
+step level-1
+place Level 1
+done tri.0
+hours 0.6
+got won the first piece of the Triforce
+goal Find Level 1, a short walk north of where you started, and bring back its piece of the Triforce.
+nudge Go north from the start screen. The entrance is over a little bridge, about four screens up.
+bring a few bombs, if enemies have dropped any
+do Go north from the start. The entrance sits across a short bridge.
+do Clear the rooms either side of the entrance for keys, then work your way north.
+do Push the left block in the room with the traps in the corners: the Bow is down the stairs.
+do The boss is a dragon. Hit its head and stay out of its three fireballs.
+do Take the heart it leaves, then the Triforce piece in the room past it.
+
+step level-2
+place Level 2
+done tri.1
+hours 1.3
+got won the second piece of the Triforce
+goal Find Level 2 in the forest east of the start, and bring back its piece of the Triforce.
+nudge The entrance is far east of the start and four screens north. Walk into it from the screen below.
+bring bombs (the boss in here eats them)
+do Head east from the start into the green forest, then north. Come at the entrance from the south.
+do Beat the blue boomerang throwers past the map room for the Magical Boomerang.
+do The boss is a big walking lizard. Drop a bomb in its path and let it swallow it, twice.
+
+step white-sword loose
+place Hyrule
+done it.0>=2
+hours 1.6
+got got the White Sword
+goal An old man at the top of the northern waterfall has a stronger sword for anyone with five hearts.
+nudge Follow the river north into the mountains. The cave is beside where the waterfall starts.
+do Have at least five hearts: each boss leaves one, and burning or bombing can find more.
+do Follow the river up into the mountains to the waterfall, and go into the cave at its top.
+
+step level-3
+place Level 3
+done tri.2
+hours 2.0
+got won the third piece of the Triforce
+goal Find Level 3, three screens west of the start along the bottom of the map.
+nudge Walk into the entrance from the screen west of it. Down the stairs inside is the Raft.
+do Go west from the start, keeping to the bottom of the map. Come at the entrance from its west side.
+do Go left from the entrance for keys. Left of the compass room, then down, a staircase hides the Raft.
+do The boss has four snapping heads. Cut them off one by one, or drop a bomb in its middle.
+
+step level-4
+place Level 4
+done tri.3
+hours 2.7
+got won the fourth piece of the Triforce
+goal Level 4 sits on an island in a lake. Use the Raft from the dock to get there.
+nudge The dock is two screens west and two north of the start. Stand at its end and walk north.
+bring the Raft
+do From the start, go west two screens and north two to a wooden dock on the lake.
+do Walk off the end of the dock with the Raft and you'll sail north to the island.
+do Push the left block in the room with two blocks: the Stepladder is down the stairs.
+do Use the Stepladder to cross the gap in the room with the far-off door. The boss has two heads.
+
+step arrows loose
+place Hyrule
+done it.2
+hours 2.9
+got bought arrows
+goal You have the Bow; now buy arrows for it. Some shops on the overworld sell them for about 80 rupees.
+nudge One sells them on the shore of the big lake in the middle of the map. You'll need arrows for Level 6.
+do Visit the shops in the caves around the big lake until one offers arrows.
+do Arrows use up rupees as you shoot them, so keep some rupees spare.
+
+step level-5
+place Level 5
+done tri.4
+hours 3.6
+got won the fifth piece of the Triforce
+goal Level 5 is at the top of the Lost Hills in the far north-east. Find the Recorder inside.
+nudge The hills send you back unless you keep walking north. Go up, up, up, up without turning.
+bring the Stepladder and bombs
+do Head to the mountains in the north-east. In the hills, walk north four screens in a row.
+do Inside, beat the rooms of armoured knights and push the single block for the Recorder.
+do The boss is a big spiny blob. Play the Recorder to shrink it, then strike.
+
+step level-6
+place Level 6
+done tri.5
+hours 4.4
+got won the sixth piece of the Triforce
+goal Level 6 is in the far west, just east of the graveyard. The Wand is inside.
+nudge You'll need the Stepladder to reach the entrance, and arrows for the boss.
+bring the Stepladder, the Bow and arrows
+do Head to the north-west of the map. The entrance is just east of the graveyard.
+do Beat the robed wizards above the map room and push the left block for the Magical Wand.
+do The boss is a giant crab with one eye. Shoot arrows into the eye only while it's open.
+
+step bait loose
+place Hyrule
+done it.6
+hours 4.6
+got bought monster bait
+goal Buy some Monster Bait. A hungry monster in Level 7 won't let you past without it.
+nudge Shops around the overworld sell it. The cheapest is the shop by the lake that sells the Blue Ring.
+do Visit the overworld shops until one offers Monster Bait, and buy it.
+
+step level-7
+place Level 7
+done tri.6
+hours 5.3
+got won the seventh piece of the Triforce
+goal Level 7 is hidden under a pond in the west. A pond with no fairy in it hides something.
+nudge Play the Recorder by the pond in the brown forest that has no fairy. The water drains away.
+bring the Recorder, the Stepladder, Monster Bait and plenty of bombs
+do Find the pond in the western woods with no fairy. Play the Recorder to drain it.
+do Inside, bomb walls a lot: much of this level is joined by hidden passages.
+do Give the Monster Bait to the hungry monster blocking the way. The Red Candle is in here too.
+do The boss is the dragon from Level 1, now with more health.
+
+step magical-sword loose
+place Hyrule
+done it.0>=3
+hours 5.6
+got got the Magical Sword
+goal With twelve hearts, an old man under the graveyard will give you the strongest sword.
+nudge A gravestone in the north-west graveyard moves, with stairs under it. Ghosts appear when you push.
+do Get to twelve hearts. Each boss leaves one, and secrets hold more.
+do In the graveyard, push the gravestones until one slides aside, then go down the stairs.
+
+step level-8
+place Level 8
+done tri.7
+hours 6.4
+got won the eighth piece of the Triforce
+goal Level 8 is under a lone tree in the eastern woods. Burn it away to find the stairs.
+nudge Look east of the start, by the coast. One tree blocks a path through the woods: burn it with a candle.
+bring a candle, the Bow and arrows, and bombs
+do Go east of the start, near the coast. Burn the single tree blocking the path through the woods.
+do Left of the entrance, beat the four-headed plant and push a block: the Book of Magic is downstairs.
+do Further in, another staircase hides the Magical Key, which opens every locked door.
+do The boss has four heads. Its loose heads fly at you after you cut them off.
+
+step ganon
+place Level 9
+done ganon.0
+hours 8.0
+got beat Ganon
+goal With all eight pieces, climb to Spectacle Rock in the north and enter Death Mountain. Ganon waits.
+nudge Spectacle Rock is the screen with two big rocks side by side. Bomb the middle of the wall between them.
+bring the Bow, the Silver Arrows once you find them, and the Magical Sword
+do Bomb the middle of the north wall on the Spectacle Rock screen. The old man inside only lets you in with all eight pieces.
+do Find the Red Ring and the Silver Arrows inside: the Silver Arrows are the only thing that finishes Ganon.
+do Ganon turns invisible. Strike him until he turns brown and stops, then shoot him with a silver arrow.
+do Take the Triforce of Power, then cut through the flames to Zelda.
+
+finished You've beaten Ganon and saved Zelda. A Second Quest waits if you start a new file with the name ZELDA.
