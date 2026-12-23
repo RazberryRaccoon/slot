@@ -174,6 +174,13 @@ Press the menu button in a game and choose **Achievements**:
 
 Both are in Settings → **Sound**, each with its own volume, and both can be turned off.
 
+### 🎱 Felt wallpapers
+Fifteen pool-table felts for the shelf, one for every mood or collection.
+**[Download the pack](https://github.com/RazberryRaccoon/slot/releases/download/wallpapers-felt-1/slot-felt-wallpapers.zip)**, copy the pictures into the card's `Wallpapers` folder, and pick one in
+Settings → Shelf → **Wallpaper**. [More about them](wallpapers/README.md), including how to make your own colour.
+
+<p align="center"><img src=".github/resources/fork/wallpapers.webp" width="100%" alt="Fifteen felt wallpapers in green, charcoal, red, pink, orange, gold, purple, blue and more, each with a wooden rail along the top"></p>
+
 ### 🍃 Smooth, and quiet on Wi-Fi
 Saving happens in the background, so writing to the SD card doesn't hold up the game or the shelf. Achievement
 lists are only fetched again when they're missing or more than a week old, to save battery.
@@ -225,6 +232,7 @@ Download this repository, open Claude Code in the `setup` folder and say *"Set u
 | `Saves/gameinfo.txt` | Developer, publisher, release date, genre for the receipt | by hand ([guide](setup/guides/5-game-info.md)) |
 | `Saves/RetroAchievements/` | Login token, fingerprints, cached sets, unlocks, badges, count progress | slot |
 | `Music/` | Songs for the shelf | you |
+| `Wallpapers/Felt*.png` | The felt wallpapers, if you want them | [the pack](wallpapers/README.md) |
 | `Saves/RetroAchievements/times.txt` | RetroAchievements' typical play times per game and achievement | `setup/tools/ra_times.py` |
 
 Nearly all plain text, so they're easy to read, edit and back up.

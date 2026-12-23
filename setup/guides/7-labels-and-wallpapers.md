@@ -31,4 +31,4 @@ Keep it to the person's own card. Labels carry publisher art, so don't commit th
   goes in `Wallpapers/Collections/<name>.png` (see `6-collections.md`).
 - The owner's look: green felt for the system shelves (`make_felt_wallpaper.py CARD/Wallpapers`,
   which writes `Felt.png` and `Felt Blur.png`) and a dark felt for Favorites (`FELT_RGB=36,36,40`, saved as `Favorites.png`),
-  plus a coloured felt per collection.
+  plus a coloured felt per collection. All fifteen are ready-made in `wallpapers/` at the top of this repository.
