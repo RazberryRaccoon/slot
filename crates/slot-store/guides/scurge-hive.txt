@@ -1,0 +1,405 @@
+# Guide: Scurge: Hive (USA).
+#
+# Every word here is our own. The route was checked against snkupo's walkthrough (written for the
+# DS version, which has the same plot) and this cartridge's own dialogue and scene scripts.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Hours are scaled to HowLongToBeat's 10 for the story.
+#
+# The game numbers its scenes, and keeps one byte for each one that has played: scene N is at
+# RA 0x20B0A + N (s.N, in hex here). They are saved with the game. s.1E is the end of the opening.
+# own.N and w.N are the suit parts and weapons you hold, as in RetroAchievements' notes for set
+# 6161: w.1 Combustion, w.2 Plasma, w.3 EMP, w.4 Cryostasis, w.5 Adrenaline, w.6 Dissipator.
+# Which Security Nodes are set isn't followed: the game's own map shows that better.
+
+game BHVE
+name Scurge: Hive
+
+bytes s 0x20B0A
+bytes own 0x20949
+bytes w 0x20953
+
+ready s.1E
+
+# ---------------------------------------------------------------- Orbit and the Biocore
+
+step ship
+place Jenosa's ship
+done s.A9
+hours 0.3
+got beat Scylla
+goal Something got aboard your ship. Clear it out, all the way to the reactor.
+nudge Doors open from the monitors that flash red. The target on the map (Select) is the reactor room.
+do Good to know: B shoots, A jumps, Select opens the map. Holding B keeps firing.
+do Use each room's red monitor to open the next door. Clear the rooms as you go: enemies drop the energy that heals you and levels you up.
+do Scylla: shoot the four smaller creatures around it first, then Scylla itself. Pick off the little ones on the floor when they get close.
+do It comes back as six purple eyes. Same again: the four guards first, then every eye.
+
+step land
+place Planet Inos
+done s.1DB
+hours 0.5
+got reached the research lab
+goal You're infected, and the ship is going down. Get to the escape hatch, then to the lab.
+nudge Your infection climbs all game and hurts you at 100%. Decontamination Platforms, marked + on the map, reset it and save.
+do Run back to the room with all the doors and open the hatch.
+do On the planet, head northeast. The blue creatures here are tougher than the ones aboard, so don't rush.
+do At the pipe, jump onto it and jump again to get up the ledge. The lab door is already open.
+
+step tether
+place Biocore
+done own.0
+hours 0.9
+got got the Tether
+goal Pick up a keycard, learn how the doors work, and fetch the lab's first upgrade.
+nudge It's in the far east room. A beeping sound anywhere means a keycard is in the room with you.
+do Take the card in the first room and use it on the panel. The platform in the next room lowers your infection and saves.
+do The monitor on the left of that room puts more platforms on your map. Do this in every new area.
+do Go north, then as far east as you can. Clear the three enemies first.
+do Shoot both countdown posts before the circle runs out. Every upgrade room in the game works like this.
+
+step emp
+place Biocore
+done w.3
+hours 1.5
+got got the EMP
+goal Drag blocks onto the floor switches to get north, then find what's downstairs.
+nudge The Tether (L) pulls round blocks. The way down is a slide behind a door in the middle of the west wall.
+do Drag the two blocks onto the two switches to start the lift. In the room north of the first platform there's another pair: that one leads to a keycard.
+do You need three cards for the north door: one in the red circle, one in the room to its left, one on the ledge you reach by dragging that room's block under the pipes.
+do Red ground makes the infection climb faster. Cross it quickly.
+do Past the door, take the hidden door in the west wall and slide down. A card stands in the water room to the south.
+do Upgrade room: climb the wall pipes and shoot the top post first, then run down for the two by the core.
+
+step cyclops
+place Biocore
+done s.BD
+hours 2.0
+got beat Cyclops
+goal Reach the teleporter to the power plant. Something is guarding it.
+nudge Use the EMP on machines, never on fire or electric creatures: it makes those stronger.
+do Hold R and pick a weapon with the + pad. Tapping R goes back to the plain shot.
+do East of the upgrade, a lift takes you back up. North of the next platform, charge the post with the EMP and ride across for a card.
+do In the big room with many doors, take the one in the middle of the east wall. The circling platform there carries you to the last card.
+do North: knock out the two cores with the EMP, then get one block onto each switch, upstairs and down, to raise the lift. Save at the top.
+do Cyclops: EMP from the lower corners of the room. Jump his beam and the little sparks. Then walk north into the teleporter.
+
+# ---------------------------------------------------------------- Ransol Industrial Complex
+
+step plant
+place Ransol Industrial
+done s.26F
+hours 2.3
+got found the plant's Nexus
+goal Find the Nexus, the big teleporter in the north of the plant.
+nudge Three keycards open the way, then it's north through the room with the red circle.
+do Go west and use the platform. The monitor there maps the rest of them.
+do In the next room, blow up the cores and charge both posts to raise two steps to a card.
+do West again for the second card. The third is one room further, up the pipes: drag a block across the red weeds to reach them.
+do Go through the card door, then north from the red circle to the Nexus. It has six locks, and each wants a Security Node dragged onto its pad.
+
+step dissipator
+place Ransol Industrial
+done w.6
+hours 2.7
+got got the Dissipator
+goal An upgrade has turned up below. Collect three keycards and slide down to it.
+nudge The first card is right by the Nexus. The room with the red circle and four doors leads to the others.
+do One card is on the floor two rooms south of the Nexus. For the next, take the circle room's east door and cross the green water from the pillar in the middle.
+do The third is through the west door: kill the spiders, put the block on one switch and stand on the other. That room also has the card door.
+do Slide down and go south. The first Node is to the east: pull it onto its pad.
+do West of that corridor, charge the posts to raise steps up to the upgrade room. Clear it, put both blocks on the switches, then hit the two corner posts with the EMP.
+
+step cryo
+place Ransol Industrial
+done w.4
+hours 3.5
+got got the Cryostasis
+goal Work the water pumps to collect six keycards, then go for the next upgrade.
+nudge High water lets you swim gaps; low water lets you walk the bottom. If you're stuck, the answer is nearly always a pump.
+do This is the most confusing stretch of the game, so take it a piece at a time. The Dissipator opens doors sealed by a glowing blue conduit.
+do Raise the water by the corridor, then look for Nodes on the map (white circles). One is a floor above its mark; one is in a room of red weeds in the south.
+do Cards: up the pipe west of the corridor, southwest past the weeds, two on the way up from the northwest platform, and two reached by swimming east from the circle room.
+do With six cards, keep the water high and open the six-card door in the east. Beyond it, lower the water again to drag the Node down into the empty pit.
+do Ride south and take the lift down. In the upgrade room, clear the enemies, then EMP the three posts: two at the edges, one in the middle.
+
+step nexus1
+place Ransol Industrial
+done s.E0
+hours 3.8
+got woke the plant's Nexus
+goal Set the last Security Nodes and wake the Nexus.
+nudge Frozen enemies are blocks. Freeze them, then drag them onto switches.
+do Your map shows which Nodes are left. The Cryostasis freezes everything near you, without aiming.
+do The last one is under the room before the Nexus. Freeze two enemies onto the switches there to call a platform to the lift.
+do Down in the long corridor, clear out every big enemy first, then drag the Node all the way back to the pad at the start.
+do Save just south of the Nexus, then walk into it. A boss is on the other side.
+
+step atlas
+place Ransol Generator
+done s.253 | s.252
+hours 4.0
+got beat Atlas
+goal Beat Atlas and switch the generator back on.
+nudge EMP for Atlas, Dissipator for the clouds. Keep away from the south edge.
+do He blows you towards the red weeds in the south, so keep running away from them.
+do When he charges a white beam, get out of the line. When clouds come, swap to the Dissipator, clear them, and swap back.
+do Near the end the weeds close in, but his shots get slow and easy to dodge.
+do Jump onto him when he falls, ride the lift, and follow the way west and then south to the teleporter.
+
+# ---------------------------------------------------------------- Back through the Biocore
+
+step grapple
+place Biocore
+done own.4
+hours 4.3
+got got the Grapple
+goal Back in the Biocore there's a new upgrade, south of where you arrive.
+nudge The posts are too far apart to run. The two switches start the platforms that get you there.
+do Go south past the platform room and ride the floating platform east.
+do Charge the post by the door, then jump down and freeze two enemies onto the switches. Climb back and cross to the northeast door.
+do Charge the two posts to climb to a Node and set it. South of the next save, freeze the mosquitos onto the switches and cross for a card.
+do Upgrade room, southwest: EMP the grey flyers, freeze the small ones onto both switches, then ride up on the left and right to hit the posts.
+
+step deadscape
+place Biocore
+done s.110
+hours 4.7
+got reached the Deadscape
+goal There's a distress call from the Deadscape. Find six keycards and its teleporter.
+nudge To swing: Tether a floating orb with L, then press A. The Nexus room is the hub of all of this.
+do Go south and swing across, then west to the Nexus room. One card is up the platform behind its northeast door.
+do Behind the northwest door, swing to the middle for another and on to the southwest corner to open the west door.
+do Go northwest. One card lies in the west of that room; drop down the hole for the next.
+do East of there, in the room of red weeds, climb the pipes at the far end and swing round to the last card.
+do Ride back up, save just south of the six-card door, and take the teleporter behind it.
+
+# ---------------------------------------------------------------- Deadscape Wasteland
+
+step waste
+place Deadscape
+done s.1FD
+hours 5.0
+got found the Deadscape Nexus
+goal Cross the wasteland to its Nexus.
+nudge You'll need three cards for the big door. Swing between the platforms and look down as you go.
+do One card is in the southeast where you land. North of it is a save and a monitor that maps the others.
+do Go west, and in the southeast corner wake the post and the conduit to open the way. The second card is on the platforms you swing across.
+do Past the burning beasts, freeze one onto the switch south of the card door and ride up to the third.
+do Behind the door, use the conduit in the southeast corner to open the north side, then go through and a little east.
+
+step combustion
+place Deadscape
+done w.1
+hours 5.3
+got got the Combustion
+goal Another upgrade is close by, to the southeast of the Nexus.
+nudge Four posts in the four corners, and only swinging is fast enough.
+do Save south of the Nexus and go east past the monitor. Take the card above it, then leave by the east door and go south.
+do Clear the beasts first, then climb the pipe onto the middle platform.
+do What suits what: EMP for machines, Dissipator for clouds and sparks, Combustion for beasts. The wrong one makes an enemy stronger.
+do Swing to each corner in turn and shoot the post. Plan the loop before you start: the first shot starts the clock.
+
+step adrenaline
+place Deadscape
+done w.5
+hours 5.8
+got got the Adrenaline Rush
+goal Burn a path through the dead trees and collect six cards to go deeper.
+nudge Combustion burns withered trees and vines, and many of them hide a hole to an underground passage.
+do Go east over the gaps. In the next areas set the Nodes you pass: two are on the way, one near each end of the big room with the tree corner.
+do The six-card door is in the west. Its last card is one short swing past the unlocked door east of it.
+do In the round room, leave the trees on top for now: go southwest, burn the trees there and drop in. You come up on top of the platform.
+do Drop in again, head west past the empty pad, and gather the cards there. Two more are beyond the gap with the two switches.
+do Upgrade room: kill everything, then shoot the posts from the top left, down the left side and across, ending at the bottom.
+
+step nexus2
+place Deadscape
+done s.89
+hours 6.3
+got woke the Deadscape's Nexus
+goal Set the remaining Nodes and wake the Nexus.
+nudge Falling rocks? That's what the Adrenaline Rush is for. Hold B with it selected.
+do Leave northeast. Slow time to get past the falling rocks for a card, then again to drag a Node across.
+do The rest of the Nodes are white circles on the map. Save often: some of the underground passages are long.
+do Go west along the ledges past the rocks to a conduit. It opens a door in the east, and there's a Node above it.
+do The last Node is far to the south, through several burrows. Of the two ways out underground, take the west one first: it unlocks the save by the south one.
+do Heal, then walk back to the Nexus and step in.
+
+step jorm
+place Deadscape
+done s.29D | s.29E
+hours 6.5
+got beat Jormungand
+goal Jormungand is waiting on the other side. Burn it out.
+nudge Combustion for everything here. Adrenaline if you're being dragged into the pit.
+do Burn the trees off the hole, then the bugs that come out.
+do When it starts to suck you in, or rocks fall, use the Adrenaline Rush.
+do Jormungand: keep circling and dodge a web, then answer with a couple of shots. Never stand still to fire.
+do When it turns red, it spits all over the place: jump those. The rest is the same, only faster.
+
+# ---------------------------------------------------------------- The mines
+
+step boost
+place Biocore
+done own.1
+hours 6.8
+got got the Boost Jump
+goal There's a survivor in the mines. You'll need a better jump to get there.
+nudge The upgrade is west of where you arrive. The two posts are far apart: slow time.
+do Teleport to the Biocore, save just south, then go west.
+do Burn the trees, take the passage, swing the gap and take the second passage. Go south from the round area into the room shaped like an S.
+do Clear it. Shoot the north post from as far off as you can, then run for the south one with the Adrenaline Rush.
+
+step mines
+place Biocore
+done s.2A5
+hours 7.1
+got reached the mines
+goal Jump your way to the teleporter for the Ransol mines.
+nudge Press A again in the air to boost. Those pipes you couldn't use behind the Nexus room's northeast door are the way.
+do Behind that door, freeze enemies onto the switches, ride up, and boost off the pipes to the ledge. Slide down in the round room.
+do The teleporter's three-card door is in the room northwest of there, but you come back to it the long way round.
+do Leave south, boost up to the northwest door, and follow the rooms north. One card is on the floor; set the Node further on.
+do Climb past the steam to the west, and come back over the top for the second card. Drop down and leave southeast.
+do Swing over to the third card, save, and open the door.
+
+step dig
+place Excavation Site
+done s.2AE
+hours 7.3
+got found the mine's Nexus
+goal Follow the Professor's directions to the Nexus in the mines.
+nudge Go northwest, melt the ice, and climb to the top right.
+do Use the save room's monitor: it opens the west door as well as mapping the area.
+do Combustion melts ice blocks. Take the card in the icy room, then go northwest.
+do Climb right with boost jumps, and go north from the round room.
+
+step light
+place Excavation Site
+done own.2
+hours 7.8
+got got the Illumination
+goal You can't work in the dark. Climb the mine to find a light.
+nudge Up is always the way here. Each floor's card door is near its top.
+do East of the round room, climb left at the far end for a card, wake the conduit, then take the lift.
+do Falling ice? Climb with the Adrenaline Rush on. Three cards open the door at the top of the next room.
+do Two floors up is a six-card door. Its cards are all on the way: behind ice blocks, over an edge past falling ice, and on platforms you raise with frozen spiders.
+do On the top floor, swing southwest, open the round room of boulders, and go through its south door. Melt the big ice block and drop.
+do Climb out and go west to the upgrade. Shoot the posts bottom left, bottom right, top right, top left, with time slowed.
+
+step plasma
+place Excavation Site
+done w.2
+hours 8.2
+got got the Plasma Bombs
+goal The Professor hid Plasma Bombs in the mines. Fetch them.
+nudge They're behind the dark doorway you passed early on, in the room east of the round one by the Nexus.
+do Set the Node by the northwest door, then go round for the cards and Nodes the light opens up: the dark rooms are east of the round rooms.
+do Don't reach for the card on the pillar in the falling ice yet. You'd drop to the floor below.
+do When you do drop down, take the dark room to the east for a Node, then the middle hole of the three in the west.
+do From the save south of the Nexus go east, then south through the dark door. Set the Node and heal.
+do Upgrade room: freeze two spiders onto the switches and ride to the top right post. Then bottom right, bottom left, top left, slowing time between them.
+
+step nexus3
+place Excavation Site
+done s.160
+hours 8.5
+got woke the mine's Nexus
+goal Blast the blocked passages and set the last two Nodes.
+nudge The boulders in the round room upstairs are hiding a way down, and a card.
+do Blow the rubble north of the upgrade and climb the pipes for a card. There's another east of the save, past a swing.
+do Go back up to the round room with the boulders and blow them. You land by the card you had to leave.
+do Go west and blow the next pile. The sixth card is along the pipe over your head: jump from the top of a platform.
+do Behind the six-card door, set the Node, then blow the northeast door and climb. For the last one, swing out over the gap and boost in mid air.
+do Save south of the Nexus before you step in.
+
+step heimdall
+place Excavation Site
+done s.2B7
+hours 8.7
+got beat Heimdall
+goal Beat Heimdall. The Professor wants a word about what you've been switching on.
+nudge Plasma while it's a blob, Dissipator when it breaks up.
+do Blob: keep moving, dodge the white sparks, and lob Plasma into it.
+do When it breaks into a ring around you, stay in the middle, shoot with the Dissipator, and jump as the ring closes.
+do Later it turns into a snake: run, turn and fire. At the end it spins like a storm, so jump from corner to corner and keep shooting.
+
+# ---------------------------------------------------------------- The forest, and the Hive
+
+step forest
+place Biocore
+done s.2BC
+hours 8.9
+got reached the Forest Lab
+goal Find the teleporter to the Forest Lab.
+nudge It's north of the Nexus room, behind rubble.
+do Blow open the north door of the Nexus room. Set the Node inside and charge the post to climb to the west door.
+do Wake the conduit and the post there to go north. One card is between two platforms to the west; swing across to the other side for the second.
+do The third is on the floor below: leave the Nexus room southeast, take the lift, set the Node, and climb the pipes in the next room.
+do Open the card door north of the Nexus and take the left door. The one ahead is full of gas.
+
+step grove
+place Forest Lab
+done s.2C4
+hours 9.0
+got found the forest's Nexus
+goal Find the Forest Lab's Nexus. It's close, to the south.
+nudge Southwest door, then south.
+do Go south to the save and use its monitor.
+do In the room below, there's a card on the southeast platform. The way on is the southwest door.
+do Freeze an enemy onto the switch and ride across for another card. The Nexus is south of it.
+
+step toxin
+place Forest Lab
+done own.3
+hours 9.3
+got got the Toxin Resist
+goal Find nine keycards, and with them the upgrade that lets you breathe the gas.
+nudge Boulders hide burrows. If a room looks finished, blow the boulder.
+do Start from the northwest door of the first big room. Freeze an enemy onto the switch and ride over to a card, then leave northeast.
+do Blow the boulders and follow the burrows. One comes up on the ledge you couldn't reach; others lead east and north to more cards.
+do Freeze three spiders onto three switches for a card up high, then drop in by the next boulder.
+do By the northeast save there's a Node, and another through the burrow to its west. The ninth card is just west of that one.
+do A conduit near the nine-card door opens a save. Then go in.
+do Upgrade room: charge both posts, climb right and jump west along the pillars. Slow time from the first post on; the rest are up the pipes.
+
+step nexus4
+place Forest Lab
+done s.8D
+hours 9.6
+got woke the forest's Nexus
+goal Set the last four Nodes, through the gas, and wake the Nexus.
+nudge The gas rooms are southeast and southwest of the first big room.
+do Southeast: blow the boulder at the far end and come up on top. Swing left for a card before you go on east.
+do Heal in the next room. Boost off the card door's ledge to the switch, ride out, and take two more cards. The Node is behind the door.
+do Swing south from there and follow the boulders and burrows to the dinosaur room and its Node.
+do Southwest, past the room above the Nexus: that way leads to the second nine-card door. A Node and three of the cards are down the burrows.
+do Its last card is across the pool: freeze enemies onto the two switches below the door. The last Node is inside. Save before the Nexus.
+
+step mandragora
+place Forest Lab
+done s.8C | s.2CB
+hours 9.7
+got beat Mandragora
+goal Beat Mandragora, and then nothing stands between you and the Hive.
+nudge EMP first, then Combustion once it breaks out of the rocks.
+do Never stand still: spikes come up under you.
+do Hide behind the left or right rock from the beam, and step to the middle to fire the EMP.
+do When it smashes the rocks and grows limbs, swap to Combustion and shoot the ball that comes out. Slow time if you're cornered.
+
+step source
+place Biocore
+done s.2DE
+hours 10.0
+got destroyed the Source
+goal Set the last two Nodes in the Biocore, then end this at the Hive.
+nudge You can't heal between the last three fights. If your level is under 55 or so, fight around the Biocore for a while first.
+do One Node is in the gas room to the southeast, then north. The other is under water: from the Nexus go west, down a floor, then southwest and up to the drain, and drop into the empty tank.
+do Save southwest of the Nexus, with your infection as low as it goes. Then step in.
+do Cerberus: only the eye that fires the beam can be hurt. Use the weapon that suits whichever enemies it sends at you.
+do The Source: throw Plasma at the two jellies in the corners, then at the middle. Dodge the white beam and hurry: the infection keeps climbing.
+do Last, inside your head: keep firing in short bursts, and shoot the copies of you first. It's only dangerous if three of them get together.
+do Then run: the way out is open.
+
+finished The Source is gone and Jenosa got away. Nobody is paying you enough for this.

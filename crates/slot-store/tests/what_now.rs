@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 27);
+    assert_eq!(walkthroughs().len(), 28);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
@@ -775,6 +775,30 @@ fn sword_of_mana_has_a_guide_for_each_story() {
     assert_eq!(at(girl, &m(&with(&her, &[801]), 0)), "girl-menos");
     assert_eq!(at(girl, &m(&with(&her, &[801]), 1)), "girl-manor");
     assert_eq!(at(girl, &m(&with(&her, &[679]), 1)), "girl-sanctuary");
+}
+
+/// Scurge: Hive keeps a byte for every scene that has played.
+#[test]
+fn scurge_hive_goes_by_the_scenes_that_have_played() {
+    let w = walkthrough_for("BHVE").unwrap();
+    let m = |scenes: &[usize], own: &[usize], weapons: &[usize]| {
+        let mut held = vec![0u8; 0x11];
+        held[0xA] = 1; // the plain shot
+        own.iter().for_each(|n| held[*n] = 1);
+        weapons.iter().for_each(|n| held[0xA + n] = 1);
+        let mut s = vec![0u8; 0x300];
+        scenes.iter().for_each(|n| s[*n] = 1);
+        Snapshot(vec![(0x20949, held), (0x20B0A, s)])
+    };
+    assert_eq!(w.spot(&m(&[], &[], &[])), Spot::NotPlaying, "title screen");
+    assert_eq!(at(w, &m(&[24, 30], &[], &[])), "ship");
+    assert_eq!(at(w, &m(&[24, 30, 169], &[], &[])), "land");
+    assert_eq!(at(w, &m(&[30, 169, 475], &[0], &[3])), "cyclops");
+    assert_eq!(at(w, &m(&[30, 189, 623], &[0], &[3, 6])), "cryo");
+    assert_eq!(at(w, &m(&[30, 595], &[0, 4], &[3, 4, 6])), "deadscape");
+    assert_eq!(at(w, &m(&[30, 669, 670], &[0, 4], &[1, 5])), "boost");
+    assert_eq!(at(w, &m(&[30, 715], &[3], &[2])), "source");
+    assert_eq!(w.spot(&m(&[30, 734], &[3], &[2])), Spot::Finished);
 }
 
 /// Guides on one cartridge are watched together and told apart by step id.
