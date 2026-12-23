@@ -1,0 +1,463 @@
+# Guide: Final Fantasy VI Advance (Europe; the US release under its own code).
+#
+# Every word here is our own; the route follows StrategyWiki's walkthrough, and what each step
+# waits for was read from the game's own event scripts (see below).
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# f is the game's event-bit list, $1E80 in the SNES game, which the GBA keeps in the same layout
+# at 0x02001E80 (RA 0x9E80): bit N is bit N%8 of byte N/8. Which bit means what: the Worlds
+# Collide randomiser's event_bit.py (never the ones it marks "custom"), each then found being
+# set in the SNES event scripts (everything8215/ff6) beside the dialogue of that very moment.
+# 2F0+n = character n can be picked for the party; the World of Ruin (A4) clears them all.
+# 2BE = inside Kefka's Tower (cleared on leaving).
+# x: RetroAchievements' notes say 0x4100A becomes 1 once the game is beaten. That's the one mark
+# here nobody has confirmed; were it wrong, the guide would only stay on the last step.
+# Checked on the EU ROM: 0x9EDE is 0 through the title and has Terra's bit once a game starts.
+
+game BZ6P BZ6E
+name Final Fantasy VI Advance
+
+bits f 0x9E80 1
+bytes ch 0x9EDE
+bytes x 0x41000
+
+ready ch.0>=1 | ch.1>=1
+
+# ---------------------------------------------------------------- The World of Balance
+
+step narshe-mines
+place Narshe
+done f.4
+hours 1.0
+got met King Edgar
+goal Get out of Narshe's mines, then head south to the castle in the middle of the desert.
+nudge There is only one way through town in the armour: north. Later, the moogles fight beside Locke in three groups.
+do Walk north through Narshe into the mines. The boss hides in its shell: only hit its head.
+do On foot, cross the bridge west into the mines. Leave the chests there shut; they hold better things later.
+do As Locke, use the three moogle groups to stop the guards, then beat their commander at the bottom.
+do Leave Narshe and go south to Figaro Castle in the desert. Edgar is in the throne room.
+
+step figaro
+place Figaro Castle
+done f.6
+hours 1.5
+got saw Kefka off at Figaro
+goal Look around Figaro Castle as Terra, then speak to Edgar again on his throne.
+nudge The Matron, in a room in the castle's smaller wing, tells you about Edgar's brother. Then go back to the throne room.
+do Take the left door by the entrance, go down and outside, then to the small building to hear the Matron.
+do Go back to the throne room and talk to Edgar. Kefka arrives.
+do Follow Locke to your room in the right tower.
+
+step vargas
+place Mt. Kolts
+done f.10
+hours 3.2
+got beat Vargas
+goal Go through the cave to South Figaro, then climb Mt. Kolts to its north-east.
+nudge When Sabin fights Vargas alone, only his first Blitz ends it: pick Blitz, press Left, Right, Left, then A.
+do Ride to the cave in the south and walk through it. South Figaro is just below where you come out.
+do Buy gear, then go north-east to Mt. Kolts and follow the path up.
+do Against Vargas, beat his bears first. When Sabin steps in, use Blitz: Left, Right, Left, then A.
+
+step banon
+place Returners' Hideout
+done f.19
+hours 3.9
+got set off down the river
+goal Go north from Mt. Kolts to the Returners' hideout, and hear out their leader, Banon.
+nudge Talk to everybody inside, then answer Banon, who waits near the entrance. The raft is at the south end.
+do Come down from Mt. Kolts and go north to the hideout. Talk to Banon, then to everyone else.
+do Give Banon your answer. Yes gets a Gauntlet; after a no, a soldier at the back has a Genji Glove.
+do After the meeting, go south to the raft. Put Banon in the back row first.
+
+step lethe-river
+place Lethe River
+done f.1A
+hours 4.3
+got beat Ultros on the river
+goal Ride the raft down the Lethe River and keep Banon standing. Ultros waits near the end.
+nudge If Banon falls, it's over. Let him heal every turn. Past the first save point, going up only loops round.
+do Any way works at the first fork. At the next one, go left: up only takes you round again.
+do Use Banon's healing every turn, Terra's Fire, and Edgar's Auto Crossbow. Ultros hates fire.
+
+# From here the party is split three ways, and you pick the order.
+
+step terra-story loose
+place Narshe
+done f.21
+hours 4.9
+got brought Banon to Narshe
+goal Terra, Edgar and Banon: ride the rest of the river, then slip into Narshe.
+nudge The guards turn you away at the gate. A hidden way in is along the wall on the left side of town.
+do Keep Banon healing down the river to Narshe.
+do Follow the left wall of town until you find the secret entrance.
+do In the dark room, watch the light and walk the exact path it traces.
+do Go on through the caves to the house where the game began.
+
+step locke-story loose
+place South Figaro
+done f.1E
+hours 6.4
+got got Celes out of South Figaro
+goal Locke: get out of South Figaro, which the Empire now holds. Somebody in the rich man's house needs help.
+nudge Steal the clothes people wear. A merchant's gets you past one boy, a green soldier's past the troops.
+do Fight the merchant in the item shop and Steal his clothes. The boy in the house nearby lets merchants by.
+do Outside, climb the stairs to the top left. Steal the clothes of the green soldier there.
+do Fight the merchant below the cafe for his clothes and the cider. Give the old man the cider.
+do Dressed as a merchant, tell the boy the password: Courage. A hidden way leads to the rich man's house.
+do Upstairs there, a bookshelf hides stairs down to Celes. Take the key off the guard and wind the clock.
+do Leave by the cave outside town. Against the machine at its end, use Celes's Runic every turn and let Locke attack.
+
+step imperial-camp loose
+place Imperial Camp
+done f.37
+hours 7.8
+got escaped the Imperial Camp
+goal Sabin: find a house on the right, then the Imperial Camp in the west.
+nudge Shadow waits outside the house and will come along. From there go south, then west.
+do Go right to the lone house. Ask Shadow along, and buy from the merchant there.
+do Go south, then west into the camp. Chase Kefka, but he always runs.
+do As Cyan, go straight for the commander.
+do Help Cyan fight, then ride the armour out through the soldiers.
+
+step phantom-train loose
+place Phantom Forest
+done f.3B
+hours 9.2
+got beat the Phantom Train
+goal Go south-east into the forest. Its paths all lead to a train that shouldn't be there.
+nudge Where the path splits, go up. The train is undead: one Phoenix Down thrown at it wins the fight.
+do Go through the forest, past the spring that heals you, and take the upper path to the platform.
+do Get on at the last car, on the right, and work your way forward.
+do When the ghosts chase you, run and uncouple the cars behind with the switch.
+do In the engine, flip the two outer switches of the three, then walk to the front.
+do Use a Phoenix Down on the train.
+
+step gau loose
+place Veldt
+done f.3F
+hours 10.0
+got made friends with Gau
+goal Jump from Baren Falls to the Veldt, where a hungry wild boy turns up after fights.
+nudge The town of Mobliz, in the south-east, sells Dried Meat. Give it to the boy when he appears.
+do Follow the cave to Baren Falls and jump. Shadow leaves you here.
+do Go south-east to Mobliz and buy Dried Meat.
+do Fight on the Veldt until Gau appears, and use the Dried Meat on him.
+
+step serpent-trench loose
+place Veldt
+done f.44
+hours 11.0
+got got Sabin's party to Narshe
+goal Gau has a shiny treasure for you in a cave at the south-west corner of the Veldt.
+nudge The treasure lets you breathe in the Serpent Trench. It comes out near the port of Nikeah.
+do Go to the cave at the bottom left of the Veldt and let Gau find his diving helmet.
+do Jump in and ride the current. At the forks, right leads to extra treasure.
+do From Nikeah, take the ferry.
+
+# ------------------------------------------------------------------------------------------------
+
+step narshe-battle
+place Narshe
+done f.46
+hours 11.7
+got defended Narshe
+goal Everyone is back in Narshe. Split into three groups and keep Kefka's soldiers from the top.
+nudge Give each group a strong fighter and someone who heals. Then send the strongest down to Kefka at the bottom.
+do Share out Sabin, Edgar and Cyan, then Celes, Terra and Gau, so each group has one of each.
+do Block the paths, and beat the soldiers that come up.
+do Go down to Kefka with your best group. Celes's Runic swallows his magic.
+
+step zozo
+place Zozo
+done f.53
+hours 13.7
+got found Terra in Zozo
+goal Terra has flown away. Follow her by way of Figaro Castle, Kohlingen and Jidoor to Zozo.
+nudge Ask the engineer below Figaro Castle to move it. Zozo lies north-east of Jidoor, round the mountains.
+bring Locke and Celes; Edgar for his tools
+do In Figaro Castle, talk to the engineer down the stairs by the entrance to travel west.
+do Pass through Kohlingen, then south to Jidoor, then north-east round the mountains to Zozo.
+do Everyone in Zozo lies. The clock in the inn is only for a Chainsaw: set it to 6:10:50.
+do Climb the building marked as a relic shop, jumping between buildings. A boss waits near the top.
+do Talk to Ramuh in the top room.
+
+step opera
+place Opera House
+done f.5D
+hours 15.4
+got won Setzer's airship
+goal Only a gambler's airship can reach the Empire. A man in Jidoor's northern house knows how to meet him.
+nudge After Jidoor, go south to the Opera House. Read Celes's script in her dressing room: you must pick her lines.
+do Talk to the Impresario in the house at the north of Jidoor, pick up the letter, and go south to the Opera House.
+do As Locke, visit Celes in the dressing room, right of the seats, and read the script.
+do As Celes, pick the lines from the script, follow the dancer, then take the flowers up to the balcony.
+do Read the letter Ultros left and tell the Impresario. In the room at the top right, flip the switch farthest right.
+do Go through the door at the top left and cross the beams to Ultros before time runs out.
+
+step vector
+place Vector
+done f.6B
+hours 17.8
+got escaped the Magitek Factory
+goal The Empire's capital, Vector, is in the middle of the southern land. Get into its Magitek Factory.
+nudge An old man on the east side of Vector helps you sneak in. In the factory, ride the conveyor Kefka uses.
+do Walk to Vector, in the centre of the land. Talk to the old man on its east side, then use the crate.
+do Go through the pipes, then up the stairs, and step on the conveyor belt at the top.
+do Below, fight Ifrit and Shiva (ice for Ifrit, fire for Shiva), then talk to both.
+do Past the next boss, flip the switch in the room of glass tubes. Unequip Celes first: she leaves for a while.
+do Ride out with Cid. Beat the machine at the end, leave town, and beat the cranes on the airship.
+
+step maduin
+place Zozo
+done f.70
+hours 18.5
+got learned who Terra is
+goal Back in Zozo, Terra remembers. Play through the memory as Maduin.
+nudge Go north in the village to bring the girl back, and later to the gate at the north to find her again.
+do As Maduin, go to the north of the village and bring back the girl.
+do Talk to her in bed, then find her at the gate.
+do When men come through the gate, talk to the elder, then go to the gate once more.
+
+step sealed-gate
+place Sealed Gate
+done f.242
+hours 20.5
+got opened the Sealed Gate
+goal Talk things over in Narshe, then take Terra through the Imperial Base to the Sealed Gate.
+nudge The base is on the east side of the southern land, by a bridge. The cave to the gate is behind it.
+bring Terra
+do Fly to Narshe and talk to the elder. Afterwards you can rescue Mog on the cliffs there.
+do Land on the east of the southern land and go through the Imperial Base into the cave.
+do Watch the moving platforms before you step. Of the two switches side by side, the right one starts a fight.
+do At the end, Terra opens the gate. Go back out to the airship.
+
+step banquet
+place Vector
+done f.7D
+hours 21.5
+got dined with the Emperor
+goal Walk back to Vector. The Emperor wants to talk, and to have dinner.
+nudge You get a few minutes to talk to as many soldiers as you can: there are 24. At dinner, be gracious.
+do From the crash, walk or ride a chocobo to Vector and go up to the palace.
+do Speak to all 24 soldiers in time. Skip Kefka in his cell; he doesn't count.
+do At dinner: toast the hometowns, leave Kefka in jail, stand by Celes, and ask each question just once.
+
+step burning-house
+place Thamasa
+done f.90
+hours 22.6
+got saved Relm from the fire
+goal Sail from Albrook to look for the espers. The village of Thamasa is hiding something.
+nudge Go to Albrook's port. In Thamasa, meet Strago, then sleep at the inn.
+do Go south to Albrook, talk to Leo on the ship, rest at the inn, and board.
+do In Thamasa, at the top right of the island, visit Strago and Relm, then stay the night.
+do Inside the burning house, take the right door first, then the left ones. Each flame you touch is a fight.
+do Use ice on the boss.
+
+step esper-mountain
+place Esper Mountain
+done f.9D
+hours 24.0
+got found the espers
+goal The espers are in the cave in the north of Thamasa's island.
+nudge Take the right-hand way at the branch. In the room of floor tiles, the bottom left tile goes on.
+do Go north from Thamasa into the cave, and right where the path splits.
+do Ultros attacks by the three statues. Use fire, and let Relm Sketch him when she turns up.
+do In the next room, step on the bottom left tile. Then a lot happens at once.
+do Back in Thamasa, walk to the airship.
+
+step floating-continent
+place Floating Continent
+done f.A4
+hours 26.5
+got lived through the end of the world
+goal Finish what you want to do in this world first: there's no way back. Then fly to the Floating Continent.
+nudge You pick three people; Shadow is lying there and joins. At the very end, wait for him or he's gone for good.
+bring Your three strongest
+do Fight through the air force and Ultros on the way, then land. Talk to Shadow.
+do Cross to the far end, saving on the way. Ultima Weapon blocks the path.
+do When the clock starts, run back. At the edge, choose to wait until about 5 seconds are left: Shadow comes.
+
+# ---------------------------------------------------------------- The World of Ruin
+
+step cid
+place Solitary Island
+done f.B3 | f.B4
+hours 27.0
+got looked after Cid
+goal Celes wakes up on a tiny island. Cid is ill and needs fish to eat.
+nudge Only catch the fastest fish on the beach. The slow ones make him worse.
+do Walk to the beach and catch the quick fish. Leave the slow ones.
+do Bring them to Cid, talk to him, and go again until he gets up.
+do However it ends, a raft turns up. Take it to the mainland.
+
+step tzen loose
+place Tzen
+done f.28A
+hours 27.6
+got found Sabin
+goal Go west to Albrook, then north to Tzen. Somebody strong is holding up a house.
+nudge Save first. A child is inside the house, and there isn't much time. Wear Sprint Shoes.
+do Walk west to Albrook, then north to Tzen.
+do Go into the house, find the child, and get back out before it falls.
+
+step nikeah
+place Nikeah
+done f.AC
+hours 28.3
+got followed Gerad
+goal Far round to the port of Nikeah, a man called Gerad looks a lot like somebody you know.
+nudge The way goes past Mobliz and along the old Serpent Trench, which is dry land now. Ask in Nikeah's cafe.
+do From Tzen, go south, then east, and down the far side to Mobliz. You can meet Terra there and help her fight.
+do Go along the trench and north to Nikeah.
+do Talk to the men in the cafe, then to Gerad outside. Follow him onto the ship.
+
+step figaro-below
+place South Figaro Cave
+done f.C6
+hours 29.2
+got raised Figaro Castle
+goal Figaro Castle is stuck under the sand. Gerad's men know a way in.
+nudge Speak to Gerad in South Figaro's inn first. In the cave, a turtle carries you to a hidden path.
+do In South Figaro, talk to Gerad in the inn.
+do Go to the cave outside town and hop across on the turtle, into the castle.
+do Go down to the engine room by the middle path and beat what's holding the castle.
+
+step falcon
+place Darill's Tomb
+done f.CD
+hours 30.6
+got got a new airship
+goal Setzer is drinking in Kohlingen. He knows where there's another airship.
+nudge Have the castle taken to Kohlingen. In Darill's Tomb, switches raise the water so the turtles can carry you.
+do Ask the man in the engine room to go to Kohlingen, and find Setzer in the bar there.
+do In Darill's Tomb, flip the switch past the top right room. Ride the turtle behind the middle door.
+do Raise the water again and ride the second turtle. Save, then beat the boss.
+do Go north from its room.
+
+# With the airship the world is open: who you look for, and in what order, is up to you.
+
+step cyan loose
+place Mt. Zozo
+done f.D2
+hours 31.0
+got found Cyan
+goal Optional: a pigeon flies from Maranda to Zozo. Somebody up the mountain behind it writes letters.
+nudge Buy Rust-Rid from the merchant in the north of Zozo. It opens a stuck door in the cafe.
+do In Zozo, buy the Rust-Rid in the north of town.
+do Go through the cafe and out by its right door, then use the Rust-Rid on the left door.
+do Climb Mt. Zozo. Cyan is through the exit at the bottom right.
+
+step terra-back loose
+place Mobliz
+done f.BF
+hours 31.2
+got got Terra back
+goal Optional: go and see how Terra and the children in Mobliz are doing.
+nudge Humbaba attacks twice. After the first time, leave town and come back.
+do Meet Terra in Mobliz and beat Humbaba for her. Leave town and come back.
+do In the building on the far left, follow the dog to a hidden stairway.
+do Beat Humbaba again.
+
+step gau-back loose
+place Veldt
+done f.A4 & f.2FB
+hours 31.3
+got found Gau
+goal Optional: Gau went home to the Veldt.
+nudge He only turns up if there's room for him.
+bring Three people or fewer
+do Go to the Veldt with no more than three people and fight until Gau appears.
+
+step locke loose
+place Phoenix Cave
+done f.D7
+hours 31.6
+got found Locke
+goal Optional: Locke is after a treasure in the star-shaped mountain north of Tzen.
+nudge You need two groups. One stands on a switch so the other can go on, then you swap.
+bring Two full groups, up to eight people
+do Land the airship in the middle of the star-shaped mountain.
+do Step on a switch with one group, move the other through, and swap every time you're stuck.
+do Put both groups on the two switches at the foot of the last cliff, then go through.
+
+step relm loose
+place Jidoor
+done f.A4 & f.2F8
+hours 31.8
+got found Relm
+goal Optional: Owzer, in the big house at the north end of Jidoor, has a painting with something in it.
+nudge Turn on the light and look at the paintings. If Shadow was left behind, look in the cave on the Veldt first.
+do In Owzer's house, flip the light switch at the end of the room and read the diary.
+do Look at the picture of the lady at the bottom left, and go through the door.
+do The last painting fights back: use fire.
+
+step strago loose
+place Fanatics' Tower
+done f.BA
+hours 31.9
+got found Strago
+goal Optional: Strago is walking in circles with the people at the Fanatics' Tower.
+nudge He won't listen to anybody but Relm. You don't have to climb the tower to get him.
+bring Relm
+do Fly to the tower among the mountains on the old Serpent Trench.
+do Talk to Strago with Relm in the party.
+
+step mog loose
+place Narshe
+done f.A4 & f.2FA
+hours 32.0
+got found Mog
+goal Optional: Mog is alone in the moogles' cave in Narshe.
+nudge Use the secret way in on the west side of town. Keep a place free in the party.
+do Go in by the secret entrance on the left side of Narshe and through the caves to the moogles.
+do Talk to Mog. Search the spot where he stood for a charm that stops all random fights.
+
+step umaro loose
+place Narshe
+done f.7E
+hours 32.2
+got found Umaro
+goal Optional: Mog knows of a big, hairy somebody in the caves above Narshe.
+nudge The caves open behind the frozen esper on the cliff, once you've fought it.
+bring Mog
+do Go up to the snowy field where you fought Kefka, and talk to the esper on the cliff. Use fire.
+do Go into the cave behind it, and fall through the floor to get down to Umaro's den.
+do Beat Umaro with fire, then talk to him with Mog.
+
+step gogo loose
+place Triangle Island
+done f.D4
+hours 32.3
+got found Gogo
+goal Optional: somebody lives inside a monster on the small three-cornered island in the north-east.
+nudge Don't fight the Zone Eater. Let it swallow everybody.
+do Walk about on Triangle Island until a Zone Eater turns up, and wait until it has eaten the whole party.
+do Go down the stairs, past the green men and the falling ceiling. Wear Sprint Shoes.
+do Hop across the platforms and the chests to the last door.
+
+step tower
+place Kefka's Tower
+done f.2BE
+hours 32.4
+got went into Kefka's Tower
+goal Ready? Fly to Kefka's Tower with three groups. You can leave again, so take your time.
+nudge Each group fights its own bosses, so spread out your best fighters and healers.
+bring Twelve people in three groups, if you have them
+do Use up to twelve people. Give each group a strong fighter and a strong healer.
+do Fly to the tower in the middle of the map and drop in.
+
+step kefka
+place Kefka's Tower
+done x.A=1
+hours 32.9
+got beat Kefka
+goal Take all three groups up through the tower, and end this.
+nudge Stuck? Another group has to stand on a switch or push a weight. The hook where you landed takes you out.
+do Move the groups in turn: switches and weights in one path open doors in the others.
+do Each group meets a boss of its own near the top. Heal and save before each one.
+do When all three groups stand on their switches, the last way opens.
+do You can set the order everybody fights in: your four strongest go first.
+
+finished You've beaten Kefka. The world can grow again.
