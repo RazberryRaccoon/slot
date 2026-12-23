@@ -1,0 +1,822 @@
+# Guide: Mother 3 (Japan, and the English fan translation of it).
+#
+# Every word here is our own. The route was put together from two walkthroughs (Thonky's and
+# Almar's) and checked against the order the game's own scene scripts set their story counters.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Hours are scaled to the usual 25 or so for the story.
+#
+# The game keeps one story counter per chapter, a byte each, at 0xCBE0 + n (0x02004BE0). They rise
+# as scenes play and end at 255. Indexes here are hex: p.14 prologue, p.1 to p.4 chapters 1 to 4,
+# p.15 to p.18 chapters 5 to 8. Chapter 7 has four more, one per trip: p.F Chimera Lab,
+# p.10 Snowcap Mountain, p.11 Saturn Valley, p.12 Tanetane Island. Chapter 5 sets p.4 back to 66,
+# so the end of chapter 4 also looks at p.15.
+
+game A3UJ
+name Mother 3
+
+bytes p 0xCBE0
+
+ready p.14>=2
+
+# ---------------------------------------------------------------- Prologue
+
+step prologue
+place Prologue
+done p.14>=255
+hours 0.4
+got spent a good day at Grandpa's
+goal It's a lovely day at Grandpa's house. Go outside and play with your brother.
+nudge Claus is waiting outside with the Dragos. He'll show you how to dash.
+do Get out of bed and change your clothes, then go downstairs and out of the front door.
+do Go to the field where Claus and the Dragos are, and talk to him.
+do Hold B, then let go, to dash into a Drago like he shows you. You'll dash into things all game.
+do Fight the Mole Cricket. Then go back to the house when you're called to eat.
+
+# ---------------------------------------------------------------- Chapter 1
+
+step fuel
+place Sunshine Forest
+done p.1>=24
+hours 1.1
+got saved Fuel from the burning house
+goal You're Flint now. The forest is on fire, and Lighter and his son live there.
+nudge Go north from the village, up through the forest. Lighter's house is at the far end.
+bring The Stick from the doghouse, equipped. Nut Cookies from Mike, if you keep talking to him.
+do Look in the doghouse by your home for the Stick and equip it.
+do Go north through the square, then west at the crossroads. In the small temple, touch the back wall and enter your own name.
+do Go on north into the forest. There's a hot spring west of the first cabin that heals you.
+do Find Lighter lying on the ground. Pick up the lumber beside him and equip it.
+do Go north to the burning house and dash into the door. Beat the Flying Mouse on the stairs.
+do Upstairs, dash through what's in the way to reach Fuel. Take him out and head back towards the village.
+
+step cliff
+place Sunshine Forest
+done p.1>=34
+hours 1.6
+got got up the cliff with Duster's help
+goal Hinawa and the boys haven't come home. Everyone is out looking for them.
+nudge The search has gone to the far north of the forest, and something has knocked the trees down.
+bring Your dog. He's at home, and he comes along if you say yes.
+do Go home and look at the pigeon at your door, then take the dog along.
+do Go north through the forest as far as you can. Bronson is there with the others.
+do The straight way is blocked, so go west and talk to Jonel, then to Wess and the rest by the cliff.
+do Duster comes and puts staples in the cliff. Climb up after him.
+
+step campfire
+place Sunshine Forest
+done p.1>=40
+hours 2.1
+got found the boys by the river
+goal You're over the cliff. Keep looking for Hinawa and the boys.
+nudge Go north. Something that isn't quite a caribou is in the way.
+do Pick up the food in the cave and look at the tree for a scrap of cloth.
+do Go north and beat the Reconstructed Caribou. Duster's smoke bombs and staples help.
+do Read the notebook lying there, go on north, and turn back when the ship has flown off.
+do Follow the path north-east to the campfire by the river. Talk to the boys, then to Bronson.
+
+step jail
+place Tazmily Village
+done p.1>=44
+hours 2.4
+got got out of jail and went to the grave
+goal Flint is locked up. Find a way out of the cell, then go to Lucas.
+nudge Someone brings you an apple. There's more in it than apple.
+do Look at the table and the door until your visitor comes.
+do Eat the apple. There's a Hand File inside. Use it on the door.
+do Go east to the square, then north into the cemetery and all the way north-east to the grave.
+do Talk to Alec there. He tells you to get a weapon and come to his house.
+
+step alec
+place Tazmily Village
+done p.1>=46
+hours 2.6
+got set out with Alec
+goal Get a weapon that can hurt a Drago, and take it to Alec's house.
+nudge Bronson the blacksmith has made something from what he found.
+bring Everything Thomas' Bazaar gives you, and a Thunder Bomb from Wess.
+do Go to Bronson's house on the square, left of Thomas' Bazaar, and take the Drago Fang.
+do Visit Wess in the east of the village for a Thunder Bomb. There's another behind his house, by the chimney.
+do Talk to Lighter by the sea, east of the square, for a Manly Bandana.
+do Alec lives at the very north end of the forest. If you're lost, ask Mapson in the square to mark it. Talk to Alec.
+
+step magypsies
+place Argilla Pass
+done p.1>=48
+hours 2.9
+got found out where Claus went
+goal Alec thinks his friends have seen Claus. Their house is across the water.
+nudge Lizards point the way from Alec's house, and frogs make a bridge.
+do Outside Alec's house, look at the lizards and go where they point.
+do Talk to the frogs at the water, then hop over on them.
+do Go into the house shaped like a shell and talk to everyone there. There's a hot spring close by.
+
+step mecha-drago
+place Drago Plateau
+done p.1>=255
+hours 3.7
+got beat the Mecha-Drago
+goal Claus has gone to the Drago Plateau. Go after him.
+nudge The way is through the dark cave behind the shell house. Alec knows the path.
+bring The Drago Fang and every bomb you have.
+do Go into the cave to the north and follow Alec's directions. Climb the vines and ladders to the top.
+do Use the machine the pig-faced men leave behind to heal, then go back down and out to the east.
+do Cross the plateau to the north-east. Follow the baby Drago, then keep going west.
+do Run from the walking trees. They blow up when they die.
+do Past the broken machine, heal up, then go north for the fight.
+do Use the Drago Fang in the first round, or your hits do almost nothing. Then throw a Thunder Bomb and hit hard.
+
+# ---------------------------------------------------------------- Chapter 2
+
+step castle
+place Osohe Castle
+done p.2>=12
+hours 4.2
+got got into Osohe Castle
+goal You're Duster now. Wess wants you to steal a treasure from Osohe Castle.
+nudge The drawbridge is up. The gravedigger's house has another way in.
+bring All the thief tools from Wess's basement. Set them up before you leave.
+do Go down to the basement and pick up the thief tools.
+do Go to the cemetery, north of the village, and beat the zombies. Walk up to the castle, then turn back.
+do Follow Nippolyte into the house by the graves. Downstairs, push the bookcase to open a tunnel.
+do Go through the tunnel and up the ladder to the courtyard.
+do Find the odd patch of wall to the north and use the Wall Staples there to climb.
+
+step passion
+place Osohe Castle
+done p.2>=16
+hours 5
+got beat Mr. Passion
+goal The treasure must be at the top of the castle. Work your way up.
+nudge You'll need a ghost's snake to get over the gaps, and the ghost would like something rotten.
+bring Beef Jerky. A ghost in the castle swaps one for each Rotten Eclair.
+do Dash into the statue holding the big ball, from the side away from the ball. Drop down the hole it makes.
+do Go west to the main hall. A ladder near the save frog leads down to a hot spring.
+do In the room to the north, the middle door has a ghost who trades the Rope Snake for a Rotten Eclair.
+do Take the far left stairs up. Ghosts in the dining room give out Rotten Eclairs. Use Wall Staples on the wall by the table.
+do Use the Rope Snake on the wall lamps to swing over gaps. Pick up the pendant on the stairs.
+do The last room on the 4th floor is Mr. Passion's. Throw a smoke bomb first, then use the Scary Mask.
+
+step wess
+place Tazmily Village
+done p.2>=20
+hours 5.2
+got took it home to Wess
+goal You've got a treasure, probably. Take it home to Wess.
+nudge It's in the room behind Mr. Passion. The gravedigger can help with the drawbridge.
+do Rest on the sofa, then take the Noble Spittoon from the next room.
+do Climb into the fireplace to drop to the ground floor, and leave by the front door.
+do Talk to Nippolyte for the key to the drawbridge, and lower it.
+do Go back to Wess in the east of the village. Thomas' Bazaar has free things on the way.
+
+step kumatora
+place Osohe Castle
+done p.2>=30
+hours 5.7
+got found Princess Kumatora
+goal That was the wrong treasure. Go back to the castle, and take Wess this time.
+nudge There's a hidden door in the room where the spittoon was. Wess knows how to open it.
+do Go back to the castle and in by the front door. Pig-faced soldiers are there too.
+do Beat the Clayman. A smoke bomb and the Scary Mask keep you safe.
+do Go up to Mr. Passion's floor, to the spittoon's room, and look at the face in the back wall. Wess does the rest.
+do Go through to the balcony, then the room on the right, and help the person who's stuck there.
+
+step egg
+place Osohe Castle
+done p.2>=36
+hours 6.5
+got reached the Egg of Light
+goal Kumatora is after the same treasure. Get to the top before the soldiers do.
+nudge Swing over the gaps with the Rope Snake. Kumatora's ice makes short work of ghosts.
+bring Kumatora at level 12 or so, for PK Thunder. Everyone above 50 HP for the boss.
+do Go up floor by floor. It's one path, with lamps to swing from.
+do On the 8th floor, dodge the brooms. A hit sends you back down.
+do On the 9th floor, go up to the egg.
+do After the fall, beat the Oh-So-Snake in the water. Use PK Thunder and smoke bombs.
+
+step square
+place Tazmily Village
+done p.2>=255
+hours 6.7
+got came back without Duster
+goal Duster and the egg are gone. Go and look for him.
+nudge Something is going on in the village square.
+do Leave Wess's house with Wess and Kumatora.
+do Go to the square and watch. That's the end of the chapter.
+
+# ---------------------------------------------------------------- Chapter 3
+
+step desert
+place Death Desert
+done p.3>=6
+hours 7.2
+got crossed the desert with Fassad
+goal You're a monkey called Salsa, and Fassad is in charge. Cross the desert.
+nudge There's a small house in the north-west with a very large sleeper outside.
+bring Level 7 or so, the Aquarius Bracelet by the house, and a bomb or two.
+do Press the way Fassad tells you to do your tricks.
+do Pick up the presents in the first area, then go south and west. Fassad does most of the fighting.
+do North of the Running Bomb present is the house. Wake the Cactus Wolf outside to fight it.
+do Throw your bombs, then guard while Fassad hits it.
+do Open the door and go south through the base, then down the ladder to the Pork Bean.
+
+step underground
+place Underground road
+done p.3>=8
+hours 7.5
+got rode under the desert to Tazmily
+goal Ride the Pork Bean under the desert to Tazmily Village.
+nudge Keep going west until the road ends at a ladder.
+do Get in the Pork Bean and drive west. There are presents south of the room with the tanks.
+do Near the ladder, heal up and talk to the three slimes to fight them. Bomb first, then guard.
+do Climb the ladder. You come out in the cemetery.
+
+step speech
+place Tazmily Village
+done p.3>=20
+hours 7.8
+got did your tricks for the village
+goal Fassad wants a room at the inn, and a show from you in the morning.
+nudge The inn is the Yado Inn, south past the square.
+do Go south to the Yado Inn and talk to the man at the desk.
+do You can go out at night, but you won't get far.
+do In the morning, do the tricks as Fassad calls for them during the speech.
+do Talk to everyone who puts a hand up.
+
+step boxes
+place Tazmily Village
+done p.3>=24
+hours 8.2
+got delivered the Happy Boxes
+goal Carry the Happy Boxes from the cemetery to the people who asked for one.
+nudge You can only carry one at a time. Mapson by the boxes marks the houses on your map.
+do Get a box from the pile in the cemetery. Fassad's time limit makes no difference to anything.
+do One goes to Abbot and Abbey, on the north side of the square.
+do One goes to Biff, at the ranch in the south-east.
+do One goes to Isaac, by the hot spring in the forest. Run past the mice.
+do Dance for people on the way: some of them give you food. Then go back to the Yado Inn.
+
+step waterway
+place Osohe Castle
+done p.3>=30
+hours 8.7
+got chased them through the castle cellar
+goal Fassad wants what's hidden in Osohe Castle. Go there with him.
+nudge Go up first, then down. The cellar has another door with a face on it.
+do Go into the castle and up through the dining room to the gap. Look at it, and Fassad turns around.
+do Go down to the cellar. Look at the three pictures on the wall to learn the dance.
+do Touch the stone face and press left or right to dance it open.
+do Put on the Pisces Bracelet you find below.
+do Go down the ladder and pull the switch on the west side.
+
+step rescue
+place Yado Inn
+done p.3>=36
+hours 8.9
+got got away from the inn
+goal Go back to the inn with Fassad. Someone has noticed how Salsa is treated.
+nudge Get some sleep. Wait for a voice at the window.
+do Walk back towards the Yado Inn. There's trouble in the square on the way.
+do Go into the inn and go to bed.
+do When someone calls in the night, go to the window.
+
+step pork-tank
+place Sunshine Forest
+done p.3>=255
+hours 9.4
+got got away from Fassad's soldiers
+goal You're free. Get away through the forest with Kumatora and Wess.
+nudge Go north until you can't, then turn around.
+bring All the healing items on Salsa. Kumatora with plenty of PP.
+do Follow Kumatora north into the forest. The hot spring heals you on the way.
+do Go as far north as you can, then come back south when the way is shut.
+do Beat the Pork Tank. Kumatora uses PK Thunder, and Salsa uses Monkey Mimic or heals.
+
+# ---------------------------------------------------------------- Chapter 4
+
+step three-years
+place Tazmily Village
+done p.4>=14
+hours 9.8
+got heard about a bass player with a limp
+goal Three years have gone by, and you're Lucas. Take the dog out and see the village.
+nudge See people at the new station, then your father at the grave, then Wess.
+do Look in the mirror to change, go outside and talk to Boney.
+do Go to the train station north of the square and up on the platform.
+do Go to the grave north-east of the cemetery. Talk to Flint and look at the grave.
+do Come back to the square.
+do Wess lives in the old folks' home now, up the hill in the east. Talk to him upstairs.
+
+step psi
+place Railway tunnel
+done p.4>=18
+hours 10.2
+got learned PSI from Ionia
+goal The bass player at Club Titiboo might be Duster. The way there is along the railway.
+nudge Go through the train tunnel to the east on foot, and stop at the hot spring inside.
+bring Fresh Eggs from the bakery. Dip them in a hot spring for food that heals 100 HP.
+do Go east along the tracks. A man at the tunnel gives you a railway map.
+do Walk beside the tracks, not on them, so the trains miss you.
+do Four screens in, talk to the person in the hot spring and accept the offer. Lucas learns PSI.
+
+step clayman-job
+place Clayman factory
+done p.4>=22
+hours 10.5
+got did a day's work at the factory
+goal You need a ticket for the ropeway to the club. The factory hands them out.
+nudge Take the job. The tired Claymen are the ones to push.
+do Go on east to the end of the tunnel, then north to the factory.
+do Talk to the Pigmask by the door and take the part-time job.
+do In the basement, find the Clayman that has run down. Dash into it to push it to the lift.
+do Upstairs, push it south into the next room. Do this three times.
+do Talk to the Pigmask again for your pay and the ticket.
+
+step ropeway
+place Club Titiboo
+done p.4>=30
+hours 10.8
+got got into Club Titiboo
+goal You've got a ticket. Ride the ropeway up to Club Titiboo.
+nudge It's north of the factory. The club isn't keen on dogs, but this one is polite.
+do Leave the factory to the north and follow the sign to the ropeway. The blue present outside has the map.
+do Show the ticket and ride up. Follow the path to the club.
+do Talk to the people at the door until they let you and Boney in.
+
+step concert
+place Club Titiboo
+done p.4>=44
+hours 11.2
+got saw DCMC play and met Violet
+goal The band DCMC is about to play, and the waitress looks familiar.
+nudge Talk to Violet, then find a seat for the show.
+bring Something with DCMC on it from the stand. Hats and shirts are better than what you wear.
+do Talk to Violet, the waitress.
+do Go through the door to the hall, talk to people, and sit down when Boney tells you to.
+do On your way out, take the DCMC Pamphlet. Keep one DCMC thing for a boss next chapter.
+do Go west to Violet, then down the ladder and through the tunnel to the room at the end.
+
+step attic
+place Club Titiboo attic
+done p.4>=46
+hours 11.7
+got got through the attic
+goal The band stays on the other side of the attic. Climb up and get across.
+nudge You're looking for the other ladder going down, two rooms to the right on the map.
+bring The Better Stick from the mouse up here. Bathe in the room below to heal.
+do Go up the ladder. The blue present in the first room has the attic map.
+do Go right through the attic. Two mice in the south-east room have presents that heal you fully.
+do In the last room, beat the Jealous Bass and friends. Use Lucas's PK Love until the small ones are gone, then the bass.
+do Go down the ladder and talk to the band.
+
+step duster
+place Club Titiboo
+done p.4>=255 | p.15>=2
+hours 12
+got got Duster back
+goal The band won't give up their bass player for nothing. They want to play for him.
+nudge It's stone, sheet, clippers. You can't really lose: you just go again.
+do Beat each band member at stone, sheet, clippers. Watch for hints about what they'll throw.
+do Duster joins, and Kumatora outside the room.
+do Go through the locked door and out of the building.
+
+# ---------------------------------------------------------------- Chapter 5
+
+step unknown-valley
+place Unknown Valley
+done p.15>=6
+hours 12.4
+got found the egg, and lost it again
+goal Duster hid the Egg of Light in this valley, before he forgot who he was.
+nudge He went down a hole. There are many holes, and only the one far to the south-west is right.
+bring New gear from the mole cricket in the first cave. This is a good time to go shopping.
+do Go north through the cave with the hot spring and the save frog, then east to the field of holes.
+do The other holes lead to presents, and you can walk back up from them.
+do Fall in the hole furthest to the south-west and follow the path out.
+do Find the Clayman holding the egg. It wakes up and walks off with it.
+
+step chase
+place Clayman factory
+done p.15>=14
+hours 12.8
+got followed the egg through the factory
+goal The Clayman has walked off with the egg. Follow it.
+nudge It went to the factory. For once, looking like someone else helps.
+do Go north-east along the path to the back of the factory.
+do Go in. The Pigmasks take you for their commander and give you uniforms.
+do Go through the factory and use the healing machine on the way.
+do Outside, the Clayman is thrown on a truck.
+
+step trooper
+place Highway
+done p.15>=16
+hours 13
+got beat the Fierce Pork Trooper
+goal The truck has gone west down the highway with the egg on board. Go after it.
+nudge A fan of DCMC is waiting for you in the tunnel.
+bring Something from DCMC, in someone's bag. The storage man by the save frog has what you left with him.
+do Save at the frog, then follow the road west into the tunnels.
+do Use the DCMC item in the fight. The Fierce Pork Trooper stops to admire it for a few turns.
+do Lower his Offense and Defense, and raise yours.
+
+step junk-heap
+place Highway
+done p.15>=24
+hours 13.6
+got beat the Forlorn Junk Heap
+goal The truck went on up the highway. Take the Pork Bean and find where it dumped the Clayman.
+nudge Drive north and then east past the cafe. It's down a ladder by the scrap heap.
+bring The Shield Snatcher, if you find the mother mouse's seven children. It breaks boss shields.
+do Get in the Pork Bean and go into the tunnel. The Highway Map lies where the road bends.
+do North, up a hill, a mouse is looking for her seven children. They're all over the highway, and finding them gets you the Shield Snatcher.
+do Charge the Pork Bean when you pass a station, or it stops.
+do Go north to the end, then east past the cafe and through the cave.
+do Go down the ladder in the scrapyard and beat the Forlorn Junk Heap. Use PK Thunder. The Pigmasks then drive you to the tower.
+
+step tower
+place Thunder Tower
+done p.15>=26
+hours 14
+got got past the guard in Thunder Tower
+goal You're in Thunder Tower, and they still think you're their commander. Find a way up.
+nudge The ladder up is in the middle of the first floor. The guard there knows your smell.
+bring Something from DCMC again.
+do Take the lift up and use the healing machine. The blue present has a map of the tower.
+do Go west and pick up what you find, then go around to the middle room.
+do Beat the Fierce Pork Trooper once more. The DCMC trick still works.
+do Climb the ladder.
+
+step generator
+place Thunder Tower
+done p.15>=255
+hours 14.7
+got turned off Thunder Tower
+goal Get to the top of Thunder Tower and stop the lightning.
+nudge The generator near the top is the thing to break.
+bring A Rubber Cape for everyone from the machine in the playroom. Swap them on before the generator.
+do Go up the outside and the ladders to the playroom. There's a hot spring there.
+do Touching the yo-yo in the case starts a hard extra fight. It's worth it: the Friend's Yo-yo is a good weapon for Lucas.
+do Keep climbing. At the save frog, put on the Rubber Capes and heal everyone above 150 HP.
+do Beat Mr. Genetor with PSI. If you hit him with weapons, he hits back.
+do Go out on the roof and walk up to the gun.
+
+# ---------------------------------------------------------------- Chapter 6
+
+step sunflowers
+place Sunflower fields
+done p.16>=255
+hours 14.8
+got walked through the sunflowers
+goal Walk through the sunflowers.
+nudge Someone is ahead of you. Just keep going.
+do Go left through the field and follow who you see. This chapter takes a few minutes.
+
+# ---------------------------------------------------------------- Chapter 7
+
+step ionia
+place Aeolia's house
+done p.17>=16
+hours 15.1
+got heard about the seven Needles
+goal You're home again, but Duster and Kumatora are missing. Boney has heard something.
+nudge Someone is tied up on the bridge.
+do Talk to Alec and Wess, then leave the building and go down the hill to the bridge.
+do Free Ionia. Then go south to the men with the boat and let them row you to Aeolia's house.
+do Talk to Aeolia, then to Ionia.
+do Take Aeolia's Memento from the chair. It brings its owner back once when they fall.
+
+step first-needle
+place Osohe Castle
+done p.17>=26
+hours 15.6
+got saw the first Needle pulled
+goal The first Needle is in the courtyard of Osohe Castle. There's a tunnel from Aeolia's house.
+nudge It's one long path south. Hurry, because you're not the only one who can pull it.
+do Go down the new ladder and keep going south until you can climb up again.
+do In the courtyard, walk south to where the Needle is.
+do Afterwards, answer the ringing phone to the right. A Pigmask takes you for the commander and tells you where the next Needle is.
+do Talk to Ionia. The ladder on the right is a short way back.
+
+step lab
+place Chimera Lab
+done p.F>=6
+hours 15.9
+got got into the Chimera Lab
+goal The caller says the next Needle is by the Chimera Lab, and only a monkey can get to it.
+nudge It's west of the ropeway. Pigmasks get in without questions, so look like one.
+do Leave the castle by the cemetery. Boney stops you there, and you get the Courage Badge. Never throw it away.
+do Take the train from the crossroads to the factory, or walk.
+do Go north to the ropeway, then west to the lab. Talk to the guard, who lets you in.
+do Go east through the theatre, over the stage and out on the right. The uniforms are in an open locker.
+do Go upstairs and past the guard, and pick up the lab map in the corner.
+
+step monkeys
+place Chimera Lab
+done p.F>=22
+hours 16.5
+got got Salsa and Samba out of the lab
+goal Two monkeys are loose in the lab, and one is an old friend. Find them.
+nudge Stay away from the red one with a bird on its head. If it touches you, it's over.
+bring A save before you start looking.
+do Go to the fossil room upstairs, then north to the room behind. The monkeys run.
+do On the way out, beat the Almost Mecha-Lion. Weaken it first and keep healing.
+do When the red Ultimate Chimera is near, go through the closest door. Heavy steps mean it's not in your hallway.
+do Go down to the ground floor, west to the lab and down to the basement. The monkeys are in the last room.
+do Go back up and look in the bin in the long hallway. Then go to the east end.
+
+step doria
+place Chimera Lab
+done p.F>=26
+hours 16.7
+got met Doria by the pond
+goal East of the lab is a door with a dance on it. You know a monkey who can dance.
+nudge Leave the lab, then go one screen east and north.
+do Go east from the lab and look at the door.
+do As Salsa, touch it and press left or right to do the dance.
+do Take the present with the Magic Gloves for Kumatora. Then go into the shell house.
+
+step pond-needle
+place Chimera Lab
+done p.F>=34
+hours 17
+got pulled the second Needle
+goal The Needle is at the bottom of Doria's pond. Get rid of the water.
+nudge The scientist outside the lab makes odd animals. One of them is very thirsty.
+do Talk to Doria outside the house.
+do Go back to the lab and talk to Dr. Andonuts. Pick the Chimera on the right, the pump.
+do Go back to the pond. When it's empty, go down and pull the Needle.
+do Kumatora joins, and Salsa goes home. Give Kumatora the Magic Gloves.
+
+step mole-hole
+place Mole Cricket Hole
+done p.10>=6
+hours 17.7
+got got through the Mole Cricket Hole
+goal Head south from the pond. A very small old enemy wants a rematch.
+nudge In the hole, never go straight on when the path splits. Always turn.
+bring Fire for the snow on the other side: Kumatora's PK Fire.
+do Go south and beat the Squeekz, then go on south-east until the Mole Cricket finds you.
+do Climb down into the hole and turn at every fork until you meet it. One hit wins the fight.
+do Lotus Roots block the vines. Talk to them, and the mole crickets eat them.
+do Go on down the vine south-east of the elder, and up the one in the far top right.
+do You come out on a snowy mountain. Go up to the hot spring, then to Lydia's house.
+
+step snowcap
+place Snowcap Mountain
+done p.10>=14
+hours 18
+got beat the Steel Mechorilla
+goal Lydia looks after the Needle on this mountain. Go through the house to reach it.
+nudge Talk to Lydia inside, then use the back door.
+bring New gear from the mole cricket by the hot spring. Bathe before you go in.
+do Go into the house, talk to Lydia, then go out at the back.
+do Someone gets to the Needle first and leaves you the Steel Mechorilla.
+do Raise your Defense and lower its Offense. Don't use PK Thunder more than twice, because it charges up.
+do Go back towards the house to find Lydia.
+
+step saturn-valley
+place Saturn Valley
+done p.11>=2
+hours 18.5
+got found Duster in Saturn Valley
+goal There's a quick way down the mountain, just north of Lydia's house.
+nudge Down in the cemetery, a bottle is hopping about. Read what's in it.
+do Go north of Lydia's house to the edge and say Yes to leaving the mountain.
+do In the cemetery, look at the bouncing bottle. It opens a way underground.
+do Go east and get on the coffee table. It drives like the Pork Bean.
+do Drive east along the highway tunnels, then north past the charging station. Get off where the road is dug up.
+do Go up the hill and east through the tunnel, past the scrapyard, then south and east to Saturn Valley.
+do Go into the house north-east of the pond and beat the Pigmask Majors and the Frightbot.
+
+step volcano
+place Fire Mountain
+done p.11>=18
+hours 19.3
+got beat New Fassad at the volcano
+goal The next Needle is up the volcano behind Saturn Valley.
+nudge The cliff is too high, but the Mr. Saturns are good at standing on each other.
+bring New gear from the shop in the valley, and level 35 or better. The boss here is one of the hardest.
+do Go through the cave to the north-east and up the ladder. At the cliff, talk to the Mr. Saturn walking about.
+do In the shell house, read the sign by Phrygia's bed until you get the Encouraging Words. Use them on the boulder.
+do More boulders: push the bottom right, then the top right, then the first one back from below, then the one on the left.
+do In the volcano, go north at the first split, then east, then north. Use PK Freeze on the lava enemies.
+do Beat New Fassad. Lower his Offense and Defense first, and use PK Thunder. Then pull the Needle.
+
+step birdcage
+place Saturn Valley
+done p.11>=26
+hours 19.5
+got flew out of Saturn Valley, sort of
+goal The Pigmasks have blown up the way out of the valley. Find another way home.
+nudge The Mr. Saturns have an idea with birds in it.
+do Look at the rocks in the tunnel, then go to the house north-east of the pond and talk to the Mr. Saturn there.
+do Walk up to a bird, slowly. Don't run. Press A next to it.
+do Take the bird back. Say yes to the coffee.
+do Go to the hot spring in the north-east and talk to the Mr. Saturn in it.
+do Go back down and get in the bird cage.
+
+step sea-floor
+place Cerulean Beach
+done p.12>=4
+hours 19.9
+got walked across the bottom of the sea
+goal The next Needle is on Tanetane Island. The way there is along the sea floor.
+nudge Walk into the water south of Bronson on the beach. Watch the blue gauge.
+bring Everyone healed. Bronson lets you rest in the sun for free.
+do On the beach, look at the arrow in the sand, then walk into the sea and say Yes.
+do Talk to the mermen from the front or the side for air. If you run out, you wake up on the beach.
+do Keep south, then south-east. After the split, go south-west, and keep south from there.
+do Beat Master Eddy at the end. Weaken him first and he's easy.
+
+step tanetane
+place Tanetane Island
+done p.12>=10
+hours 20.5
+got beat the Barrier Trio
+goal You've washed up on Tanetane Island with nothing, and no strength left.
+nudge There's nothing to eat but mushrooms. Don't believe everything you see after that.
+bring PSI armour from the mole cricket outside the house: the boss uses fire, ice and lightning.
+do Eat the bright mushrooms, then walk east through the jungle. Don't fight the Zombieshroom.
+do Go into the shell house and talk to Mixolydia, then to Ocho for your things.
+do Go into the cave to the east and up the mountain. At the first fork, a present to the west has a Vigor Stick.
+do Fight the Barrier Trio with PSI Shield up all the time. Each pose changes what they're weak to, so let Boney sniff.
+do Shield or guard at the end, because they blow up. Then pull the Needle.
+
+step pickles
+place Sunshine Forest
+done p.17>=40
+hours 20.8
+got found the pickles in the dark
+goal Take the Jar of Yummy Pickles to Ionia, far to the north of the village.
+nudge Go past Alec's old house, then north-west along the cliffs.
+do Rest at Mixolydia's house, then go down to the beach. Ocho takes you to Tazmily.
+do Go to the square, north to the crossroads, west past the temple and up through the forest.
+do At the cliffs, go north-west. You trip, and the jar rolls off in the dark.
+do You're Boney now. Fetch things and show them to Lucas. The one that seems sour is the jar.
+
+step argilla
+place Argilla Pass
+done p.17>=46
+hours 21.2
+got brought Ionia the pickles
+goal Ionia's house is on the other side of the cave ahead.
+nudge There's a hot spring to the west before you go in.
+bring Level 50 for Lucas, if you can. Lifeup Omega heals everyone and makes the rest much easier.
+do Go north from the hot spring sign into the cave. The map is in the top right of the first room.
+do Go up the ladder and then east. West and north have presents.
+do Go south and follow the path to the way out.
+do Go east and north to the shell house and give Ionia the pickles.
+
+step last-of-six
+place Chupichupyoi Temple
+done p.17>=255
+hours 21.5
+got pulled the Needle in the temple
+goal The masked man is on his way to the temple. Get there first.
+nudge It's west and north of Ionia's house. A Mr. Saturn outside has something for you.
+bring The Franklin Badge. It throws the masked man's lightning back at him.
+do After Ionia's, talk to the Mr. Saturn on the bridge. Your Courage Badge was something else all along.
+do Finish anything you still want to do around Tazmily. You can't come back after this.
+do Go to the temple, and beat the Pigmasks and then the masked man. Weaken him and keep healing.
+do Go inside, look at the Needle and pull it.
+
+# ---------------------------------------------------------------- Chapter 8
+
+step limo
+place Limousine
+done p.18>=6
+hours 21.6
+got arrived in New Pork City
+goal A limousine has come for you, and the driver won't hear no.
+nudge When you've had a look around, sit down next to the driver.
+do Say Yes and get in. There's a save frog and a hot spring inside.
+do Talk to the driver, then sit in the seat beside them.
+
+step theater
+place New Pork City
+done p.18>=10
+hours 21.9
+got lost Boney at the movies
+goal Everyone from Tazmily is in New Pork City. Someone in the theater has a message.
+nudge The theater is the round purple building in the south-east.
+bring New gear from the machine by the tower. Later there are very few shops.
+do Look around the city, then go into the theater and through to the screen.
+do Talk to the punk in the top right corner, who tells you about your leader.
+do Look at the seats near the front. One of them really stinks.
+
+step sewers
+place Sewers
+done p.18>=16
+hours 22.3
+got heard the truth from Leder
+goal Boney ran off after a stink bug, down into the sewers. Follow them.
+nudge There's a way down in the arcade, west of the theater.
+do Talk to the punk in the arcade, say Yes to looking, and climb down the ladder.
+do Cross the rubbish to the south and go east, then north over more rubbish and up a ladder.
+do There's a hot spring here. Go down the ladder on the left, west, and up the next one.
+do Go through the door near the mole cricket and up the stairs. Boney is down the hallway to the left.
+do Go into the next room and talk to Leder. It's a long talk, and it explains everything.
+
+step miracle-fassad
+place Sewers
+done p.18>=18
+hours 22.5
+got beat Miracle Fassad
+goal Go back up to the city. An old acquaintance is waiting by the ladder.
+nudge It's the way you came. Rest at the sauna first.
+bring Full HP and PP for everyone.
+do Before you go, look at the stink bug to remember what Leder said.
+do Go back through the sewers to the first ladder.
+do Break Miracle Fassad's shield with the Shield Snatcher or three plain hits.
+do Lower his Offense and Defense before you hurt him much. Then use PK Love and PK Starstorm, and let Lucas heal.
+
+step last-concert
+place Empire Porky Building
+done p.18>=24
+hours 22.8
+got played one last show with DCMC
+goal The way into the Empire Porky Building is open. Go and see Porky.
+nudge It's the tower in the north. The lift only goes to one floor for now.
+bring All your DP spent. The shops end here.
+do Go into the tower, west to the lift, and ride up.
+do Go east through the double doors.
+do As Duster, put on the afro wig. Enjoy the show.
+do When it's over, go back to the lift and ride again.
+
+step tower-floors
+place Empire Porky Building
+done p.18>=33
+hours 23.7
+got climbed the Empire Porky Building
+goal The lift stops where it likes. Cross each floor to the next lift.
+nudge Every floor has a theme. There's a healing machine at most lifts.
+do Water: swim east then north, beat the Hippo Launcher, and take the Ultimate Shoes for Duster. Go through the scientist's door.
+do Toilets: left door, then the far left women's room, then the left door. After the sign, the far right women's room.
+do Then the left door again. In the last hallway, take the women's room. The door on the right has the Ultimate Chimera behind it.
+do Magypsy house: six Luxury Bananas, and a razor and lipstick to take along. Then east to the lift.
+do Building site: dash into the men in the way and walk over them. A machine up the ladders makes a bridge. Then keep east.
+do Laboratory: the way out is west of the room with green tubes. The Canine Weapon for Boney is far to the south-east.
+
+step games
+place Empire Porky Building
+done p.18>=44
+hours 24
+got lost three games very politely
+goal Porky likes games, and he likes to win. You have to lose three of them, barely.
+nudge Lose by a hair. If you win, or lose by a lot, you play again.
+do Moles: the robot hits 10. Hit exactly 9, then put the hammer down.
+do Race: stay one step behind the robot all the way, and finish right after it.
+do Balloon: pump until it's as tall as Lucas, then stop and let the robot go bigger.
+do Go up the stairs after each one to the next.
+
+step cyborg
+place Empire Porky Building
+done p.18>=46
+hours 24.2
+got beat the N.K. Cyborg
+goal The games are over. Something big guards the way to Porky.
+nudge Rest on the sofa before you go up the stairs.
+bring Full HP and PP.
+do Lower its Defense, and keep PSI Shield up on everyone.
+do Let Lucas heal while the others attack.
+
+step porky
+place Empire Porky Building
+done p.18>=48
+hours 24.4
+got met Porky
+goal Nothing but a long hallway and a boat ride between you and Porky now.
+nudge It's a long way north. You can dash.
+bring Your bombs. This is a good place to use them up.
+do Go back to the sofa if you need to heal. Then go through the door and dash north.
+do Get on the boat and say Yes. Take the present in the next room, and use the healing machine.
+do Go north. You fight a crowd of robots that blow up, so keep everyone's HP high and take them one at a time.
+do Hold on until help arrives.
+
+step last-cave
+place Cave of the Future
+done p.18>=58
+hours 24.8
+got beat Porky
+goal Your father has gone ahead to the last Needle. Go down after him.
+nudge It's one long path down, then north.
+bring The Real Bat for Lucas. It's west of where you find Flint.
+do Talk to Flint and say Yes. Then go east and climb down to the bottom.
+do The present at the bottom is a hot spring. Save at the frog.
+do Go north through the caves to Flint and talk to him. Take the Real Bat.
+do Keep north to Porky. Use PK Ground and PK Thunder, and let Lucas heal.
+do When Porky climbs into the Absolutely Safe Capsule, just keep going for a few turns. It ends by itself.
+
+step masked-man
+place Cave of the Future
+done p.18>=60
+hours 25.1
+got reached the last Needle
+goal Only the last Needle is left, and the masked man standing by it.
+nudge This isn't a fight to win. Stay alive and don't hit back.
+bring Lucas at full HP. Rest at the hot spring and save on the way.
+do Go north until it starts.
+do Guard, and heal with Lifeup when Lucas is under half. Don't worry about anything else.
+do Keep going. The others will call out, and it ends when it's ready to.
+
+finished You've done it. When the screen says END?, don't switch off: walk around in the dark. Everyone has something to say to you.

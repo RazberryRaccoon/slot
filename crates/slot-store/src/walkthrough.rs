@@ -67,6 +67,7 @@ const FILES: &[&str] = &[
     include_str!("../guides/final-fantasy-vi-advance.txt"),
     include_str!("../guides/mother-1.txt"),
     include_str!("../guides/mother-2.txt"),
+    include_str!("../guides/mother-3.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far

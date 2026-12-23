@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 23);
+    assert_eq!(walkthroughs().len(), 24);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
@@ -649,6 +649,42 @@ fn mother_2_sends_you_back_for_a_missing_melody() {
     assert_eq!(at(m2, &mothers(1, &[], &with_fire)), "m2-melodies");
     let seven = [&most[..], &[0xBA]].concat();
     assert_eq!(at(m2, &mothers(1, &[], &seven)), "m2-fire-spring");
+}
+
+/// Mother 3 keeps one story counter per chapter, and chapter 5 winds chapter 4's back to 66.
+#[test]
+fn mother_3_follows_the_chapter_counters() {
+    let w = walkthrough_for("A3UJ").unwrap();
+    let m = |set: &[(usize, u8)]| {
+        let mut p = vec![0u8; 0x20];
+        set.iter().for_each(|(n, v)| p[*n] = *v);
+        Snapshot(vec![(0xCBE0, p)])
+    };
+    let past = |upto: usize, more: &[(usize, u8)]| {
+        let order = [0x14, 1, 2, 3, 4, 0x15, 0x16, 0x17];
+        let mut set: Vec<_> = order[..upto].iter().map(|n| (*n, 255)).collect();
+        set.extend(more);
+        m(&set)
+    };
+    assert_eq!(w.spot(&m(&[(1, 1)])), Spot::NotPlaying);
+    assert_eq!(at(w, &m(&[(1, 1), (0x14, 2)])), "prologue");
+    assert_eq!(at(w, &past(1, &[(1, 2)])), "fuel");
+    assert_eq!(at(w, &past(2, &[(2, 2)])), "castle");
+    assert_eq!(at(w, &past(4, &[(4, 46)])), "duster");
+    assert_eq!(at(w, &past(5, &[(0x15, 2)])), "unknown-valley");
+    assert_eq!(at(w, &past(5, &[(4, 66), (0x15, 16)])), "junk-heap");
+    // chapter 7: the trips have counters of their own
+    let trips = |t: &[(usize, u8)]| past(7, &[&[(4, 66), (0x17, 26)][..], t].concat());
+    assert_eq!(at(w, &trips(&[])), "lab");
+    assert_eq!(at(w, &trips(&[(0xF, 34)])), "mole-hole");
+    assert_eq!(
+        at(w, &trips(&[(0xF, 34), (0x10, 16), (0x11, 2)])),
+        "volcano"
+    );
+    let back = [(0xF, 34), (0x10, 16), (0x11, 26), (0x12, 12), (0x17, 34)];
+    assert_eq!(at(w, &trips(&back)), "pickles");
+    assert_eq!(at(w, &past(8, &[(4, 66), (0x18, 2)])), "limo");
+    assert_eq!(w.spot(&past(8, &[(0x18, 60)])), Spot::Finished);
 }
 
 /// Guides on one cartridge are watched together and told apart by step id.
