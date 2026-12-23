@@ -70,6 +70,8 @@ const FILES: &[&str] = &[
     include_str!("../guides/mother-2.txt"),
     include_str!("../guides/mother-3.txt"),
     include_str!("../guides/shantae-advance.txt"),
+    include_str!("../guides/sword-of-mana-hero.txt"),
+    include_str!("../guides/sword-of-mana-heroine.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far

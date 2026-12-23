@@ -1,0 +1,416 @@
+# Guide: Sword of Mana, the heroine's story. See sword-of-mana-hero.txt for how both were made.
+#
+# f.1 is on in her story. How this file works is explained at the top of src/walkthrough.rs.
+
+game AVSE
+name Sword of Mana
+
+bits f 0x1C8D0 1
+bits n 0x1C952 4
+bytes map 0x83B4
+bytes scene 0x282D4
+
+ready f.212 & f.1
+
+step girl-cottage
+place Cascade Cottage
+done f.4B
+hours 0.5
+got had a magic lesson from Bogard
+goal Sit through the bad dreams, then let Bogard teach you some magic.
+nudge Say no when he asks if you know magic, and he shows you all of it.
+do Good to know: A attacks, B runs, R casts magic and Start opens the ring menu, where Left and Right spin the ring and Up and Down change it.
+do Tap R and the spirit helps you; hold R and let go and it attacks.
+do L and A together sits you down, which slowly brings your magic back. Do that whenever nothing is chasing you.
+
+step girl-meadow
+place Meadow by Topple
+done f.211
+hours 0.9
+got found the boy's book in the meadow
+goal A boy in Topple lost his book in the meadow. Go and find it for him.
+nudge The boy lives in the southeast house. The meadow is south of the village, then west, then north.
+do Walk east from the cottage to Topple and talk to the boy in the southeast house.
+do Leave by the south exit, go south, then west, then up into the meadow.
+do You run into a stranger there, and then a monster. A young man steps in to help, and he stays with you.
+do Cut the grass in the meadow until the book turns up.
+
+step girl-jump
+place Topple
+done f.12
+hours 1.3
+got learned to jump
+goal Take the book back, hear what the village knows, then go home to the cottage.
+nudge Nothing happens at the cottage until you've asked around: three houses and one very pushy rabbit salesman.
+do Topple is northeast of the meadow. Give the book back in the southeast house.
+do Talk to the grandfather: he tells you about Wendel and hands over the Magic Rope, which takes you out of caves.
+do Talk to the man in the northwest house and the woman outside too. She says the caves to Wendel are sealed. Buy the notebook from Niccolo as well (10 lucre).
+do Go west to Cascade Cottage. When you leave it together you learn to jump: that's L.
+
+step girl-batmo
+place Batmo Cave
+done f.D
+hours 2.0
+got reached Vinquette Hall
+goal Cross Batmo Cave and call at the big hall on the other side.
+nudge The slimes in the cave shrug off blades, and the hall only opens its gates at night.
+do The cave is up the steps east of the cottage road. Jump up the ledges with L.
+do Lime Slimes only take damage from magic. One side room is full of Chobin Hoods: beat them all and you win the Bow, which hurts slimes too.
+do The gates of Vinquette Hall open only at night. Time passes when you change screens, so walk back and forth until it's dark.
+do Go in and talk to the butler.
+
+step girl-night
+place Vinquette Hall
+done f.32 | f.306
+hours 2.6
+got freed Salamander, the fire spirit
+goal Spend the night at the hall. Your partner is gone when you wake: go looking.
+nudge Talk to Isabella before you lie down. Later, a strange ball by a coffin wants an arrow.
+do Your room is upstairs on the left. Visit Isabella's room first, then go to bed.
+do When you wake up alone, watch where the butler goes and follow. You take the door on the right.
+do Go down through the cellar rooms. The far room has a floating Metaball beside a coffin: only the Bow hits it.
+do That frees Salamander. The zombies here hate fire, so cast it a lot.
+
+step girl-count
+place Vinquette Hall
+done f.1B
+hours 3.1
+got beat Count Lee
+goal Find the master of the hall and get your partner back.
+nudge He bites up close. Light magic from across the room is much safer.
+do Beat the butler, who turns into a hound, and go on up to the banquet room.
+do Save at the goddess statue near the stairs. Statues also heal you.
+do Count Lee: keep your distance and use Wisp, the light spirit, as attack magic. Bow shots work as well.
+do If you're low on magic, let your partner keep him busy while you sit (L and A).
+
+step girl-hydra
+place Marsh Cave
+done f.33
+hours 3.8
+got beat the Hydra in Marsh Cave
+goal Marsh Cave lies past Scaly Lair, south of the hall. Deal with what lives there.
+nudge The stone seal wants fire. After that, a new weapon can pull you across gaps.
+do Go south from the hall. Niccolo sells you a Cactus Essence on the way (50 lucre). Plant it in the big pot and you get a Hot House, where you can keep things and later temper weapons.
+do Go on south into Scaly Lair and follow it round to the cave.
+do Cast Salamander with the Bow at the stone seal to melt it.
+do Past the lily pads you fall in among Duck GIs. Beat them all, with weapons rather than magic, for the Flail. It hooks onto posts and pulls you across water.
+do Save at the gold statue. Hydra: use the Flail and fire magic, and cure poison as soon as you get it.
+do Afterwards you find a water spirit, half dead from the swamp.
+
+step girl-undine
+place Scaly Lair
+done f.2A3 | f.307
+hours 4.0
+got nursed Undine back to health
+goal The water spirit needs clean water. Find a spring.
+nudge You passed one on the way in, near the gold statue in Scaly Lair.
+do Go back out of Marsh Cave into Scaly Lair.
+do The clean pool is in the northeast, by the gold statue. Step up to it.
+do Undine joins you. Water magic opens the next seal.
+
+step girl-coast
+place Road to Wendel
+done f.1D
+hours 4.5
+got made it to Wendel
+goal Go south from the hall to the coast, and on to the town of Wendel.
+nudge There's a cave over the bridge, and its seal wants water.
+do Leave Scaly Lair and go south over the bridge, into the cave.
+do Cast Undine at the stone seal to open the way.
+do Come out on Wendel Coast. Keep going south, then left along the beach to the path north.
+do The Duck GIs here hit hard, so fight a few with your best weapon if you feel weak: a town is right next door.
+
+step girl-cathedral
+place Wendel
+done f.46
+hours 5.0
+got were taken aboard the airship
+goal Bogard and the wise man Cibba are in the cathedral, but it is locked for now.
+nudge Listen to the singer first, then look in on the pale man who loves birds.
+do In the north half of town, watch the singer at the fountain and talk to him.
+do Visit the blacksmith in the northwest: Watts gives you the Sickle and moves into your Hot House, where he can temper your weapons.
+do Go to the inn in the northeast and talk to Devius, the pale man with the bird cages.
+do Now go north to the cathedral and talk to Bogard and Cibba.
+do What happens there can't be helped. You wake up on Dark Lord's airship.
+
+step girl-diary
+place The Airship
+done f.4F
+hours 5.8
+got got out of your cabin
+goal You are locked in a cabin on the airship. Look for another way out.
+nudge One of the books feels magical. Read it more than once, and ask Marley about Lady Granz.
+do Read the magic book on the table twice.
+do Ask Marley for Lady Granz's name. She won't say it, so read the book once more.
+do It has a snake emblem, and so does the closet door. Press A at the closet.
+do Go through the passage and hear everyone out. The soldier who takes you back to your room is Bogard, and he joins you.
+
+step girl-reactor
+place The Airship
+done f.321
+hours 7.5
+got brought the airship down
+goal Break the airship's reactor. A soldier has the key to the control room.
+nudge It isn't one special soldier: you need to clear out every last one of them.
+do Beat every soldier and werewolf, room by room, and let Bogard do most of the work. Clearing the werewolf room also wins the Knuckles.
+do Glowing blue arrows on the floor mark the exits. Windows that are an odd colour break if you hit them twice, and you can walk along outside.
+do When none are left you get the Control Room Key. Save, then use it.
+do Guardian: use Undine's water magic and let Bogard do the hitting.
+do Gnome, the earth spirit, was trapped inside and comes with you.
+
+step girl-menos
+place Menos
+done n.B>=1
+hours 8.2
+got found the hero alive in Menos
+goal Look for your friend in Menos, the town to the south.
+nudge He was found by a girl called Amanda. Her house is the one to look for.
+do Go south through Menos Outskirts to the town.
+do Ask people about a man who fell from the sky, then go to Amanda's house.
+do He wants to look for Amanda, and you go ahead with Bogard. Temper your weapon and stock up first.
+
+step girl-manor
+place Devius Manor
+done n.15>=3
+hours 9.2
+got learned where Medusa went
+goal Cross the desert to Jadd, then call at the manor to the west.
+nudge Follow the birds, and talk to the butler Genoa.
+do Go south from Menos through Prickly Desert to Jadd.
+do Go west to Devius Manor. You'll see the birds that were set free in Wendel.
+do Talk to Genoa inside, then to the others until someone mentions the Altar of Time.
+do It's out in the desert south of Jadd.
+
+step girl-jinn
+place Jadd Desert
+done f.2C4 | f.309
+hours 9.8
+got freed Jinn, the wind spirit
+goal Find the cave in Jadd Desert that leads to the Altar of Time.
+nudge Two palm trees stand close together. Walk a figure 8 around them. And go by day.
+do Go in the daytime. The whirlpools that carry you across only show up then, and night monsters are almost impossible to hurt.
+do Walk a figure 8 around the two palm trees and a cave opens.
+do One area has five Goblins: beat them all for the Axe.
+do In the Cockatrice room, fight with the Flail or Bow and don't get close. Clear it and Jinn is free.
+
+step girl-medusa
+place Altar of Time
+done f.299
+hours 10.3
+got met Medusa at the Altar of Time
+goal Go on through the cave to the altar, where Medusa is.
+nudge The seal wants wind. One room of chests is a trap, with a single real one.
+do Cast Jinn at the stone seal. The Knuckles aim it best.
+do In the room full of chests, most are monsters. Open the one in the southeast: that opens the way on.
+do Save at the statue before the altar. You won't have to fight her yourself: your friend is there first.
+
+step girl-amanda
+place Altar of Time
+done f.29A
+hours 10.4
+got said goodbye to Amanda
+goal Something terrible is happening to Amanda. Stay with her.
+nudge She tells you what she needs you to do.
+do When she asks you to, strike her with your sword. There is no other way through this.
+do Lester comes with you afterwards, back to Devius Manor.
+
+step girl-devius
+place Devius Manor
+done f.305
+hours 11.0
+got beat Devius and met Luna
+goal Find Devius at the top of his tower.
+nudge Ask Genoa for the door in Medusa's room. Then it's all about bells: count your hits.
+do The door is in the northeast of Medusa's room. Talk to Genoa beside it.
+do First bell: hit it 3 times. Pair of bells: 2 on the left, 1 on the right. Four bells: top left 3, top right 2, bottom right 1, bottom left 2.
+do A long note and a click mean a door has opened. Stone seals here want Jinn.
+do Be around level 28 for the boss. Ride the platform in the middle so you aren't blown about.
+do He can only be hurt while he stands still, so hit him when he stops beside you. Stay away from the blue balls. Knuckles with Undine or Gnome work well.
+do Outside, Genoa gives you Luna, the moon spirit.
+
+step girl-dryad
+place Cascade Cave
+done f.308
+hours 11.6
+got freed Dryad, the wood spirit
+goal The poison mist north is gone. Cross the glen and find a way through the cave.
+nudge Vines you cut grow straight back. Find what they're growing from.
+do From Jadd Desert go southeast, east twice, then north into Miasma Glen. Climb through it to Cascade Cave.
+do Cut through the vines you can, and cast Luna at the stone seal.
+do Boison Vine has three forms. Stay on the ground, and hit the glowing bulb on the second one.
+do Shoot the third form with the Bow, and swing the sword to knock its blue shots back at it.
+do Afterwards go back west to the door covered in vines. Dryad joins you and opens it.
+
+step girl-illusia
+place Mt. Illusia
+done f.26A
+hours 12.2
+got reached Granz Castle
+goal Climb Mt. Illusia to the castle.
+nudge The rock faces change when you hit them. They are the lock.
+do First faces: make both of them smile. Next: give all three no expression, then use Dryad on the stone seal.
+do One area has five Tin Tortoises: beat them all for the Mace.
+do Make the single face behind them angry, then go back down to the cave that opened.
+do Four faces there, one down a hidden path at the upper right: all sad opens the way on. All angry only opens a room of treasure.
+do Once you go into Granz Castle you can't leave until it's over, so stock up and temper first.
+
+step girl-castle
+place Granz Castle
+done f.242
+hours 12.8
+got found Willy, and everyone else
+goal Find your friends inside the castle.
+nudge Willy is down in the cells, and a little bird has the keys.
+do Go down to the cells and find Willy.
+do A bird drops the Gold and Silver Keys. Use them to let Willy out and go on.
+do One room has four soldiers: beat them all for the Lance.
+do Everyone meets up in Lord Granz's room.
+
+step girl-darklord
+place Granz Castle
+done f.245
+hours 13.3
+got beat Dark Lord
+goal Dark Lord is at the top of the castle.
+nudge You can't leave Granz's room until you've tidied his bookcase.
+do In Granz's room, read the diary in the left bookcase three times. One volume is out of place: put it back in.
+do Go north from the middle of the next room, save at the gold statue, then take the stairs in the west.
+do Garuda: use the Lance, right after it dives. Gnome's magic hurts it most. Run from the bombs.
+do Go back to the statue, then head right for Dark Lord.
+do Dark Lord: hide behind the pillars and reach past them with the Lance. Don't bother with magic.
+do You wake up in the village of Ishe.
+
+step girl-ishe
+place Ishe
+done f.26C
+hours 13.4
+got learned where the Sword of Mana is
+goal Everyone is in Ishe. Talk to them all, and to Cibba last.
+nudge Cibba is in the house where you woke up.
+do Talk to everybody in the house and around the village.
+do Then talk to Cibba and ask about whatever you like.
+do The Sword of Mana is at the bottom of Subsea Volcano. Willy comes with you.
+
+step girl-lorimar
+place Lorimar
+done f.25F
+hours 13.7
+got met the frozen king of Lorimar
+goal Get to the frozen kingdom of Lorimar. There's a quick way to travel: by cannon.
+nudge Professor Bomb runs the armory in the desert, southwest of Ishe.
+do Go south from Ishe into Glass Desert, then southwest to the armory. Talk to the professor and pick Lorimar.
+do The cannon at the other end is frozen, so you can't come back until Lorimar is saved. Stock up first.
+do Everyone in town is frozen. Go west and north to the castle.
+do Talk to the king, then to Marley, who gives you the castle key.
+
+step girl-malyris
+place Kahla Peaks
+done f.22B
+hours 14.1
+got beat Malyris and thawed Lorimar
+goal Go up to Kahla Peaks behind the castle and beat Malyris.
+nudge The key opens the door on the left. Ice breaks if you hit it.
+do Use the castle key on the left door and go out to Kahla Peaks.
+do Break the ice that blocks the path, and save at the statue.
+do Malyris: use the Lance, or fire magic with the Knuckles.
+do The mist turns to rain and Lorimar wakes up. Talk to the new king, Durac, in the castle.
+
+step girl-sword
+place Subsea Volcano
+done f.249
+hours 14.7
+got found the Sword of Mana
+goal Cross Rocky Wilds and the river, and get the sword out of Subsea Volcano.
+nudge Back to the cannon. The river needs draining: some of the rocks are a different colour.
+do Go back to the armory outside Lorimar: south three screens, then east three. Fly to Rocky Wilds.
+do In Subland River, cross the water with the Flail. Walk into the odd-coloured rocks in the walls: each one lets water out, and all of them have to go.
+do Kraken: use the Lance and fire magic.
+do In the volcano, balls of lava blow up when you hit them. Knock out crumbling walls with them.
+do Ifrit: use Undine's water magic, and keep away when it rolls into a ball.
+do The rusty old sword behind it is the one. Save often: both dungeons are long.
+
+step girl-passage
+place Glass Desert
+done f.255
+hours 14.9
+got found Ruined Passage sealed
+goal Show Cibba the sword, then head north for the lost tower.
+nudge In the north of Glass Desert, the bridges are only there at night.
+do Go back to Ishe and talk to everyone, Cibba last. He'll go ahead to raise Dime Tower.
+do Go north into Glass Desert. At night, bridges appear across the gaps: change screens until it's dark.
+do Go into Ruined Passage. The door is sealed, and Goremand turns up with some advice.
+
+step girl-shade
+place Sealed Cave
+done f.257
+hours 15.0
+got earned Shade and a key from the Lich
+goal Goremand says the answer is in Sealed Cave, on an island far to the west.
+nudge Only the cannon south of Ishe can get you there.
+do Go back to Ishe, then south to the armory, and fly to Sealed Cave. It's on the island at the lower left.
+do Push the switches in the cave, about five of them, to open the way.
+do Read the gravestone and say yes.
+do Lich: any weapon works, or Wisp's magic. Its scythe follows you, so hit it once that's gone. If one kind of attack does nothing, it's shielded: use the other.
+do You get the key to Ruined Passage, and Shade, the spirit of darkness. That's all eight.
+
+step girl-tower
+place Ruined Passage
+done f.2A5
+hours 15.2
+got woke up Marshall in Dime Tower
+goal Go back through Ruined Passage to Dime Tower.
+nudge You need nearly every spirit for the seals. Before the transporter, stop: it's a one-way trip.
+do Go north from Ishe at night again and open the sealed door.
+do Inside, press the switches and use the spirit each seal asks for: Luna, Salamander, Dryad, Wisp and Shade.
+do When the transporter asks if you're ready, that's the point of no return. Go back and temper your weapon, buy healing and finish any quests first.
+do In Dime Tower you split up. Go left, all the way up and down the stairs, press A at the half sphere across the spikes, then talk to the robot. That's Marshall.
+
+step girl-golem
+place Dime Tower
+done f.2A7
+hours 15.4
+got beat the Golem
+goal Climb Dime Tower with Marshall.
+nudge Light up everything on a floor and it collapses, which is what you want. The tablets give hints.
+do Hit the spheres, some of them three times, and step on the glowing tiles. If nothing happens you missed one.
+do Three floors near the top each light a lamp: step on the tiles on 9, hit the spheres on 10, beat the ghosts on 11.
+do Ghosts only mind magic: press Select and use Marshall's laser.
+do Save at the statue below the top.
+do Golem: Luna's magic with the Sickle or Knuckles is best. Your Bow does nothing. Run from the orbs, and stand close when he's in the middle.
+
+step girl-sanctuary
+place Mana Sanctuary
+done f.244
+hours 15.6
+got reached the heart of Mana Sanctuary
+goal Find your way through Mana Sanctuary.
+nudge It loops round on itself unless you take the right turns.
+do Leave the screens in this order: up, right, down, right, up.
+do You can still use your Hot House here, so temper your weapon one last time.
+do Carry on up to the higher levels.
+
+step girl-demagon
+place Mana Sanctuary
+done f.298
+hours 15.8
+got found the way to the Mana Temple
+goal Julius is draining the place, and it withers around you. Go after him.
+nudge You'll be dropped into a fight, so save and heal at the statue first.
+do Go up the steps, north, then northeast. The goddess statue is just past there, to the right.
+do Go back left, then down a little and out to the west, twice.
+do Climb to the higher level, keep left and go north twice. Leave that screen to the east and go up the steps, where Julius' shadow is waiting.
+
+step girl-julius
+place Mana Temple
+done scene.1=128 & map.1=6 & map.0=120 | scene.1=128 & map.1=6 & map.0=121 | scene.1=128 & map.1=6 & map.0=122 | scene.1=128 & map.1=6 & map.0=123
+hours 16.0
+got beat Julius
+goal Beat the dragon, then go through the temple to Julius.
+nudge The dragon can't reach you from its tail. After it, the last statue is right outside Julius' door.
+do Demagon: stand at the bottom and hit its tail, or run up and hit the head. Luna and Gnome work best. Bows and other long shots do nothing.
+do Go right and down into the caves, work your way through, and come out by the temple steps.
+do Go in, straight up, and save at the statue. Use up what you've been saving: this is the end.
+do First form: beat the oxen he calls. A blue barrier stops weapons, an orange one stops magic. Second: wait until one Julius is left, hit, and run when he lights up. Never touch purple flames.
+do Last form: keep moving and hit him mid screen. Low on health he uses Meteo, which can't be dodged and takes about 70 percent, so stay near full.
+
+finished You've beaten Julius and saved the Mana Tree. His story is worth playing too: it goes places hers doesn't.

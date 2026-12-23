@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 25);
+    assert_eq!(walkthroughs().len(), 27);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
@@ -733,6 +733,48 @@ fn a_cart_with_a_blank_code_goes_by_its_first_bytes() {
     assert_ne!(Some(&key), rom_guide_key(Platform::Gba, &two).as_ref());
     // the shelf's seal goes by the same key
     assert_eq!(header_index::gba_code(&one), key);
+}
+
+/// Sword of Mana tells two stories. A new game has the marks of the other one's opening on.
+#[test]
+fn sword_of_mana_has_a_guide_for_each_story() {
+    let w = walkthrough_for("AVSE").unwrap();
+    let guides = w.on_this_cart();
+    assert_eq!(guides.len(), 2);
+    let (hero, girl) = (guides[0], guides[1]);
+    let m = |flags: &[u32], n11: u8| {
+        let mut f = vec![0u8; 130];
+        for n in flags {
+            f[*n as usize / 8] |= 1 << (n % 8);
+        }
+        let mut n = vec![0u8; 16];
+        n[5] = n11 << 4;
+        let still = vec![0u8; 4];
+        Snapshot(vec![
+            (0x83B4, still.clone()),
+            (0x1C8D0, f),
+            (0x1C952, n),
+            (0x282D4, still),
+        ])
+    };
+    let him = [2, 19, 26, 32, 33, 34, 75, 521, 530, 554, 716, 900];
+    let her = [
+        1, 4, 7, 52, 68, 69, 83, 84, 97, 99, 510, 519, 530, 565, 703, 717, 750,
+    ];
+    let with = |base: &[u32], more: &[u32]| [base, more].concat();
+    for g in [hero, girl] {
+        assert_eq!(g.spot(&m(&[], 0)), Spot::NotPlaying, "title screen");
+    }
+    assert_eq!(at(hero, &m(&him, 0)), "hero-arena");
+    assert_eq!(girl.spot(&m(&him, 0)), Spot::NotPlaying);
+    assert_eq!(at(girl, &m(&her, 0)), "girl-cottage");
+    assert_eq!(hero.spot(&m(&her, 0)), Spot::NotPlaying);
+    assert_eq!(at(hero, &m(&with(&him, &[27, 51]), 0)), "hero-undine");
+    assert_eq!(at(hero, &m(&with(&him, &[638]), 1)), "hero-menos");
+    assert_eq!(at(hero, &m(&with(&him, &[638]), 2)), "hero-manor");
+    assert_eq!(at(girl, &m(&with(&her, &[801]), 0)), "girl-menos");
+    assert_eq!(at(girl, &m(&with(&her, &[801]), 1)), "girl-manor");
+    assert_eq!(at(girl, &m(&with(&her, &[679]), 1)), "girl-sanctuary");
 }
 
 /// Guides on one cartridge are watched together and told apart by step id.
