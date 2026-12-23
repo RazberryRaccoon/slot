@@ -170,3 +170,34 @@ fn the_story_line_never_says_done_too_soon() {
         "Story finished"
     );
 }
+
+/// Mother 1+2, a step into each game: whichever runs, that one's guide answers.
+#[test]
+fn a_cartridge_with_two_games_follows_the_one_you_play() {
+    let guide = walkthrough_for("A2UJ").unwrap();
+    let tap = Tap::new(guide);
+    let mut now = WhatNow::new(guide, tap.clone(), None, "GBA", "Mother");
+    let playing = |game: u8| {
+        let mut m1 = vec![0u8; 0x20];
+        m1[0xF0 / 8] = 1; // the doll's melody
+        let mut m2 = vec![0u8; 0x80];
+        m2[0x68 / 8] = 1; // Buzz Buzz
+        slot_store::Snapshot(vec![
+            (0x7C, vec![9]),
+            (0xB8, vec![1]),
+            (0x384, vec![game]),
+            (0x1B10, vec![1]),
+            (0x1FC8, m2),
+            (0x3390, m1),
+        ])
+    };
+    look(&mut now, &tap, &playing(2), 60);
+    assert_eq!(now.step().unwrap().id, "m1-basement");
+    look(&mut now, &tap, &playing(0), 60);
+    assert!(now.step().is_none(), "back at the menu");
+    // both are on their second step: the same number, not the same step
+    look(&mut now, &tap, &playing(2), 60);
+    look(&mut now, &tap, &playing(1), 60);
+    assert_eq!(now.step().unwrap().id, "m2-frank");
+    assert!(now.one_of_several());
+}

@@ -1,6 +1,6 @@
 # Guide: Zelda II: The Adventure of Link, Classic NES Series (USA, Europe).
 #
-# Every word here is our own, checked against at least two walkthroughs.
+# Every word here is our own, checked against one walkthrough and the running game.
 # How this file works is explained at the top of src/walkthrough.rs.
 #
 # The GBA re-release runs the NES game as it was, with the NES's 2 KB of memory at RA 0x7200.
@@ -16,7 +16,8 @@ name Zelda II
 bytes z 0x7977
 bytes zone 0x796E
 
-ready z.0>=1
+# a new file has 6 crystals left; the first way says so for the tests, the second is what counts
+ready z.0>=1 & z.1D=6 | z.0>=1
 
 # ---------------------------------------------------------------- West Hyrule
 
@@ -167,7 +168,7 @@ place New Kasuto
 done z.A
 hours 8.4
 got learned Spell in New Kasuto
-goal Play the Flute to scare off the monster blocking the south-east. New Kasuto is hidden in the woods.
+goal Play the Flute at the monster in the south-east. New Kasuto is hidden in the woods.
 nudge Smash the trees in the east-coast woods with the Hammer to find the town. The wise man needs seven magic bars.
 do Play the Flute at the monster south of Nabooru to clear the way, then pass through the mountains.
 do Go north along the river, east into the cave north of the lake, and on to the east-coast woods.

@@ -62,7 +62,7 @@ place Air's Rock
 done f.8D4
 hours 6.8
 got learned Reveal
-goal Cross Madra's drawbridge to the east and go south to Mikasalla, then on to the pink rock in the desert.
+goal Go east over Madra's drawbridge, south to Mikasalla, and on to the pink desert rock.
 nudge It's the longest dungeon in the game, so save often. Keep Whirlwind and Move on the shortcut buttons.
 do At Osenia Cliffs, cross the wrecked boat with Lash. Go south over the bridges to Mikasalla.
 do Go east from Mikasalla, south over two bridges, and right at the fork into the desert.
@@ -263,7 +263,7 @@ place Shaman Village
 done f.94D | f.9FE
 hours 26.0
 got won the Hover Jade
-goal The Grindstone opens the way west through Gondowan Cliffs. Sail to Shaman Village on Hesperia.
+goal The Grindstone opens Gondowan Cliffs to the west. Sail to Shaman Village on Hesperia.
 nudge Hesperia is the northern land there. Take the western river from its south coast, and go right at the lake.
 do In the Sea of Time, use Grind on the rocks to the left where Poseidon was. Do the same at Gondowan Cliffs.
 do Go up the western river to a big lake, then right. In the cave, take the left path through the ivy.
@@ -322,7 +322,7 @@ place Mars Lighthouse
 done f.A3A
 hours 30.4
 got beat the Flame Dragons
-goal Sail through the gap at the far north, blast the ice, and walk north through Prox to the last lighthouse.
+goal Sail through the far north, blast the ice, and walk north past Prox to the lighthouse.
 nudge Inside, use Grind on the small block of ice up high to crack the big one. Then Burst breaks it.
 do In the Northern Reaches, go left, then up the right-hand path, down at the fork, and north between the icebergs.
 do In Prox, talk to the elders at the north end, then go on to the lighthouse.

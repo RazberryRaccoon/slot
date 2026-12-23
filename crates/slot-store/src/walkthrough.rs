@@ -33,6 +33,9 @@
 //! it, between frames, so never halfway through a move. A pointer that points nowhere sensible
 //! reads as nothing, so the guide waits.
 //!
+//! Two games on one cartridge (Mother 1+2) have a guide each under the same code. Each one's
+//! `ready` says which game is running, their step ids differ, and neither uses pointers.
+//!
 //! Where you are: the first step not done after the last one done that isn't `loose`. So a step
 //! whose mark is missing (an older save, a sequence break) can't hold you back, and one you may
 //! do in any order still shows up while you're among its neighbours.
@@ -62,6 +65,8 @@ const FILES: &[&str] = &[
     include_str!("../guides/zelda-ii-classic-nes.txt"),
     include_str!("../guides/golden-sun-lost-age.txt"),
     include_str!("../guides/final-fantasy-vi-advance.txt"),
+    include_str!("../guides/mother-1.txt"),
+    include_str!("../guides/mother-2.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far
@@ -255,27 +260,40 @@ impl Walkthrough {
 
     /// The runs of memory every condition needs: (address, length).
     pub fn watches(&self) -> Vec<(u32, u32)> {
-        let mut at: Vec<u32> = std::iter::once(&self.ready)
-            .chain(self.steps.iter().map(|s| &s.done))
-            .flat_map(|c| c.0.iter().flatten().map(|t| t.addr))
-            .collect();
-        at.sort_unstable();
-        at.dedup();
-        let mut runs: Vec<(u32, u32)> = Vec::new();
-        for a in at {
-            match runs.last_mut() {
-                Some((from, len)) if a < *from + *len + 32 => *len = a - *from + 1,
-                _ => runs.push((a, 1)),
-            }
-        }
-        runs
+        runs_of(self.addresses().collect())
     }
 
+    fn addresses(&self) -> impl Iterator<Item = u32> + '_ {
+        std::iter::once(&self.ready)
+            .chain(self.steps.iter().map(|s| &s.done))
+            .flat_map(|c| c.0.iter().flatten().map(|t| t.addr))
+    }
+
+    /// Every guide for the same cartridge, this one included: more than one when the cartridge
+    /// holds more than one game.
+    pub fn on_this_cart(&'static self) -> Vec<&'static Walkthrough> {
+        let others = walkthroughs()
+            .iter()
+            .filter(|w| !std::ptr::eq(*w, self) && w.codes.iter().any(|c| self.codes.contains(c)));
+        std::iter::once(self).chain(others).collect()
+    }
     /// What to copy out of the game's memory, pointers and all.
     pub fn watch(&self) -> Watch {
         Watch {
             runs: self.watches(),
             pointers: self.pointers.clone(),
+        }
+    }
+
+    /// What to copy for every guide on one cartridge.
+    pub fn watch_all(guides: &[&Walkthrough]) -> Watch {
+        match guides {
+            [one] => one.watch(),
+            // pointers are numbered guide by guide, so only a lone guide may have them
+            _ => Watch {
+                runs: runs_of(guides.iter().flat_map(|w| w.addresses()).collect()),
+                pointers: Vec::new(),
+            },
         }
     }
 
@@ -377,6 +395,20 @@ impl Walkthrough {
     }
 }
 
+/// Addresses as (address, length), near ones read together.
+fn runs_of(mut at: Vec<u32>) -> Vec<(u32, u32)> {
+    at.sort_unstable();
+    at.dedup();
+    let mut runs: Vec<(u32, u32)> = Vec::new();
+    for a in at {
+        match runs.last_mut() {
+            Some((from, len)) if a < *from + *len + 32 => *len = a - *from + 1,
+            _ => runs.push((a, 1)),
+        }
+    }
+    runs
+}
+
 fn hex(s: &str) -> Option<u32> {
     u32::from_str_radix(s.strip_prefix("0x").unwrap_or(s), 16).ok()
 }
@@ -452,7 +484,8 @@ pub fn rom_guide_key(platform: crate::Platform, rom: &Path) -> Option<String> {
     guide_key(platform, &code)
 }
 
-/// The guide for a game, by its guide key (see [`guide_key`]).
+/// The guide for a game, by its guide key (see [`guide_key`]); the first of them when the
+/// cartridge holds several (see [`Walkthrough::on_this_cart`]).
 pub fn walkthrough_for(code: &str) -> Option<&'static Walkthrough> {
     walkthroughs()
         .iter()
@@ -745,6 +778,11 @@ finished Done.
                     continue;
                 }
                 for (i, step) in w.steps.iter().enumerate() {
+                    // one that gathers up what loose steps left behind (the melodies in the
+                    // Mothers) only shows when something was left
+                    if step.done.0[0].len() > 3 && step.done.met(&m) {
+                        continue;
+                    }
                     if w.spot(&m) != Spot::Step(i) {
                         let at = match w.spot(&m) {
                             Spot::Step(n) => w.steps[n].id.clone(),

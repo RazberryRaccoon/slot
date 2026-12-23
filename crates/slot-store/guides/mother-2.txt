@@ -1,0 +1,626 @@
+# Guide: Mother 2 (EarthBound), as found on Mother 1+2 (Japan, and English patches of it).
+#
+# Every word here is our own. The route comes from one walkthrough (StrategyWiki's, for the SNES
+# game); the marks come from RetroAchievements' notes and were matched to the game's own flag
+# names from an EarthBound disassembly.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Mother 1+2 holds two games, with a guide each: mother-1.txt is the other. Step ids must differ
+# between them.
+#
+# Hours are scaled to EarthBound's usual 28 or so for the story.
+#
+# Addresses from RetroAchievements' notes for set 2595. game.0 is 1 while Mother 2 runs. play.0
+# is 1 in the game or its demo, on.0 is 1 outside the title screen and credits. Story flag n (as
+# EarthBound numbers them) is bit n%8 of 0x1FC8 + n/8. Party: party.0 Ness, 1 Paula, 2 Jeff,
+# 3 Poo. The Sanctuaries' melodies are flags B6-BD; DX are the towns Teleport knows, which is
+# set by going there.
+
+game A2UJ
+name Mother 2
+
+bytes game 0x384
+bytes play 0xB8
+bytes on 0x1B10
+bytes party 0x1F0C
+bits f 0x1FC8 1
+
+ready game.0=1 & play.0=1 & on.0=1
+
+# ---------------------------------------------------------------- Onett
+
+step m2-meteor
+place Onett
+done f.68
+hours 0.5
+got brought Buzz Buzz down from the meteorite
+goal A meteorite has come down on the hill above your house. Go and look.
+nudge You can't get close the first night. After Pokey knocks, take him along and find his brother.
+do Talk to Mom, then follow the path up the hill. The police won't let you past, so talk to Pokey and everyone there.
+do Go home. Mom is outside: tell her Yes, you'll go to bed.
+do When Pokey knocks, answer the door and get dressed. Take the Cracked Bat from your sister's room and equip it, and take the dog and Pokey along.
+do Climb the hill again, past the meteorite, and talk to Picky, who is asleep there.
+do Buzz Buzz comes out of the meteorite. Walk back down. A Starman Junior attacks, but Buzz Buzz protects you.
+do Take the brothers into their house next door. After what happens there, you get the Sound Stone.
+
+step m2-frank
+place Onett
+done f.40
+hours 1.3
+got beat Frank, boss of the Sharks
+goal A gang called the Sharks runs Onett. Put their boss in his place.
+nudge Frank is behind the arcade. You'll fight him and then his machine, one after the other.
+bring Level 7 or so, five hamburgers, and the bat and bracelet from the drugstore.
+do Fight snakes, dogs and crows near home until level 3 or 4. Mom heals you for free.
+do In town, get a map at the library. Buy the Tee Ball Bat and Cheap Bracelet at the drugstore, and hamburgers at the burger shop.
+do Fight Sharks outside the arcade, south in town, one at a time until you're about level 7.
+do Go through the arcade and beat the boy blocking the back door.
+do Beat Frank, then his robot right after. Defend on the turn after it lets off steam, and eat a hamburger below 45 HP.
+
+step m2-giant-step
+place Giant Step
+done f.B6
+hours 2
+got recorded the first melody at Giant Step
+goal There's a special place in the hills by Onett: the first of eight Sanctuaries.
+nudge The mayor will hand over the key to the shack in the way, now that Frank is dealt with.
+bring Hamburgers. The ants in the cave hit hard.
+do Go to the City Hall and talk to the mayor on the top floor for the Key to the Shack.
+do Go north-west to the cabin, open it, and enter the cave behind.
+do Go left along the bottom, up the rope, then up the next rope and through the tunnel at the top.
+do Cross outside, go back in and climb two more ropes to the shining spot. Beat the Titanic Ant.
+do Walk out past it. The Sound Stone records the melody by itself.
+
+step m2-police
+place Onett
+done f.69
+hours 2.3
+got got the road out of Onett opened
+goal The police have closed the road to Twoson. They want a word with you.
+nudge Go to the police station. It's a fight, so heal and save first.
+bring Full HP and PP, and hamburgers. Save your PP for the captain.
+do Frank heals you for free behind the arcade. Save on a phone.
+do Go to the police station and talk to Captain Strong.
+do Beat four policemen one by one with your bat, then the captain with your PSI. He opens the road.
+
+# ---------------------------------------------------------------- Twoson and Happy Happy Village
+
+step m2-eraser
+place Twoson
+done f.53
+hours 3.3
+got got the Pencil Eraser from Apple Kid
+goal Paula has been taken away. An iron pencil blocks the road to where she is.
+nudge Two inventors live in Twoson. Back the untidy one, Apple Kid, and he'll come up with something.
+bring $200 and something to eat for Apple Kid.
+do Go south from Onett to Twoson. In the house by the path, a mouse gives you an Exit Mouse.
+do Visit the Polestar Preschool and talk to Paula's parents.
+do Go to the far left of Burglin Park, and beat Everdred when he jumps off his roof.
+do Give Apple Kid $200 and some food. (Orange Kid's machine is useless.)
+do Go east through the cave into Peaceful Rest Valley, then north to the pencil statue.
+do Head back toward Twoson. Apple Kid calls. He's waiting in the south-west of Burglin Park with the Pencil Eraser.
+
+step m2-carpainter
+place Happy Happy Village
+done f.44
+hours 4.4
+got beat Mr. Carpainter
+goal Paula is held near Happy Happy Village, where everyone has gone mad about the color blue.
+nudge Find Paula first: she has something that stops the leader's lightning. He's in the big building.
+bring Full HP, food, and a Teddy Bear or two. Run from the walking trees: they blow up.
+do In the valley, use the Pencil Eraser on the pencil statue. Cross the bridge to the right just past it.
+do Go left around the hill, then south past the broken bridge, then south-east and east.
+do Cross the next bridge, go north, take the right-hand way and go south past a house to a cave. The village is on the other side.
+do In the village take the small cave to the north, to the house where Paula is locked up. She gives you the Franklin Badge.
+do Enter the big building in the middle. Talk to the fast-moving people to get them out of your way.
+do Go upstairs and beat Mr. Carpainter. The badge throws his lightning back at him.
+
+step m2-paula
+place Happy Happy Village
+done f.2B1 | party.1=1
+hours 4.6
+got set Paula free
+goal You have the key to Paula's cell. Let her out.
+nudge She's in the house north of the village, through the small cave.
+do Go back through the small cave north of the village and open Paula's cell. She joins you.
+do Buy her a Fry Pan, a Copper Bracelet and a Ribbon. She starts at level 1, so keep her safe.
+
+step m2-lilliput loose
+place Lilliput Steps
+done f.B7
+hours 5.4
+got recorded the melody at Lilliput Steps
+goal The second Sanctuary is in the cave next to Happy Happy Village.
+nudge Go in through the cave to the east. Train Paula on the first moles before going deep.
+bring Paula at level 8 or more. Avoid the bears.
+do Enter the cave east of the village. Fight the first mole, leave, come back, and repeat until Paula is about level 8.
+do Go right, then down, and follow the path around. A magic butterfly there refills your PP.
+do At the next fork, both ways meet again: north also has a PSI Caramel.
+do At the shining spot use PSI Paralysis on the Mondo Mole, then beat him. Walk out to the Sanctuary.
+
+step m2-runaway-five
+place Twoson
+done f.2EB
+hours 6
+got freed the Runaway Five and rode their bus
+goal Ghosts block the tunnel to Threed. The Runaway Five would drive you, but they're stuck in debt.
+nudge They owe the theater $10,000. Someone in Burglin Park has just that much for you.
+do Walk back through the valley. The broken bridge has been fixed, so it's a short way now.
+do Take Paula to see her parents at the Polestar Preschool.
+do Go to Burglin Park and see Everdred. He gives you a Wad of Bills.
+do Talk to the Runaway Five outside the theater for a Backstage Pass. Go in, visit them backstage, then watch the show.
+do Talk to the manager, left of the entrance. Step around the desk right next to him and pay.
+do Stock up on food and Teddy Bears, then get on their bus to Threed.
+
+# ---------------------------------------------------------------- Threed and Winters
+
+step m2-threed
+place Threed
+done f.80 | party.2=1
+hours 6.6
+got walked into the trap at the hotel
+goal Threed is full of zombies, and there's no way out of town. Something odd is going on at the hotel.
+nudge Look at the zombies guarding the north-west road, then go back by the hotel.
+bring Food. There's nothing to fight for a while after this.
+do Go to the north-west of town and look at the two zombies standing in the way.
+do Walk back toward the hotel. A strange woman goes in. Follow her inside.
+do It's a trap: you wake up locked underground, and Paula calls out to a boy far away.
+
+step m2-gate
+place Winters
+done f.220
+hours 6.8
+got sneaked Jeff out of his school
+goal You're Jeff now, at a boarding school in the snow. Get out and answer Paula's call.
+nudge Tony will help you over the gate. Look through the school lockers before you go.
+do Leave the bedroom with Tony. Take the cookies from the room next door, then go downstairs.
+do Talk to the man in the first room on the left for a key, and try it on the lockers in the room to the right. It's bent.
+do Go back to him for the Bad Key Machine. You need it later, so don't leave without it.
+do Open the lockers with it. Equip the Pop Gun and keep the Broken Air Gun.
+do Go outside with Tony and he helps you over the gate.
+
+step m2-tessie
+place Winters
+done f.81
+hours 7.4
+got crossed Lake Tess on Tessie
+goal Go south through the snow. A lake lies in your way.
+nudge Buy gum and take the monkey along. The lake monster likes the little beach by the tents.
+bring Gum, and Jeff at level 6 or so. Run from the goats.
+do In the shop, sell your cookies and say Yes to the pack of gum. Offer some to the monkey, and it follows you.
+do Go south. A lone tent lets you rest for free, so fight around it until about level 6.
+do Go on south to the group of tents. Eat the stew there and rest.
+do In the morning go to the dirt patch by the water and give the monkey gum. It calls Tessie, who carries you over.
+
+step m2-sky-runner
+place Winters
+done f.2F | f.30 | f.45
+hours 8.2
+got flew off in the Sky Runner
+goal Jeff's father has a lab further south. He may have a way to reach Paula.
+nudge It's a maze, a cave, then the lab past the standing stones.
+bring Full HP. The Cavemen by the stones hit for about 40.
+do Enter the cave and find your way through Brick Road's maze. He heals you when you come out.
+do In the next cave go left, and give the monkey gum to climb its rope. The shining spot at the top isn't for Jeff.
+do Leave to the left. Go around the stones at Stonehenge, then south to the big lab.
+do Talk to Dr. Andonuts. Take the Broken Pipe from the present upstairs.
+do Step up to the Sky Runner's controls and press the button to fly to Threed.
+
+step m2-tent
+place Threed
+done f.45
+hours 8.7
+got beat the Boogey Tent
+goal Jeff has landed right on top of you. Get out, and look at what's new in Threed.
+nudge Jeff's key machine opens the door. A tent has appeared that wasn't there before.
+bring Jeff's Broken Air Gun: rest at the hotel until he has fixed it. Bottle rockets help too.
+do Use the Bad Key Machine on the door to get back into town.
+do Buy Jeff armor at the drugstore, and rest at the hotel. He mends broken things overnight if he's smart enough.
+do Go to the odd-looking tent in the south of town, and beat it.
+do Search the trash can it leaves behind for the Jar of Fly Honey. You need it soon.
+
+step m2-zombies
+place Threed
+done f.7D
+hours 9
+got caught the zombies of Threed
+goal Clear the zombies out of Threed.
+nudge Apple Kid has something for you. Wait for his call, then use it where zombies would gather.
+do Walk around town until Apple Kid calls. A pizza man then brings you his Zombie Paper.
+do Use the paper inside the big tent in the middle of town.
+do Sleep at the hotel. By morning the zombies are stuck, and the two on the north road are gone.
+
+step m2-saturn
+place Saturn Valley
+done f.83 | f.47
+hours 10
+got learned the password from a Mr. Saturn
+goal The road north is open. It leads to the Mr. Saturns, who have trouble with someone called Belch.
+nudge In Saturn Valley, talk to all the Mr. Saturns in the cave up the ladder.
+bring Food and full PP. Hit Zombie Dogs with PSI Freeze first.
+do Take the path the zombies guarded into the tunnel, and beat the slimy Mini Barf at its end.
+do At Grapefruit Falls a man sells food, and the butterfly above him refills your PP. Use PSI on the crocodiles.
+do Go north through the cave to Saturn Valley. The hotel and hospital by the entrance are free.
+do Climb to the cave in the north and talk to all four inside. One tells you the password: wait three minutes.
+
+step m2-belch
+place Belch's Base
+done f.47
+hours 11.1
+got beat Master Belch
+goal Master Belch makes the Mr. Saturns work in his factory. It's behind the waterfall.
+nudge The password is to do nothing at all for three minutes. And Belch loves fly honey.
+bring The Jar of Fly Honey, and room for a few items.
+do Go back to Grapefruit Falls and walk up behind the waterfall.
+do When a voice asks for the password, put the console down. Don't press anything for three minutes. The door opens.
+do Inside, fight the little red Foppies: they're easy and worth a lot of experience.
+do Take the Broken Laser (down two ladders, door on the right) and the HP-Sucker (up the ladder to the left).
+do In the room with the butterfly, heal up fully. Belch is next.
+do Use the Jar of Fly Honey on Belch first. He stops fighting back, so hit him with everything.
+
+step m2-milky-well loose
+place Milky Well
+done f.B9
+hours 11.6
+got recorded the melody at Milky Well
+goal The next Sanctuary is right behind Saturn Valley.
+nudge Have a coffee with the Mr. Saturn by the hot spring, then try the cave.
+do Bathe in the hot spring to heal. Talk to the Mr. Saturn there and drink his coffee.
+do Talk again to the Mr. Saturn who promised you a present for beating Belch.
+do Enter the cave north of the spring. Fire works well in here.
+do Beat the Trillionage Sprout at the shining spot, then walk on to the Sanctuary.
+
+# ---------------------------------------------------------------- Desert and Fourside
+
+step m2-fourside
+place To Fourside
+done f.D6
+hours 12.3
+got reached the city of Fourside
+goal The buses run again. Take one from Threed to the big city, Fourside.
+nudge A traffic jam in the desert stops the bus. You can walk the rest.
+bring Something to eat for a hungry miner, and Wet Towels or healing PSI for sunstroke.
+do Walk back to Threed and take the bus toward Fourside. It stops in Dusty Dunes Desert.
+do Buy better gear in the desert drugstore. Watch out for the smiling spheres: they explode.
+do On the right side of the desert, find the miner's shack. Give the miner some food. This matters later.
+do You can rest and save in the shack. Then walk through the tunnel to Fourside, or take the bus.
+
+step m2-gold-mine
+place Gold Mine
+done f.11A | f.93
+hours 13.3
+got cleared the moles out of the gold mine
+goal The Runaway Five owe a fortune again. Your miner friend may have struck gold in the desert.
+nudge Five big moles hold his mine. Beat them all.
+bring Level 31, Refreshing Herbs for poison, and room for items. PSI Freeze works well.
+do In Fourside, see the show at the Topolla Theater, talk to the band backstage and to the manager.
+do Go back to the desert, to where the miner was digging. Now there's a cave.
+do The moles, all called Guardian Digger, sit at the ends of different paths. First: north from the entrance, down the ladder.
+do Second: back up and south, then take the south way to an open area with an Exit Mouse. From there go right, north and down the ladder.
+do The other three are at the ends of that area's other paths: west, north and south.
+do Take the Exit Mouse to leave in one go. Talk to the miner outside.
+
+step m2-free-again
+place Fourside
+done f.93
+hours 13.5
+got bought the Runaway Five's freedom again
+goal You're owed something for clearing the mine. It could pay off the Runaway Five.
+nudge Just head back into Fourside, and someone will catch up with you.
+do Go to Fourside over the bridge. You're stopped on the way and given a Diamond.
+do Go to the Topolla Theater and talk to the manager there. He takes the Diamond.
+do Watch the band's last show. Afterward the department store is open.
+
+step m2-dept-store
+place Fourside
+done f.308 | f.4B
+hours 13.7
+got lost Paula in the department store
+goal The department store has opened. Have a look around.
+nudge Shop for Ness and Jeff now, and don't spend anything on Paula.
+bring Money from the ATM.
+do Give the Franklin Badge to Ness or Jeff if Paula has it.
+do Buy the best bracelets and coins for Ness and Jeff, plenty of Big Bottle Rockets, and Teddy Bears.
+do Walk to the exit. The lights go out, and Paula is gone.
+
+step m2-moonside
+place Moonside
+done f.4B
+hours 14.9
+got broke the Mani Mani Statue
+goal Something in the store took Paula. Follow the trail through Fourside.
+nudge First the top of the store, then the cafe in the north-west. Behind its counter things get strange.
+bring Big Bottle Rockets, saving one for each boss.
+do Climb to the top floor of the store and beat the Department Store Spook.
+do Go to Jackie's Cafe in the north-west and back out. Give the man on the far right of the crowd some food to get by, and talk to Everdred.
+do Inside the cafe, check behind the counter, at the right-hand column of bottles. You land in Moonside.
+do In Moonside Yes means No and No means Yes. The men who warp you around are the only way to travel. The hotel is east of the cafe.
+do From the hospital go west to two warp men. One leads somewhere new. Follow the warps to a room with a big man and a shadowy one.
+do Answer the shadowy man No, then talk to the big man. The shadowy one follows you: take him to the sailor beside the Monotoli building.
+do Talk to Monotoli, heal fully, then check the statue and break it. A Big Bottle Rocket works best.
+
+step m2-monkey-caves
+place Dusty Dunes Desert
+done f.113
+hours 15.7
+got learned Teleport from a monkey
+goal The maid wants a lost Trout Yogurt Machine. A monkey says to look in the desert.
+nudge Talah Rama lives at the end of the Monkey Caves. Each monkey in there wants something to eat or use.
+bring A Skip Sandwich, a Picnic Lunch, the Pencil Eraser, and a mostly empty bag.
+do Take the bus to the desert, buy the two foods at the drugstore, and climb down the hole just north of it.
+do First pair: give the right monkey the Skip Sandwich and the left one the Picnic Lunch. Take the Wet Towel and Pizza behind them.
+do Left door, left again: give the female monkey the Pizza and take the new Pizza behind her. Then go back and through the first pair's right door, and left: give that Pizza to the left monkey for a Protein Drink.
+do Protein Drink to the monkey on the right of that pair: a Hamburger. Back through the left door, Wet Towel to the male monkey: a second Hamburger and a Ruler.
+do Go back to the Protein Drink pair and through the right side. Give the Ruler to the left monkey there for a King Banana.
+do Go through the door where the Protein Drink was, and give the King Banana to the monkey on the right. Go on past it and use the Pencil Eraser on the iron eraser.
+do Talk to Talah Rama for the Yogurt Machine. Meet the monkey outside to learn Teleport.
+
+step m2-monotoli
+place Fourside
+done f.13E
+hours 16.3
+got stopped the Clumsy Robot
+goal Paula is at the top of the Monotoli building. The maid can get you up there.
+nudge Bring her the Yogurt Machine. The 48th floor is full of robots.
+bring The Yogurt Machine, food and full HP.
+do Go back to Fourside and talk to Monotoli's maid outside his building. Ride the elevator to the 48th floor.
+do Beat the Sentry Robot with plain attacks, and take the other elevator across the room, not the north door.
+do In the hallway go through one of the two far doors, then north, then the left door.
+do Take the right-hand door of the pair, then the door on the left. The Clumsy Robot is there.
+do Keep hitting it and stay alive. The Runaway Five burst in and switch it off.
+
+# ---------------------------------------------------------------- Across the sea
+
+step m2-rainy-circle
+place Winters
+done f.B8
+hours 16.7
+got recorded the melody at Rainy Circle
+goal Monotoli's helicopter is gone. Jeff's old machine could still take you across the sea.
+nudge The Sky Runner in Threed has been mended. Dr. Andonuts knows of a shining spot near his lab.
+bring Strong attack items for the boss, like the Bag of Dragonite if you found it.
+do In the room past the robot, talk to Monotoli to get Paula back. Outside, the Runaway Five drive you to Threed.
+do Go down to the cell where Jeff crashed, and take the Sky Runner to Winters.
+do Heal with the machine in the lab. Go north past Stonehenge to the cave Jeff came through.
+do Go straight to the shining spot and beat Shrooom. Anyone it confuses should defend. Record the melody behind it.
+
+step m2-poo
+place Summers
+done f.111 | f.D9
+hours 17.4
+got met Poo, prince of Dalaam
+goal Fly to Summers. Pokey went on from there, but no ship will take you yet.
+nudge The captain's wife is at the Stoic Club, and she shares her cake. You need to phone ahead for a table.
+do Heal, talk to Dr. Andonuts, and fly to Summers.
+do Ask around town for the Stoic Club's number. A man inside a house gives it to you. Call it from a phone.
+do In the club talk to the owner, then to the woman at the bottom right. Say Yes to her Magic Cake, follow her out and eat it.
+do You're Poo now. Go east out of the palace and down the mountain, then east and up to the cliff top.
+do Don't move, even when a girl calls you. Then say Yes to everything the spirit asks. You can't really die here.
+do Go back to the palace and talk to your master. Poo joins the others in Summers.
+
+step m2-magnet-hill loose
+place Fourside sewers
+done f.BA
+hours 18.1
+got recorded the melody at Magnet Hill
+goal Poo carries a tiny ruby. Museums like that sort of thing, and one hides a Sanctuary.
+nudge Show the ruby in Summers first. Fourside's museum will call, and its curator is a fan of the singer Venus.
+bring Food, and an Exit Mouse. Ghosts in the sewer can possess you.
+do In the Summers museum show the Tiny Ruby to the guard. Look at the writing in the back room, and take the Hieroglyph copy.
+do On your way out the Fourside museum calls. Teleport to Fourside.
+do Talk to the curator there, then go backstage at the Topolla Theater. Venus signs a banana peel for you.
+do Give it to the curator, and climb down the manhole behind him.
+do Stay in the water and go all the way right, then up the last ladder. Beat the Plague Rat of Doom.
+do Record the melody, and take the Carrot Key from the present there.
+
+step m2-pink-cloud loose
+place Dalaam
+done f.BB
+hours 18.6
+got recorded the melody at Pink Cloud
+goal Poo's home, Dalaam, has a Sanctuary guarded by stone rabbits.
+nudge The Carrot Key from the sewer near Magnet Hill makes the rabbits disappear.
+bring The Franklin Badge on someone, for the lightning.
+do Teleport to Dalaam. Poo's master heals you for free.
+do Go to the cave in the south and use the Carrot Key by the rabbit statues.
+do Left door, down the ladder: the Bracer of Kings, for Poo.
+do From the entrance climb the two ropes to the top. Go all the way left and drop down the hole.
+do In the next room take the hole furthest left too, then the one after that. Walk west to the shining spot.
+do Beat Thunder and Storm, and record the melody behind it.
+
+step m2-scaraba
+place Summers
+done f.D9
+hours 19
+got sailed to Scaraba
+goal Pokey went to Scaraba, across the sea from Summers.
+nudge The captain in the harbor is happy again. Something big lives in the water, though.
+bring The Franklin Badge, food, and $80 for the ship.
+do Teleport to Summers and walk far right to the harbor of Toto.
+do Talk to the captain and pay $80 for the trip. Heal up first.
+do On the way the Kraken attacks. PSI Paralysis and PSI Freeze work well, and the badge throws its lightning back. Then you land in Scaraba.
+
+step m2-pyramid
+place Scaraba
+done f.15C
+hours 19.8
+got took the Hawk Eye from the pyramid
+goal The desert south of Scaraba has a pyramid, and the pyramid has the Hawk Eye.
+nudge The buttons by the Sphinx must be pressed in the order the writing in Summers' museum shows.
+bring Food, and healing for sunstroke. Scaraba's shops are cheaper than Summers'.
+do In front of the Sphinx step on: top, bottom left, middle right, middle left, bottom right, top.
+do Inside go right and up the stairs, past a coffin on a pedestal. Remember that one.
+do Keep going right and down the stairs until a coffin blocks the door. It's a Guardian General: beat it.
+do In the next room step on the switch at the bottom left, and take the Rain Pendant.
+do Go back to the pedestal. The coffin has moved, so drop down the hole and take the Hawk Eye. Give it to Poo to carry.
+do Go on right to leave the pyramid. Heal before you jump down the next hole.
+
+step m2-dungeon-man
+place Scaraba desert
+done f.3E | f.DA
+hours 20.8
+got made friends with the Dungeon Man
+goal Poo leaves for a while. A tower shaped like a man stands in the desert.
+nudge The man by the pyramid's exit has its key. Brick Road, who builds mazes, is at the top.
+bring Good gear from the man with the camel, north of the pyramid's exit.
+do Talk to the man next to the pyramid's exit for the Key to the Tower.
+do Go north-west to the big tower and use the key. There's a bench on the left that heals you, and a phone.
+do First floor: head for the four ropes on the left. Take the second one from the right.
+do Second floor: south as far as you can, left, then the north path to a rope. From there go north and take the next rope up.
+do Third floor: a zoo with no enemies. The rope is north of the bench.
+do Fourth floor: talk to Brick Road in the north. Then drop down the holes to the bottom, and go outside. The tower walks with you.
+
+step m2-submarine
+place Scaraba desert
+done f.DA
+hours 21.1
+got took the submarine to Deep Darkness
+goal Walk south with the Dungeon Man. He's big, and there are palm trees.
+nudge He gets stuck, but he has a submarine inside him.
+do Walk south until the Dungeon Man is stuck between the palm trees.
+do Go right and talk to the man there. He says you need a submarine.
+do Go back inside the Dungeon Man, up to Brick Road, and ask him for it.
+do This time skip the first hole. Follow the path around to the hole at the dead end, and drop on down.
+do Take the Talisman Ribbon, save at the phone, and board the submarine.
+
+step m2-tenda
+place Deep Darkness
+done f.DB
+hours 22
+got crossed the swamp to Tenda Village
+goal This swamp is pitch dark in places. Find the village on its far side.
+nudge The Hawk Eye lights it up. Deep water drains your HP, so keep to the shallows.
+bring The Hawk Eye: Escargo Express will bring it if Poo had it.
+do Go right to the arms dealer, then south into the dark and use the Hawk Eye.
+do Go south until you reach land, then east, then north and left out of the deep water.
+do Go north, then around the path to a crashed helicopter. Past it is a long stretch of deep water, so heal first.
+do Then go left, take the northern way at the fork, and go east at the crossing. Master Barf waits there.
+do Fight him for a few turns. Poo comes back with a new power and finishes it.
+do Go north and left to the cave. Tenda Village is inside.
+
+step m2-stonehenge
+place Winters
+done f.46
+hours 23.4
+got freed everyone from Stonehenge
+goal The Tendas are too shy to talk. Apple Kid has the book that would help, and he's been kidnapped.
+nudge People vanish around Winters. There's now a way down in the middle of Stonehenge.
+bring Level 50 or more, the Pencil Eraser, and lots of healing.
+do Talk to the Tenda chief, then step outside into the swamp. Apple Kid calls, and is cut off.
+do Teleport to Winters, go south to the tents and ride Tessie again. The enemies here are far stronger now.
+do In Dr. Andonuts' lab a mouse gives you the Eraser Eraser. Heal there and save.
+do Go down the hole in the middle of Stonehenge, and use the Eraser Eraser on the iron eraser.
+do Go right through the purple halls to the machine rooms, then down the ladders and right, through the mouse's room.
+do In the dark room take the north way, go left at the fork, then find the door at the bottom right. It leads to the people in tubes.
+do Beat Starman Deluxe in the next room (put up PSI Shields first), then talk to Apple Kid: the book is back in Onett's library.
+
+step m2-shy-book
+place Onett
+done f.9B | f.BC
+hours 23.8
+got cured the Tendas of their shyness
+goal Get the book Overcoming Shyness to the Tendas.
+nudge It's in the library in Onett.
+do Teleport to Onett and go to the library. Take the door on the right.
+do Look in the bookshelf on the far left for the book.
+do Teleport to Tenda Village and give the book to the chief.
+
+step m2-lumine
+place Lumine Hall
+done f.BC
+hours 24.5
+got recorded the melody at Lumine Hall
+goal A boulder in Tenda Village hides the way down. One strong Tenda can lift it.
+nudge Behind it is Lumine Hall: a cave on two floors, with ladders and holes between them.
+bring The Franklin Badge, and full PP. Use PSI Fire on the orange Fobbies.
+do Talk to the strong Tenda and he lifts the boulder. Go into the cave.
+do Go north and left past the first ladder, to a hole. Drop down.
+do Follow the path to a ladder and climb it. Go north, and take the northern way around to another ladder down.
+do Down there go to the next ladder and climb up to a hole with a present beside it. Drop down.
+do Follow the path around to a ladder and climb it. The shining spot is up there. Electro Specter's shield reflects PSI, so use rockets, hits or Jeff's Neutralizer.
+do Go down the path, drop into the hole, and record the melody. The next hole leads to the Lost Underworld.
+
+step m2-melodies
+place All over
+done f.B6 & f.B7 & f.B8 & f.B9 & f.BA & f.BB & f.BC
+hours 24.6
+got recorded seven melodies
+goal You've left out a Sanctuary on the way. Ness needs all eight melodies.
+nudge Use the Sound Stone to hear which ones you have. Magnet Hill and Pink Cloud are easy to miss.
+do Giant Step is in the hills by Onett, Lilliput Steps in the cave east of Happy Happy Village.
+do Milky Well is behind Saturn Valley's hot spring, Rainy Circle in the cave north of the lab in Winters.
+do Magnet Hill: show Poo's Tiny Ruby in Summers' museum, then bring Fourside's museum curator Venus' autograph, and go right through the sewer.
+do Pink Cloud: use the Carrot Key from Magnet Hill at the rabbit statues in Dalaam.
+do Lumine Hall is behind the boulder in Tenda Village.
+
+step m2-fire-spring loose
+place Lost Underworld
+done f.BD
+hours 25.5
+got recorded the last melody at Fire Spring
+goal One Sanctuary is left, and it's deep in the Lost Underworld.
+nudge It's far to the south-west. PSI Freeze works on everything in there.
+bring The best healing you have, and pendants against fire: Sea for Ness, Flame for Paula, Night for Jeff.
+do Go west and north to a fenced spot to save. Then go east, and find the small Tenda village to the south-west. It has a shop with new gear.
+do Go west, then south to Fire Spring. Blue geysers restore HP and PP, and red ones cure ailments.
+do In the cave go right to the door and through it. Climb the rope beside you, and take the door on the right.
+do Climb both ropes past it, go in, and head left past the first exit to the second.
+do Climb two more ropes to the shining spot. Carbon Dog turns into Diamond Dog, whose shield throws hits and rockets back: use PSI Freeze and Starstorm until it's gone.
+
+step m2-magicant
+place Magicant
+done f.4A
+hours 26.1
+got faced Ness's Nightmare
+goal You're inside Ness's own mind, alone. Find what's at the bottom of it.
+nudge Follow the red path from the Flying Men's house, and then the sea.
+bring You can't come back here. Keep the Sea Pendant and Franklin Badge on Ness.
+do Mom and Tracy are at the top right of the start. Mom heals you.
+do Visit the Flying Men's house and take one along.
+do Go right and follow the red path. At the second fork the upper way has a Goddess Band. Further on is a Magicant Bat.
+do Use the tentacle at the end to reach the Sea of Eden. Three Krakens swim there.
+do Walk up to the golden statue at the end and beat Ness's Nightmare. PSI Flash can end it at once.
+
+# ---------------------------------------------------------------- The end
+
+step m2-meteorite
+place Saturn Valley
+done f.86 | f.85
+hours 26.8
+got brought a piece of the meteorite back
+goal Ness is far stronger now. A machine that can reach Giygas is being built in Saturn Valley.
+nudge It needs Zexonyte, which comes from meteorites. You know where one is.
+do Teleport to Saturn Valley and talk to Dr. Andonuts and Apple Kid.
+do Teleport to Onett and climb the hill above your house. The enemies are dangerous now.
+do Check the meteorite at the top to take a piece.
+do Teleport back to Saturn Valley and give it to Dr. Andonuts.
+
+step m2-past
+place Saturn Valley
+done f.85
+hours 27.1
+got took the Phase Distorter to the past
+goal The Phase Distorter only needs a night's work. Get ready, because there's no way back.
+nudge Buy, heal and pack for the last fight before you step in.
+bring Your best healing items, PP items, and rockets for Jeff. Room in the bag isn't needed any more.
+do Sleep at the hotel in Saturn Valley. The shop has new things in the morning.
+do Take what you want out of storage. After this you can't return for it.
+do Step into the Phase Distorter. It breaks down in a strange cave.
+do Follow the path to Poo's master, who teaches him his strongest power.
+do Wait for Dr. Andonuts and the others to arrive with a new machine, and agree to the trip.
+
+step m2-giygas
+place Cave of the Past
+done f.49
+hours 27.8
+got defeated Giygas
+goal Giygas is at the end of this cave, long ago in the past.
+nudge At the very end, fighting stops working. Paula has one command that nobody else has.
+bring Don't use up items on the way: the Phase Distorter heals you and saves.
+do Follow the path. Beat Final Starmen first, and stay away from the reactor robots, which explode.
+do Pick up the Legendary Bat for Ness on the way. It's the only present here.
+do Go along the inside of the machine to the end. Fight Pokey, and keep everyone's shields up.
+do When Pokey is gone and Giygas shows his true form, have Paula Pray every single turn. Nine prayers end it.
+do The others should heal, above all Paula, and otherwise guard.
+
+finished Giygas is gone. Take your time walking Paula home and saying goodbye, then talk to Mom for the ending. You can't save any more, so do it in one go.

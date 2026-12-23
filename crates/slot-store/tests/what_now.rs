@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 21);
+    assert_eq!(walkthroughs().len(), 23);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
@@ -602,4 +602,77 @@ fn ruby_and_sapphire_keep_their_save_in_one_place() {
     assert_eq!(at(w, &m(&[0x6F])), "hideout");
     assert_eq!(at(w, &m(&[0x81])), "cave-of-origin");
     assert_eq!(w.spot(&m(&[0x804])), Spot::Finished);
+}
+
+/// Mother 1+2: `game` says which one runs, and each has its flags.
+fn mothers(game: u8, m1: &[u32], m2: &[u32]) -> Snapshot {
+    let mut one = vec![0u8; 0x20];
+    m1.iter().for_each(|f| one[*f as usize / 8] |= 1 << (f % 8));
+    let mut two = vec![0u8; 0x80];
+    m2.iter().for_each(|f| two[*f as usize / 8] |= 1 << (f % 8));
+    Snapshot(vec![
+        (0x7C, vec![9]),
+        (0xB8, vec![1]),
+        (0x384, vec![game]),
+        (0x1B10, vec![1]),
+        (0x1FC8, two),
+        (0x3390, one),
+    ])
+}
+
+#[test]
+fn both_mothers_have_a_guide_and_only_the_running_one_speaks() {
+    let first = walkthrough_for("A2UJ").unwrap();
+    let both = first.on_this_cart();
+    assert_eq!(
+        both.iter().map(|w| w.name.as_str()).collect::<Vec<_>>(),
+        ["Mother", "Mother 2"]
+    );
+    let (m1, m2) = (both[0], both[1]);
+    let one = mothers(2, &[0xF0], &[0x68, 0x40]);
+    assert_eq!(at(m1, &one), "m1-basement");
+    assert_eq!(m2.spot(&one), Spot::NotPlaying);
+    let two = mothers(1, &[0xF0], &[0x68, 0x40]);
+    assert_eq!(at(m2, &two), "m2-giant-step");
+    assert_eq!(m1.spot(&two), Spot::NotPlaying);
+    let menu = mothers(0, &[0xF0], &[0x68]);
+    assert!(both.iter().all(|w| w.spot(&menu) == Spot::NotPlaying));
+}
+
+/// A Sanctuary skipped on the way isn't forgotten before the last one.
+#[test]
+fn mother_2_sends_you_back_for_a_missing_melody() {
+    let m2 = walkthrough_for("A2UJ").unwrap().on_this_cart()[1];
+    let most = [0xB6, 0xB7, 0xB8, 0xB9, 0xBB, 0xBC];
+    assert_eq!(at(m2, &mothers(1, &[], &most)), "m2-melodies");
+    let with_fire = [&most[..], &[0xBD]].concat();
+    assert_eq!(at(m2, &mothers(1, &[], &with_fire)), "m2-melodies");
+    let seven = [&most[..], &[0xBA]].concat();
+    assert_eq!(at(m2, &mothers(1, &[], &seven)), "m2-fire-spring");
+}
+
+/// Guides on one cartridge are watched together and told apart by step id.
+#[test]
+fn guides_on_one_cartridge_get_along() {
+    for w in walkthroughs() {
+        let all = w.on_this_cart();
+        if all.len() == 1 {
+            assert_eq!(Walkthrough::watch_all(&all), w.watch());
+            continue;
+        }
+        let watch = Walkthrough::watch_all(&all);
+        let mut ids: Vec<&str> = Vec::new();
+        for g in all {
+            assert!(g.watch().pointers.is_empty(), "{}: pointers", g.name);
+            for (from, len) in g.watches() {
+                let within = |r: &(u32, u32)| r.0 <= from && from + len <= r.0 + r.1;
+                assert!(watch.runs.iter().any(within), "{}: {from:x}", g.name);
+            }
+            ids.extend(g.steps.iter().map(|s| s.id.as_str()));
+        }
+        let n = ids.len();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), n, "{}: a step id twice", w.name);
+    }
 }

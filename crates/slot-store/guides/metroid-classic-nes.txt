@@ -1,6 +1,6 @@
 # Guide: Metroid, Classic NES Series (USA, Europe).
 #
-# Every word here is our own, checked against at least two walkthroughs.
+# Every word here is our own, checked against one walkthrough and the running game.
 # How this file works is explained at the top of src/walkthrough.rs.
 #
 # The GBA re-release runs the NES game as it was: NES RAM at RA 0x7200, and the NES's $6000
@@ -95,7 +95,7 @@ place Norfair
 done gear.3
 hours 2.1
 got found the Screw Attack
-goal The Screw Attack turns your spin jump into a weapon. Its room hides behind the High Jump room.
+goal The Screw Attack makes your spin jump a weapon. It's hidden behind the High Jump room.
 nudge Bomb the floor under the High Jump statue, then tunnel left through the wall.
 bring the Ice Beam, to make stepping stones of enemies
 do In the High Jump room, bomb the floor below the statue and roll left into the wall.

@@ -95,7 +95,7 @@ place Hyrule
 done it.2
 hours 2.9
 got bought arrows
-goal You have the Bow; now buy arrows for it. Some shops on the overworld sell them for about 80 rupees.
+goal You have the Bow; now buy arrows. Some overworld shops sell them for about 80 rupees.
 nudge One sells them on the shore of the big lake in the middle of the map. You'll need arrows for Level 6.
 do Visit the shops in the caves around the big lake until one offers arrows.
 do Arrows use up rupees as you shoot them, so keep some rupees spare.

@@ -1,0 +1,381 @@
+# Guide: Mother (EarthBound Beginnings), as found on Mother 1+2 (Japan, and English patches of it).
+#
+# Every word here is our own. The route comes from one walkthrough (two write-ups of it that
+# disagree in places); each puzzle's answer and each mark was settled by the game's own event
+# scripts, from a disassembly of the NES version this one was made from.
+# How this file works is explained at the top of src/walkthrough.rs.
+#
+# Mother 1+2 holds two games, with a guide each: mother-2.txt is the other. Step ids must differ
+# between them.
+#
+# The fan translation most people have leaves this game in Japanese, so the hints lean on where
+# things are and what to press more than on what people say. Towns go by their English names,
+# with the Japanese ones once.
+#
+# Addresses from RetroAchievements' notes for set 2595. game.0 is 2 while Mother 1 runs (1 is
+# Mother 2). mode is 9 in play and 10 against Giygas. The story flags are 32 bytes at RA 0x3390
+# (NES 0x7600); the scripts number them from each byte's top bit, so their flag n is f.(n xor 7)
+# here. Marks were picked among the ones no script ever clears, or together with a later one.
+# Nothing is saved for beating Giygas, so the last step looks at the fight itself (foe.0 is the
+# first enemy's name, down.7 is set when it's beaten): that one is untested.
+
+game A2UJ
+name Mother
+
+bytes game 0x384
+bytes mode 0x7C
+bytes foe 0x3598
+bits down 0x3581 1
+bits f 0x3390 1
+
+ready game.0=2 & mode.0=9 | game.0=2 & mode.0=10
+
+# ---------------------------------------------------------------- Podunk
+
+step m1-doll
+place Ninten's house
+done f.F0
+hours 0.3
+got learned the first melody from a doll
+goal The lamps and dolls in the house have come alive. Calm your sisters' rooms down.
+nudge Leave your room, then look in on your sisters. One doll is behind it all, and it knows a tune.
+do Good to know: A opens the command list. In order it's Talk, Check, PSI, Goods. L is a shortcut for Check, and holding B makes you run.
+do Fight the lamp that attacks as you leave your room.
+do Go into your sisters' rooms and beat the baby doll that attacks (12 HP).
+do Now Check the doll. It plays a melody: the first of eight.
+
+step m1-basement
+place Ninten's house
+done f.34
+hours 0.6
+got found the basement key on the dog
+goal Dad says Great-Grandfather's diary is in the basement, but the key is lost.
+nudge The dog outside knows more than it lets on. Look it over closely.
+do Go downstairs, talk to Mom, and answer the phone when it rings.
+do Go outside to your dog and Check it (don't just Talk). The Basement Key is on its collar.
+do Use the key on the basement door inside, then open every present down there.
+do Take the diary: you need it to reach Magicant. Equip the Plastic Bat.
+
+step m1-pippi
+place Podunk cemetery
+done f.0C
+hours 2.5
+got brought Pippi home from the cemetery
+goal A girl named Pippi is missing. The mayor of Podunk (Mother's Day) wants her found.
+nudge She's in the cemetery south-east of Podunk, underground, in one of four coffins.
+bring Level 6 or 7, and the Wooden Bat from the department store if you can afford it.
+do Fight around home first: Mom heals you for free, and rats in the basement are easy until about level 4.
+do Follow the path east from home, then south to Podunk. Talk to the mayor in the Town Hall and agree to help.
+do Leave town by the path to the south-east and over the bridge. Some of the people you meet out here are zombies.
+do In the cemetery go a little east, then around the trees counter-clockwise to the pillars and the way down.
+do Open the coffin on the far left: Pippi is in it. The other three hold zombies.
+do Walk her back to the mayor. She's strong, so fight a bit with her first if you like.
+do You get the Franklin Badge from Pippi. Keep it on Ninten: it throws lightning beams back.
+
+step m1-canary loose
+place Canary Village
+done f.F1
+hours 3
+got learned the canary's melody
+goal A mother canary has lost her chick, and she knows a melody.
+nudge The pet counter at Podunk's department store has a chick. You don't have to pay for it.
+do In Podunk's department store, go to the pet man on the top floor. Say Yes, you want the chick, then No to the price. He gives it to you.
+do Go back north toward home. At the welcome sign go left past the trees to Canary Village.
+do On the far left there's a white statue by the fence. Go behind it and press Up to slip through.
+do Stand by the mother canary, open Goods and Use the chick on her. She sings the melody.
+
+step m1-zoo-key loose
+place Podunk
+done f.58 | f.0A
+hours 3.2
+got got the zoo key
+goal The animals at the zoo have gone wild. Get the key and see why.
+nudge The mayor asks you, but it's the woman at the counter who has the key.
+do After bringing Pippi back, talk to the mayor again and agree to help with the zoo.
+do Talk to the woman at the counter in the Town Hall to get the Zoo Key.
+
+step m1-zoo
+place Podunk Zoo
+done f.0A
+hours 4
+got beat Starman Jr. at the zoo
+goal Something at the zoo is driving the animals mad. Find it.
+nudge It's on the top floor of the zoo's office building, inside a capsule.
+bring The Franklin Badge on Ninten, and full HP and PP.
+do The zoo is north of Podunk, beyond Canary Village. A monkey at the gate steals the key, but the gate can be opened now.
+do Inside, keep going up, right and down along the trees until you reach the office building.
+do Climb to the top floor and Check the capsule. Starman Jr. comes out.
+do Heal with your PSI when you're low. The Franklin Badge sends his strongest beam back at him.
+
+step m1-monkey loose
+place Podunk Zoo
+done f.F2
+hours 4.2
+got learned the monkey's melody
+goal One of the zoo's monkeys sings, and you want that tune.
+nudge Look for a cage with a sign, on your way back from the office building.
+do In the zoo, find the cage of monkeys with a sign in front.
+do Go up to the monkey and Check it. It sings the third melody. (It only does once the zoo is calm.)
+
+step m1-magicant
+place East of the zoo
+done f.4B | f.70 | f.71
+hours 4.8
+got crossed into Magicant and passed its guards
+goal A cave beyond the zoo leads to another world, Magicant. Get into its castle.
+nudge You need Great-Grandfather's diary with you, and the PSI power Telepathy, twice.
+bring Great-Grandfather's Diary, in your own Goods.
+do From the zoo gate go a long way east, past two policemen, to a cave.
+do Stand at the pink stone inside and use PSI: Telepathy. With the diary on you, you're taken to Magicant.
+do The house in the south-west of the village saves your game, and one up near the top lets you rest.
+do Buy the coin, the ring and the pendant for sale here: it's the only place that sells them.
+do North of the village is the castle. Talk to a guard, then use Telepathy on him, and he lets you in.
+do Meet Queen Mary. She wants to hear all eight melodies.
+
+step m1-lloyd-town
+place Under Magicant
+done f.2E | f.20 | f.71
+hours 6
+got got past the Forgotten Man
+goal The way on from Magicant is underground, through one of its wells.
+nudge Of all the wells across the bridge, one near the top has a ladder. A man blocks the last tunnel.
+do Between the castle and the village, take the path east and over the bridge to the field of wells.
+do From the first well past the bridge walk almost straight down. That one leads underground.
+do Take these ladders on the way down: right, left, left, right.
+do Leave the sleeping dragon for later. Past it a fish guards a ladder: beat it and the present below holds the Onyx Hook, which takes you to Magicant from anywhere.
+do Follow the path to a man sitting in a hole in the wall. Talk to him five times.
+do When he asks a question, answer No to the first and Yes to the second. He leaves, and the hole takes you out near Merrysville (Thanksgiving).
+
+# ---------------------------------------------------------------- Merrysville
+
+step m1-lloyd
+place Merrysville school
+done f.20
+hours 6.6
+got got Lloyd out of the trash can
+goal A boy named Lloyd is hiding somewhere at the school in Merrysville.
+nudge He's in a trash can on the roof. The janitor can open the roof for you, if you're nice to him.
+do Walk north from the cave to the school. The janitor is in the room at the far right of the ground floor.
+do Talk to him and answer Yes, Yes, No, Yes. He walks up and unlocks the roof.
+do Go upstairs and out onto the roof, and talk to the trash can. Lloyd won't come out yet.
+do Talk to it again and answer Yes. Now he climbs out.
+
+step m1-lloyd-joins
+place Merrysville school
+done f.71
+hours 7.6
+got made a friend of Lloyd
+goal Lloyd is out on the school roof. There's one thing he has always wanted.
+nudge He loves rockets. The candy factory south of town throws bottle rockets out.
+do Go to the factory south of Merrysville, near the cave you came out of.
+do Search it for a trash can and Check it: there's a Bottle Rocket inside.
+do Go back to the school roof and talk to Lloyd with the rocket in your Goods. He runs off to the lab.
+do Walk up to him in the school's science lab. He blows it up, and joins you.
+do Buy him a Boomerang here, and armor in Magicant (the Onyx Hook takes you there).
+
+step m1-rocket
+place Duncan's Factory
+done f.76
+hours 8.5
+got blasted the rocks off the railway
+goal Big rocks on the rails stop the trains. Something in Duncan's Factory can shift them.
+nudge There's a rocket inside. A dog at the door wants to see a pass, and there's one lying on the way.
+bring Lloyd at level 5 or more, so he doesn't fall right away.
+do Follow the rails north from Merrysville to the rocks, then go left until a path leads north.
+do Pick up the Pass lying on that path.
+do At the factory, stand by the dog, open Goods and Use the Pass on it. It won't believe you: beat it.
+do Search the factory for the room with rocket launchers. A second Franklin Badge is in here too.
+do Check the one launcher that has a rocket. Lloyd aims it, and the rocks are gone.
+
+# ---------------------------------------------------------------- By train
+
+step m1-hat loose
+place Reindeer station
+done f.28 | f.5B
+hours 9
+got picked up Ana's hat
+goal Trains run again. A lost hat is waiting for you down the line.
+nudge Get off at Reindeer and talk to people before leaving the station.
+do Follow the rails to the station and buy a ticket to Reindeer.
+do Talk to the woman inside Reindeer's station. She gives you a hat a girl left behind.
+
+step m1-ana
+place Snowman
+done f.5B
+hours 10
+got made a friend of Ana
+goal The hat belongs to a girl in Snowman.
+nudge She's in the church outside the village, and wants her hat back.
+bring Full HP. The enemies here hit hard, and people may give you a cold.
+do Take the train to Snowman and walk to the village.
+do From the village's south-east corner follow the path north, east, south and east again to the church.
+do Stand next to Ana, open Goods and Use the hat. She joins you.
+do Leave with the Onyx Hook if you're in trouble. Buy Ana armor in Magicant and a Boomerang in Merrysville.
+
+step m1-ghost-key loose
+place Spookane
+done f.3F | f.F3
+hours 10.8
+got got the key to the haunted house
+goal In Spookane (Halloween) a family was chased out of their house by ghosts.
+nudge They're living out in the open now. One of them has the house key.
+do Take the train to Spookane.
+do Find the people camping outdoors and talk to every one of them. The mother gives you the Ghost Key.
+
+step m1-piano
+place Spookane
+done f.F3
+hours 12
+got learned the piano's melody
+goal There's a melody inside the haunted house.
+nudge You're looking for a piano.
+do Walk north past the fences to the mansion and Use the Ghost Key on its door.
+do Search the rooms until you find the piano, and Check its right-hand side. That's another melody.
+do The Onyx Hook gets you out again.
+
+# ---------------------------------------------------------------- Yucca Desert to Ellay
+
+step m1-cactus
+place Yucca Desert
+done f.F4
+hours 13
+got learned the cactus's melody
+goal East of Merrysville lies the desert, and one cactus in it can sing.
+nudge It has a face, and stands alone, west of the man with the plane and the tank.
+do Go back to Merrysville's station and walk east. At the broken bridge go north to find another way east.
+do In the middle of the desert a man sells plane rides over it. Take one to see the cactus from above.
+do From the man, walk straight west and a little north to the cactus with a face.
+do Use Telepathy on it. A Check does nothing.
+do You don't need the tank: the robot it fights only guards a side cave.
+
+step m1-teleport loose
+place Youngtown
+done f.93
+hours 13.8
+got learned Teleport from a baby
+goal Youngtown (Easter) has only children left, and one of them can teach you something.
+nudge It's the smallest one. It doesn't talk, so listen another way.
+do From the desert follow the rails on to Youngtown's station, then go south into town.
+do Go into the house on the west side with a baby in it, and use Telepathy on the baby.
+do Ninten and Ana learn Teleport, which takes you to towns you've been to. You need a long clear run-up.
+do Buy Lloyd the Air Gun in the shop.
+
+step m1-teddy
+place Ellay
+done f.32
+hours 15.5
+got made a friend of Teddy
+goal In Ellay (Valentine), the gang's leader hangs around the Live House.
+nudge You need tickets, and he'll only show up if you make a scene on stage.
+bring Everybody standing and healed, and Show Tickets from Ellay's department store.
+do From Youngtown go east over the bridges into the swamp. In the house there, Pippi heals you for free.
+do Go on south-west over the bridges, then east, then north along the trees. A bridge west leads to Ellay.
+do Buy Show Tickets at the department store, then go into the Live House.
+do Say No to the girl who offers a drink, or the police take your weapons.
+do Talk to the man with a moustache by the stage and say Yes. You sing, and Teddy comes to fight.
+do Hold out against Teddy. He gives up and joins, and Lloyd stays behind.
+
+# ---------------------------------------------------------------- Mt. Itoi
+
+step m1-cabin
+place Mt. Itoi
+done f.8B
+hours 17
+got lost to a robot, and got Lloyd back
+goal The last answers are on top of Mt. Itoi, north-east of Ellay.
+nudge Through the caves to the cabin near the top. A fight there can't be won, and that's fine.
+bring Everyone at about level 25 to 30, and a Franklin Badge on Ana.
+do From Ellay go north-east back into the swamp, then east to a house with a healer.
+do Go into the cave near it. The Katana for Teddy is in here, and a strong bat for Ninten.
+do Come out on the mountain and climb the vines north. Run from the bears.
+do In the cabin the healer heals you. Save on the phone, then go into the next room.
+do Dance with Ana. A robot, R7038, attacks, and you will lose. It's meant to be.
+do Lloyd saves you, and takes Teddy's place. You're back at the house below the caves.
+
+step m1-eve
+place Mt. Itoi lake
+done f.C7 | f.96 | f.F6
+hours 18
+got woke the robot EVE
+goal There's something at the bottom of the lake on Mt. Itoi.
+nudge A broken boat lies on the lake's east side. Lloyd can fix it.
+do Go back up through the caves to the cabin. North of it is a lake.
+do Follow the lake's east shore to the boat. Lloyd gets it going.
+do Steer into the whirlpool, and search the lab below until you find EVE, a big robot. She joins you.
+do Don't walk back south: EVE wins nearly every fight, so go north with her.
+
+step m1-eve-melody
+place Mt. Itoi
+done f.F6
+hours 18.7
+got learned EVE's melody
+goal Climb on with EVE. She has a melody for you too, but not yet.
+nudge A stronger robot is waiting further up. When it's over, look at what's left of EVE.
+do Go north. A cave on the way holds the Sea Pendant: put it on Ana.
+do R7038XX attacks further on. EVE stops it, and is destroyed.
+do Check the wreck of EVE. It plays another melody.
+
+step m1-grave
+place Mt. Itoi summit
+done f.F7 | f.E7
+hours 19
+got learned the melody at the grave
+goal One melody waits at the very top of the mountain.
+nudge There's a lone gravestone just before the last cave.
+do Keep climbing north from EVE's wreck to a gravestone.
+do Check it. George, Great-Grandfather, plays you the last melody of the mountain.
+
+step m1-dragon
+place Under Magicant
+done f.F5 | f.E7
+hours 19.7
+got beat the dragon for its melody
+goal The dragon asleep under Magicant has a melody.
+nudge It ignores you until Ninten is level 25. After that, Check it.
+bring Ninten at level 25 or more, plus a Super Bomb for Lloyd if you want it easy.
+do Use the Onyx Hook, or a pink cave stone with Telepathy, to get to Magicant.
+do Go down the well across the bridge and take the ladders right, left, left, right.
+do Check the dragon. Lloyd's Super Bomb (sold at the Merrysville school) ends it at once, but hurts him badly.
+do Without the bomb: raise defense and shields first, and let Ana heal.
+do Once it's beaten, Talk to the dragon. That's when it gives you the melody.
+
+step m1-melodies
+place All over
+done f.F0 & f.F1 & f.F2 & f.F3 & f.F4 & f.F5 & f.F6 & f.F7 | f.E7
+hours 19.9
+got learned all eight melodies
+goal Queen Mary needs all eight melodies, and one or more is still missing.
+nudge Think back: a doll, a canary, a monkey, a piano, a cactus, a dragon, a robot and a grave.
+do Home: Check the doll in your sisters' room. Zoo: Check the monkey in the cage with a sign.
+do Canary Village: Use the chick (from Podunk's department store) on the mother canary behind the fence.
+do Spookane: Check the right side of the piano in the haunted house.
+do Yucca Desert: use Telepathy on the cactus with a face, west of the man with the tank.
+do Magicant: beat the dragon below the well (Ninten at level 25), then Talk to it.
+
+step m1-queen
+place Magicant castle
+done f.E7
+hours 20
+got sang for Queen Mary
+goal You have all eight melodies. Sing them for Queen Mary.
+nudge The Onyx Hook takes you to Magicant, and she's in the castle.
+bring Everything you want from Magicant. After this it's gone for good.
+do Buy what you still need, and take anything you left in storage here.
+do Go to the castle and talk to Queen Mary. You sing, and she remembers who she is.
+do You wake up back at the grave on Mt. Itoi, and the way behind it is open.
+
+step m1-giygas
+place Mt. Itoi summit
+done foe.0=19 & down.7 & mode.0=10
+hours 20.5
+got sang Giygas to sleep
+goal Giygas is in the cave behind the grave. Hitting him does nothing.
+nudge Outlast his speech, then use the melodies instead of your weapons.
+bring Full HP and PP for everyone, PP healing for Ninten, and the Franklin Badges.
+do Walk north from the grave into the cave and on to Giygas.
+do On the first turn have Ninten use the strongest PSI Shield he has.
+do While Giygas talks, only heal, revive and guard. Keep everybody's HP high.
+do When he has stopped talking, pick Sing. You get a bit further in the song each time.
+do Keep singing, and heal when you must. When the whole song is done, you've won.
+
+finished The melodies did it: Giygas is gone and everyone can go home. Mother 2 is on this same cartridge.

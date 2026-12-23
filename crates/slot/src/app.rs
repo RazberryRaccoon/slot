@@ -6983,8 +6983,9 @@ impl App {
         };
         let story = self.story(&cart);
         let secs = self.seated_secs(&cart);
+        let several = self.what_now.as_ref().is_some_and(|w| w.one_of_several());
         let line = match self.hltb.get(cart.platform, &cart.stem) {
-            Some(h) if h.main > 0.0 => {
+            Some(h) if h.main > 0.0 && !several => {
                 let along = slot_store::estimate(h, secs, story).along;
                 let next = story.and_then(|s| s.next_share).map(|n| n * h.main - along);
                 // once the story's done the estimate moves on to the extras, the bar stays full

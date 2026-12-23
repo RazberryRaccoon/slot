@@ -22,9 +22,9 @@ pub struct Tap {
 }
 
 impl Tap {
-    pub fn new(guide: &Walkthrough) -> Arc<Tap> {
+    pub fn new(guide: &'static Walkthrough) -> Arc<Tap> {
         Arc::new(Tap {
-            watch: guide.watch(),
+            watch: Walkthrough::watch_all(&guide.on_this_cart()),
             latest: Mutex::new((0, Snapshot::default())),
         })
     }
@@ -55,7 +55,10 @@ pub enum Level {
 }
 
 pub struct WhatNow {
+    /// The guide for the game you're in.
     guide: &'static Walkthrough,
+    /// Every guide this cartridge has: one, or one for each game on it.
+    guides: Vec<&'static Walkthrough>,
     tap: Arc<Tap>,
     root: Option<PathBuf>,
     system: &'static str,
@@ -82,6 +85,7 @@ impl WhatNow {
     ) -> WhatNow {
         WhatNow {
             guide,
+            guides: guide.on_this_cart(),
             tap,
             root: root.map(Path::to_path_buf),
             system,
@@ -103,8 +107,19 @@ impl WhatNow {
             return;
         };
         self.seen = n;
-        let spot = self.guide.spot(&memory);
+        let (guide, spot) = self
+            .guides
+            .iter()
+            .map(|g| (*g, g.spot(&memory)))
+            .find(|(_, spot)| *spot != Spot::NotPlaying)
+            .unwrap_or((self.guide, Spot::NotPlaying));
         self.memory = memory;
+        if !std::ptr::eq(guide, self.guide) {
+            // the other game on this cartridge: its steps are its own
+            self.guide = guide;
+            self.spot = Spot::NotPlaying;
+            self.maybe = None;
+        }
         if spot == self.spot {
             self.maybe = None;
             return;
@@ -168,6 +183,11 @@ impl WhatNow {
         };
         let on_it = secs.saturating_sub(since.secs) as f32;
         self.level == Level::Goal && on_it > (self.guide.usual(i) * 2.0 * 3600.0).max(PATIENCE_SECS)
+    }
+
+    /// The cartridge holds several games, so what's known about its length fits none of them.
+    pub fn one_of_several(&self) -> bool {
+        self.guides.len() > 1
     }
 
     /// Share of the story behind you by the guide's own clock, for games with no known length.

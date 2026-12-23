@@ -99,7 +99,7 @@ place South Figaro
 done f.1E
 hours 6.4
 got got Celes out of South Figaro
-goal Locke: get out of South Figaro, which the Empire now holds. Somebody in the rich man's house needs help.
+goal Locke: get out of occupied South Figaro. Somebody in the rich man's house needs help.
 nudge Steal the clothes people wear. A merchant's gets you past one boy, a green soldier's past the troops.
 do Fight the merchant in the item shop and Steal his clothes. The boy in the house nearby lets merchants by.
 do Outside, climb the stairs to the top left. Steal the clothes of the green soldier there.
@@ -187,7 +187,7 @@ place Opera House
 done f.5D
 hours 15.4
 got won Setzer's airship
-goal Only a gambler's airship can reach the Empire. A man in Jidoor's northern house knows how to meet him.
+goal Only a gambler's airship can reach the Empire. A man in northern Jidoor can help.
 nudge After Jidoor, go south to the Opera House. Read Celes's script in her dressing room: you must pick her lines.
 do Talk to the Impresario in the house at the north of Jidoor, pick up the letter, and go south to the Opera House.
 do As Locke, visit Celes in the dressing room, right of the seats, and read the script.
@@ -272,7 +272,7 @@ place Floating Continent
 done f.A4
 hours 26.5
 got lived through the end of the world
-goal Finish what you want to do in this world first: there's no way back. Then fly to the Floating Continent.
+goal Finish up in this world: there's no way back. Then fly to the Floating Continent.
 nudge You pick three people; Shadow is lying there and joins. At the very end, wait for him or he's gone for good.
 bring Your three strongest
 do Fight through the air force and Ultros on the way, then land. Talk to Shadow.
@@ -343,7 +343,7 @@ place Mt. Zozo
 done f.D2
 hours 31.0
 got found Cyan
-goal Optional: a pigeon flies from Maranda to Zozo. Somebody up the mountain behind it writes letters.
+goal Optional: a pigeon flies from Maranda to Zozo. Someone up the mountain writes letters.
 nudge Buy Rust-Rid from the merchant in the north of Zozo. It opens a stuck door in the cafe.
 do In Zozo, buy the Rust-Rid in the north of town.
 do Go through the cafe and out by its right door, then use the Rust-Rid on the left door.
