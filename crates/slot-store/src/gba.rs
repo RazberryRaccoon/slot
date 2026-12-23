@@ -16,6 +16,19 @@ pub fn header_code(rom: &Path) -> Option<String> {
     field(rom, CODE_OFF, &mut [0u8; CODE_LEN])
 }
 
+/// The code in the header, or a fingerprint of the start of the ROM ("#1a2b3c4d") when that field
+/// is blank, as it is on some modern cartridges (Shantae Advance). Two such games never share one.
+pub fn game_code(rom: &Path) -> Option<String> {
+    header_code(rom).or_else(|| {
+        let mut start = [0u8; 0x1000];
+        File::open(rom).ok()?.read_exact(&mut start).ok()?;
+        let print = start.iter().fold(0x811c_9dc5u32, |h, b| {
+            (h ^ u32::from(*b)).wrapping_mul(0x0100_0193)
+        });
+        Some(format!("#{print:08x}"))
+    })
+}
+
 pub fn header_title_code(rom: &Path) -> Option<(String, String)> {
     let mut f = File::open(rom).ok()?;
     f.seek(SeekFrom::Start(TITLE_OFF)).ok()?;

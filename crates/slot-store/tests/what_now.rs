@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 24);
+    assert_eq!(walkthroughs().len(), 25);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
@@ -685,6 +685,54 @@ fn mother_3_follows_the_chapter_counters() {
     assert_eq!(at(w, &trips(&back)), "pickles");
     assert_eq!(at(w, &past(8, &[(4, 66), (0x18, 2)])), "limo");
     assert_eq!(w.spot(&past(8, &[(0x18, 60)])), Spot::Finished);
+}
+
+#[test]
+fn shantae_advance_follows_its_story_flags() {
+    let w = walkthrough_for("#1193dad9").unwrap();
+    let m = |flags: &[usize], own: &[usize], done: u8| {
+        let mut f = vec![0u8; 0x20];
+        flags.iter().for_each(|n| f[n / 8] |= 1 << (n % 8));
+        let mut o = vec![0u8; 0x20];
+        own.iter().for_each(|n| o[*n] = 1);
+        Snapshot(vec![
+            (0x0008, f),
+            (0x0EE0, o),
+            (0x0F6C, vec![done]),
+            (0x3055, vec![5]),
+        ])
+    };
+    assert_eq!(at(w, &m(&[], &[], 0)), "risky-attack");
+    assert_eq!(at(w, &m(&[1, 2], &[], 0)), "toolbox");
+    assert_eq!(at(w, &m(&[0x12], &[], 0)), "monkey");
+    // the crypt before the maze's boss: still sent to the boss
+    assert_eq!(at(w, &m(&[0x12], &[0xC, 0xD], 0)), "boris");
+    assert_eq!(at(w, &m(&[0x12, 0x18], &[0xC], 0)), "crab");
+    assert_eq!(at(w, &m(&[0x1C], &[0xC, 0xD], 0)), "naga-map");
+    // the ice can be broken before the maze is done
+    assert_eq!(at(w, &m(&[0x2F, 0x2E, 0x32], &[0xE, 0xF], 0)), "pepperpex");
+    assert_eq!(at(w, &m(&[0x52], &[0x11], 0)), "fix-bog");
+    assert_eq!(at(w, &m(&[0x5F, 0x60], &[], 0)), "risky");
+    assert_eq!(w.spot(&m(&[0x5F, 0x60], &[], 80)), Spot::Finished);
+}
+
+#[test]
+fn a_cart_with_a_blank_code_goes_by_its_first_bytes() {
+    use slot_store::{header_index, rom_guide_key, Platform};
+    let d = tempfile::tempdir().unwrap();
+    let rom = |name: &str, fill: u8| {
+        let path = d.path().join(name);
+        let mut bytes = vec![fill; 0x2000];
+        bytes[0xa0..0xb0].fill(0);
+        std::fs::write(&path, bytes).unwrap();
+        path
+    };
+    let (one, two) = (rom("one.gba", 1), rom("two.gba", 2));
+    let key = rom_guide_key(Platform::Gba, &one).unwrap();
+    assert!(key.starts_with('#') && key.len() == 9, "{key}");
+    assert_ne!(Some(&key), rom_guide_key(Platform::Gba, &two).as_ref());
+    // the shelf's seal goes by the same key
+    assert_eq!(header_index::gba_code(&one), key);
 }
 
 /// Guides on one cartridge are watched together and told apart by step id.

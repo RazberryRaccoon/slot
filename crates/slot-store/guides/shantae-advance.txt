@@ -1,0 +1,413 @@
+# Guide: Shantae Advance: Risky Revolution (World, Limited Run Games).
+#
+# Every word here is our own. The route was checked against ValgoreCL1's walkthrough and the
+# game's own dialogue. How this file works is explained at the top of src/walkthrough.rs.
+#
+# Hours are scaled to HowLongToBeat's 5.6 for the story, with a little more for the side paths.
+#
+# This cartridge has no code in its header, so it goes by a fingerprint (see gba::game_code).
+#
+# The game keeps one bit per story event, in order, from 0x0008. Its own list of their names is
+# still in the ROM (CHAPTER1 SET is f.1, FINAL CAVE DONE is f.60) and agrees with RetroAchievements'
+# notes. own.N is what you carry: own.C to own.11 are the dances, own.15 the Elephant Tote.
+# st.0 is the game's state: 3 game over, 4 loading, 5 playing, 13 a battle. end.0 is the
+# completion shown after the credits.
+
+game #1193dad9
+name Shantae Advance
+
+bits f 0x0008 1
+bytes own 0x0EE0
+bytes end 0x0F6C
+bytes st 0x3055
+
+ready st.0=5 | st.0=3 | st.0=4 | st.0=13
+
+# ---------------------------------------------------------------- Chapter 1: Lost Relics
+
+step risky-attack
+place Scuttle Town
+done f.1
+hours 0.11
+got chased Risky off and saw her machine
+goal Risky Boots is attacking. Go right and stop her.
+nudge She fires three black cannonballs, then a red one. The red one can be sent back.
+do Go right through the practice area, save with the Save Guy, and keep going right to Risky.
+do Whip the red cannonballs back at her. When she's knocked down, whip her.
+do When the floor gives way you're falling. You can only whip to the right, so stay left of her and send the red ones back again.
+do In the cavern below, keep going right to see what she's building.
+
+step toolbox
+place Scuttle Town
+done f.5
+hours 0.23
+got gave Uncle Mimic his toolbox
+goal Tell Uncle Mimic about Risky. He's in his workshop, and he's a bit stuck.
+nudge What he wants is at the bottom of the lighthouse. The stairs there don't look very well fixed.
+do Go left to the workshop at the edge of town and talk to Uncle Mimic.
+do Go on left to the lighthouse. Crouch and whip the stairs so they lift, crawl under them, and drop down.
+do Swim left and climb the platforms at the wall to the Toolbox.
+do Go back up to town and give it to him.
+
+step mining-map
+place Scuttle Town
+done f.C
+hours 0.34
+got told Sky about Mining Town
+goal The whole town has moved. Find a clue to where, and give it to Sky.
+nudge Somebody has turned up under the lighthouse who doesn't belong there.
+do Follow the others left to the windmill and watch what they decide.
+do Drop down under the lighthouse again, where the sea was, and talk to the reptile man on the right for the Mining Town Map.
+do Rotty's shop is open now. The Pike Ball is a good first buy, and Shampoo makes your hair hit harder.
+do Give the map to Sky at the right end of town. She flies you wherever you have a map for.
+
+step orchard-map
+place Mining Town
+done f.10
+hours 0.46
+got found the way to Orc Orchard
+goal The mine is flooded, but someone in it has seen a Relic Hunter.
+nudge You can't get far down yet. Stay along the top and talk to the miners.
+do Fly to Mining Town and talk to the mine boss outside, then go in.
+do Stay on the top level and go right, talking to the reptile men. The fourth one gives you the Orc Orchard Map.
+do Go back out and give the map to Sky.
+
+step bramble-gates
+place Orc Orchard
+done f.12
+hours 0.69
+got opened the Bramble Maze
+goal The Bramble Maze is locked. Find Risky's Tremor Engine and push its button.
+nudge The archways with an arrow let you step between the front and the back. The engine is at the far right.
+do Stand in an archway with an up arrow and press Up to swap between front and back. You'll do this all through the game.
+do Work your way right, swapping at each archway when the way is blocked. You pass the locked maze in the back.
+do Go past the fourth archway in front, over the water and up the right side. Watch the scene, then jump on the button.
+do The land turns and the maze opens. Jumping on it again turns the land back.
+do From the button go left to the archway, step to the back, and go right to the maze.
+
+step monkey
+place Bramble Maze
+done own.C>=1
+hours 0.98
+got learned the Monkey Dance
+goal Find the Wish Charm in the maze and take it to the fountain.
+nudge The charm is in a chest room off to the right. The fountain is at the bottom, off the left shaft.
+do Whip small bugs into the trap plants to make platforms, and whip spiked platforms flat before you ride them. Hanging on a vine drops a bomb.
+do Go up from the locked gate and round to the room above it: vines and bombs clear the way left to the first key. Drop down and open the gate.
+do From the big room, go out at the lower left and down the shaft. The lower right door leads past the fountain to a second key.
+do Go back to the big room and take the lower right door, past the Save Guy and the shop, and on through the locked gate.
+do Climb to the upper left door, win the fight there for a key, and open the gate on the right.
+do Open the chest and keep hitting a wall block just before the bouncing thing gets there. That wins the Wish Charm.
+do Drop down, crawl left through the false wall, and go back to the fountain. Press Up at its purple block.
+
+step boris
+place Bramble Maze
+done f.18
+hours 1.32
+got rescued Boris, the first Relic Hunter
+goal A Relic Hunter is held at the bottom of the maze. Get the lift moving.
+nudge You need a Wingnut to wind the lift. Monkeys can climb walls: hold R and press Right.
+bring Heart Vials from Rotty's shop inside the maze.
+do In the big room, climb as the monkey to the upper right door. Get the key there with a vine and a bomb.
+do Go back and take the lower left door, climb the left side, and go through the locked gate.
+do In the bomb room, whip each bomb past the torch to light it, then on into the blocks. The Wingnut is on the right.
+do Go down past the Save Guy and the shop to the purple block. Press Up, whip the Wingnut three times, get on the lift and press Down.
+do Whip MishMash. When he comes close, be the monkey, jump over him and grab a vine to drop a bomb on him.
+do When he flies, keep clear until he hovers and spits fire down. That's when to hit him.
+
+step crab loose
+place Orc Orchard
+done own.D>=1
+hours 1.55
+got learned the Crab Dance
+goal The Bramble Maze boss is behind you. Now try the Crypt in Orc Orchard.
+nudge It's the square doorway in the back, left of the third archway once the land has been turned.
+do With the land turned, use the third archway to get to the back and go left to the Crypt.
+do Go right past the Save Guy and through the upper door. Use the vines and bombs to open the way down.
+do Clear the blocks in the next room, go down, and go right past the fountain.
+do Whip every sword all the way into the coffin. That wakes the ghoul.
+do Keep away when it lunges, and don't stand under its falling heads. It rolls around the room a few times too.
+do Take the Wish Charm left to the fountain. The way out is under the water: hold R, press Down, and sink as the crab.
+
+step crab-flint loose
+place Orc Orchard
+done own.13>=1
+hours 1.66
+got found the Crab Flint
+goal Dive for the Crab Flint in Orc Orchard. You'll need it to power machines later.
+nudge It's under the first water to the right of Sky.
+do Go to the first water right of where Sky lands, turn into the crab, and sink to the bottom.
+do In the cave below, hang on the vine to drop bombs and clear the blocks.
+do Pick up the Crab Flint. As the crab, B now drops mines that hurt enemies and start machines.
+
+step fix-scuttle loose
+place Scuttle Town
+done f.16
+hours 1.78
+got put Scuttle Town back
+goal Bolo can fix the machine in Scuttle Town if you find him a part.
+nudge Bolo is on the roof of the workshop. The part is under water, in the mine.
+do Talk to Bolo on top of Uncle Mimic's workshop.
+do In the Mining Town mine, sink into the first water as the crab, go right and come up. Talk to the baby to get the Metal Cog.
+do Take the cog to Bolo, then jump on the button. The town goes home, and the mine dries out.
+
+step lava-map
+place Mining Town
+done f.1C
+hours 1.95
+got learned the way to Lava Town
+goal Boris needs a rock to work from. The miners owe you a favour.
+nudge The mine is dry now. Go right to the bottom, then see Boris in the workshop.
+do Talk to Uncle Mimic and Boris in the workshop, if you haven't since the rescue.
+do In the mine, go down the first pit and all the way right, to the bottom of the last pit. The reptile men there give you a Wonky Rock.
+do Give the rock to Boris in the workshop. He gives you the Lava Town Map.
+do Give the map to Sky.
+
+# ---------------------------------------------------------------- Chapter 2: Molten Mix-up
+
+step naga-map
+place Museum Town
+done f.2C
+hours 2.07
+got got the map to Naga Cliffs
+goal Lava Town is frozen solid. Ask around for the Professor.
+nudge One place sends you on to the next. Every map goes to Sky.
+do In Lava Town, go left and talk to the woman there. Promise to help, and take the Museum Town Map to Sky.
+do In Museum Town, watch Risky's raid, then talk to the Curator by the museum door for the Naga Cliffs Map.
+do Give that map to Sky and fly on.
+
+step elephant
+place Naga Cliffs
+done own.F>=1
+hours 2.35
+got learned the Elephant Dance
+goal You need more muscle here. Find the Crypt in Naga Cliffs.
+nudge It's in the back, past the fifth archway. The machines on the way run on crab mines.
+bring The Crab Flint, from the first water in Orc Orchard.
+do First, cave 1 is just left of Sky: dive to the right side for Monkey Vision, which shows false walls.
+do Take the archway left of Sky to the back and go right. As the crab, get on the machine by the maze and press B. Six of these open the maze.
+do Climb right to the next archway, step to the front, go left and up to another, and step to the back. A second machine is on the right.
+do Drop down right, step to the front, climb to the archway above, step to the back, and go a little right to the Crypt.
+do Inside, cross the sinking pillars and climb the line platforms, then go left past the Save Guy and the fountain.
+do Whip the swords into the coffin and beat the ghoul. Give its Wish Charm to the fountain.
+
+step flimflam-gates
+place Naga Cliffs
+done f.2F
+hours 2.75
+got opened the FlimFlam Maze
+goal Start all six machines to open the FlimFlam Maze.
+nudge Crab mines start them. Elephants break blocks: hold R, press Left, then B to charge.
+bring The Float Cake from Rotty's shop, for one wide gap.
+do Go back through the Crypt, charging through the blocks as the elephant. A machine is just right of the way out.
+do Go on right past the caves to the end wall and climb it as the monkey. A big jump left lands you by another machine.
+do Find Risky's big button, up at the last archway on the right, and jump on it. The land turns.
+do Go right, charge through the wall, and break through the divider beyond. Climb to the archway and step to the back.
+do One machine is on the right. For the last, use the Float Cake and run right to a high ledge.
+do The lights beside the maze door show how many are running.
+
+step spider
+place FlimFlam Maze
+done own.E>=1
+hours 3.21
+got learned the Spider Dance
+goal Another maze, another dance. Find the Wish Charm and the fountain.
+nudge The fountain is behind a locked gate at the bottom right. The picture rooms hide the keys.
+do Whip blue bugs so they put their tongues out, then hang on as the monkey to cross gaps.
+do In the picture rooms each button drops one block. Wrong ones reset, so note the order and do it again right.
+do Go right through the boss room and the shaft, past the shop and the big room, to the snake picture. That's the first key.
+do Come back left to the tall shaft. Its top left door leads through a fight to a chest room: win the Wish Charm there.
+do At the bottom of the shaft go left to the squid picture for another key.
+do Go right from the shaft, past the Save Guy, and open the gate. The fountain is just beyond.
+do Leave as the spider: hold R, press Up, then press Up in front of a web to climb.
+
+step pepperpex loose
+place FlimFlam Maze
+done f.38
+hours 3.62
+got rescued Professor Pepperpex
+goal Find the Wingnut and take the boss's lift down.
+nudge Spiders can climb webs to places you've walked past. The Wingnut is behind a gate above the big room.
+do Go left over the sinking pillars to the web shaft. Climb it as the spider, win the fight behind the lower left door, and solve the gremlin picture for a key.
+do Go back up the tall shaft and right, past the shop, to the big room.
+do Climb the webs in the middle to the right side, then the wall at the top as the monkey. Open the gate on the left.
+do Ride the bug left, go through, and work your way down to the Wingnut.
+do Go down and left past the Save Guy to the boss room. Wind the Wingnut three times and take the lift.
+do Whip the small enemies around him, but leave any red one alone or they all fly at you.
+do When he goes into the background, use the archways he leaves to follow and hit him there.
+
+step maidens loose
+place Lava Town
+done f.2E
+hours 3.73
+got freed the frozen maidens
+goal Someone in Lava Town needs an elephant.
+nudge Those blocks of ice have people in them.
+do In Lava Town, charge into each block of ice as the elephant. There are five.
+do The last maiden gives you a cog.
+
+step fix-museum loose
+place Museum Town
+done f.32
+hours 3.79
+got put Museum Town back
+goal Take the cog to Bolo and swap two towns back.
+nudge Bolo is in Museum Town now, next to another of Risky's machines.
+do Talk to Bolo in Museum Town and give him the Museum Cog.
+do Jump on the button. Lava Town warms up and Museum Town goes home.
+
+step bog-map
+place Lava Town
+done f.3C
+hours 3.96
+got learned the way to Bog Town
+goal The Professor needs volcanic rock. The maidens have some, but something of theirs is broken.
+nudge The museum is open again, and it has just the thing for a broken statue.
+do Ask the maidens in Lava Town what's wrong. They need super glue.
+do In the museum, go right for the Super Glue. As the spider, climb the webs above for the Spider Venom.
+do Give the glue to the maiden, second from the left. After the ceremony she gives you a Pumice Stone.
+do Give the stone to the Professor in Uncle Mimic's workshop, and take the Bog Town Map to Sky.
+do Don't talk to the wolf at the left end of Museum Town twice in one visit after giving him his tape. It can lock up the game.
+
+# ---------------------------------------------------------------- Chapter 3: A Royal Pain
+
+step grove-map
+place Royal Palace
+done f.45
+hours 4.07
+got got the map to the Haunted Grove
+goal Bog Town is in a bad mood. Hear them out, then see the Sultana.
+nudge Say yes to the bug captain. The Sultana is inside the palace.
+do In Bog Town, go right and talk to Buckshot. Agree to help and you get the Royal Palace Map.
+do Give it to Sky, fly to the palace, go in and go right to the Sultana.
+do She gives you the Haunted Grove Map. Give that to Sky too.
+
+step mermaid
+place Haunted Grove
+done own.10>=1
+hours 4.36
+got learned the Mermaid Dance
+goal There's a Crypt here too. Find it.
+nudge It's in the back, by the second archway, which you can only reach from the right.
+bring The Float Cake. And don't whip the possessed soldiers: use the Pike Ball or magic.
+do Go right to the first archway, step to the back, and go right past the prison to the third archway.
+do Step to the front and go left to the rise with the diving platform. Use the Float Cake to run left to the second archway, and step to the back.
+do In the Crypt go right past the Save Guy, down, and through the lower left door.
+do Ride the big bug all the way to the lower right door, then go right past the Save Guy and the fountain.
+do Swords into the coffin, beat the ghoul, and give its Wish Charm to the fountain.
+do Leave as the mermaid: hold R and press B. She squeezes through vines under water.
+
+step tote
+place Haunted Grove
+done own.15>=1
+hours 4.59
+got found the Elephant Tote
+goal Those white balls in the ground need a heavy foot. Find the Elephant Tote.
+nudge It's in cave 3, in the back, to the right of the third archway. Vines block the water inside.
+do Take the third archway to the back and go right to the cave.
+do Swim through the vines as the mermaid and climb out on the other side.
+do Break the blocks as the elephant, then climb as the monkey to the Elephant Tote.
+do Now, in the air as the elephant, press Down to stomp.
+
+step prison-gates
+place Haunted Grove
+done f.48
+hours 4.76
+got opened the Abandoned Prison
+goal Put two statues back beside the prison door.
+nudge Each white ball drops a statue when an elephant stomps on it. One is out of reach until the land turns.
+do From the third archway, in front, go left to the second white ball and stomp on it.
+do Swim right through two lots of vines, come up, and take the fourth archway to the back.
+do Go left and jump on Risky's button. The land turns.
+do In front, near where Sky lands, stomp on the other white ball. If the way is blocked, swim: the water runs under everything.
+do The prison opens. It's in the back, left of the first archway.
+
+step harpy
+place Abandoned Prison
+done own.11>=1
+hours 5.22
+got learned the Harpy Dance
+goal Find the prison's fountain and learn to fly.
+nudge You come in on the second floor. The Wish Charm is above the third, the fountain down on the first.
+do Go right to the first shaft and along the long room to the second. Spiders can hang from the moving platforms.
+do Climb to the third floor. Two thirds of the way left, climb as the monkey, then go right and win the Wish Charm in the chest room.
+do At the left end of the third floor, hang on the picture tiles as the spider and move them until they make a skull. That's a key.
+do Open the gate at the bottom of the left shaft. In the basement, cross right as the spider and go through the upper door past the Save Guy.
+do Climb the right shaft to the first floor. Go right, move the tiles into place and whip them round for another key.
+do Go left through the locked gate to the fountain.
+
+step crust
+place Abandoned Prison
+done f.52
+hours 5.62
+got rescued Doctor Crust
+goal Two keys and a Wingnut stand between you and the last Relic Hunter.
+nudge You can fly now: hold R, press A, then tap A. Look at both sides of the building.
+do Fly up the left side of the left shaft, just below the first floor. Ride the tiles until all four are white and meet in the middle, then whip them into a picture.
+do Fly up the right shaft to the third floor and go right. That's the last picture. The two floor buttons turn the gears off and on.
+do Fly on up to the top floor and go left through both gates to the Wingnut.
+do Go left, drop all the way down, and go into the boss room. Wind the Wingnut three times and take the lift.
+do Hit HogsWoggle while he sits eating. When he slams his fists, clear the cakes that shoot at you.
+do Then break open the big cakes. One has a button that turns the room back so you can hit him again.
+
+step fix-bog loose
+place Bog Town
+done f.4D
+hours 5.8
+got put Bog Town back
+goal Bolo needs one more cog, for Bog Town.
+nudge It's near the palace, somewhere only a mermaid can go.
+do At the Royal Palace, go right and jump in the water as the mermaid. Squeeze past two lots of vines into a cave for the cog.
+do Give it to Bolo in Bog Town, on the right, and jump on the button.
+
+step tremor-stone loose
+place Bog Town
+done f.55
+hours 5.91
+got gave Uncle Mimic the Tremor Stone
+goal Uncle Mimic can build a machine of his own if you find a Tremor Stone.
+nudge Bog Town is happy again, and its eggs are ready.
+do See everyone in Uncle Mimic's workshop.
+do In Bog Town, talk to Buckshot. Whip the three blue eggs, then talk to him again. He gives you the Tremor Stone.
+do Take the stone back to the workshop.
+
+step shock-eggs
+place All over
+done f.5A
+hours 6.2
+got built the Tremor Engine Micro
+goal Find three Shock Eggs.
+nudge The Sultana had one. The other two are up high: one on a tall mast, one in Lava Town.
+do Go into the Royal Palace and listen to the Sultana's story. She gives you hers.
+do In Scuttle Town, fly up the tall mast above the bath house as the harpy.
+do In Lava Town, go left to the big statue and fly up past its head, then left. Turn back into Shantae to pick up the egg.
+do Take all three to Uncle Mimic's workshop.
+
+# ---------------------------------------------------------------- Chapter 4: Risky's Fault
+
+step last-cave
+place Risky Chasm
+done f.5F
+hours 6.31
+got set off the Tremor Engine Micro
+goal Take Uncle Mimic's machine to the cave where it all began.
+nudge Sky knows where. There's no going back once you say yes down there.
+bring All you can carry from Rotty's shop. Vanish Cream and Storm Puff are the best of it here.
+do Talk to Sky at the right end of Scuttle Town and fly to Risky Chasm.
+do Go right past the enemies to the Save Guy, save, and go right again to the others.
+do Say you're ready.
+
+step risky
+place Risky Chasm
+done end.0>=1
+hours 6.6
+got stopped Risky Boots
+goal Stop Risky Boots for good.
+nudge She jumps between the front and the back. Use the two archways to follow her, or to get out of the way.
+do First fight: she runs with her sword out, then shoots. Swap sides when she fires across, and whip her when she stops.
+do Then the Tinkerworm. You can only hurt it when its head pokes out of the wall, floor or ceiling.
+do Vanish Cream for a moment as its head comes out keeps you safe while you hit it. Cast Storm Puff just before.
+do Last, you're falling again. Send the red ones back at Risky and stay clear of the fireballs.
+do Watch the credits to the end so the game can save.
+
+finished You saved Sequin Land. The secret squids are all that's left: find all 50 for Beach Mode.

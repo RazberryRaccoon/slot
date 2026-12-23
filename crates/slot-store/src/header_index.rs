@@ -59,7 +59,7 @@ pub fn gba_code(rom: &Path) -> String {
     if let Some(Known::Gba(code)) = lookup(rom) {
         return code;
     }
-    let code = crate::header_code(rom).unwrap_or_default();
+    let code = crate::gba::game_code(rom).unwrap_or_default();
     remember(rom, Known::Gba(code.clone()));
     code
 }
@@ -167,6 +167,8 @@ fn parse(root: &Path, line: &str) -> Option<(PathBuf, Entry)> {
             title: f[7].to_string(),
         })),
         ("N", 4) => Known::Gb(None),
+        // a blank one was noted before slot knew carts without a code: read it again
+        ("A", 5) if f[4].is_empty() => return None,
         ("A", 5) => Known::Gba(f[4].to_string()),
         _ => return None,
     };

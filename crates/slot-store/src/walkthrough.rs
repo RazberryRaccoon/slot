@@ -5,7 +5,8 @@
 //!
 //! ```text
 //! game BZME                 the header codes it's for (several, split by spaces; Game Boy
-//!                           ones as gbc:AZLE, see `guide_key`)
+//!                           ones as gbc:AZLE, see `guide_key`; #1a2b3c4d for a GBA game with
+//!                           a blank code, see `gba::game_code`)
 //! name The Minish Cap
 //! bytes save 0xAA40         "save.8" is the byte 8 (hex) past 0xAA40
 //! bits  f0 0xAC9C 1         "f0.14" is bit 14 (hex) of the bits from 0xAC9C
@@ -68,6 +69,7 @@ const FILES: &[&str] = &[
     include_str!("../guides/mother-1.txt"),
     include_str!("../guides/mother-2.txt"),
     include_str!("../guides/mother-3.txt"),
+    include_str!("../guides/shantae-advance.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far
@@ -478,7 +480,7 @@ pub fn guide_key(platform: crate::Platform, code: &str) -> Option<String> {
 /// The guide key read straight from a ROM's header.
 pub fn rom_guide_key(platform: crate::Platform, rom: &Path) -> Option<String> {
     let code = match platform {
-        crate::Platform::Gba => crate::header_code(rom)?,
+        crate::Platform::Gba => crate::gba::game_code(rom)?,
         crate::Platform::Gb | crate::Platform::Gbc => crate::gb::cached_header(rom)?.code,
         _ => return None,
     };
