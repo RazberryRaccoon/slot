@@ -199,12 +199,16 @@ and not during link play).
 
 ## 8. Guide (hints tied to your place in the story; called "What now?" up to 1.16.0.14)
 Menu button in a game → **Guide**, right under Resume. Only for games with a guide in slot.
-Not shown in link play. Games with a guide, all the USA version:
-- **Zelda (GBA):** The Minish Cap, A Link to the Past
+Not shown in link play. Games with a guide, the USA version unless it says otherwise:
+- **Zelda (GBA):** The Minish Cap, A Link to the Past, and the Classic NES Series carts of
+  The Legend of Zelda (first quest) and Zelda II
 - **Zelda (Game Boy Color):** Link's Awakening DX, Oracle of Ages, Oracle of Seasons
-- **Metroid:** Fusion, Zero Mission
+- **Metroid:** Fusion, Zero Mission, and the Classic NES Series cart of Metroid
 - **Castlevania:** Aria of Sorrow, Circle of the Moon, Harmony of Dissonance
-- **RPGs:** Golden Sun, Mario & Luigi: Superstar Saga
+- **RPGs:** Golden Sun and The Lost Age, Mario & Luigi: Superstar Saga, Final Fantasy VI Advance
+  (USA or EUR), Mother 1+2 (a guide for each half), Mother 3 (the English fan translations), Sword of Mana
+  (one for each story), Kingdom Hearts: Chain of Memories (EUR; Sora's story and Riku's)
+- **Action:** Shantae Advance: Risky Revolution, Scurge: Hive, Crystalis (Game Boy Color)
 - **Pokemon (GBA):** FireRed and LeafGreen (one guide), Emerald, Ruby and Sapphire (one guide)
 
 How it works:
@@ -226,7 +230,8 @@ How it works:
   memory (story flags and items) and compares them with the guide. No internet, and no
   RetroAchievements account needed. Two looks must agree before it believes a change. The current
   step is the first unfinished one after the last finished one; steps marked `loose` may be done
-  in any order. So it works with old saves and loaded states too.
+  in any order. So it works with old saves and loaded states too. A loose step can also say when
+  you're in it (`here`): in Chain of Memories the guide goes with the world you picked.
 - **Adding a game:** a text file in `crates/slot-store/guides/`, added to `FILES` in
   `crates/slot-store/src/walkthrough.rs` (the file format is explained there). Write hints in our own words and
   check them against at least two guides. Guides are for one game code (region).
