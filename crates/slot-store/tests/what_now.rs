@@ -34,7 +34,7 @@ fn at(w: &Walkthrough, m: &Snapshot) -> String {
 
 #[test]
 fn every_guide_parses() {
-    assert_eq!(walkthroughs().len(), 28);
+    assert_eq!(walkthroughs().len(), 30);
     assert!(walkthrough_for("AWRE").is_none());
 }
 
@@ -799,6 +799,69 @@ fn scurge_hive_goes_by_the_scenes_that_have_played() {
     assert_eq!(at(w, &m(&[30, 669, 670], &[0, 4], &[1, 5])), "boost");
     assert_eq!(at(w, &m(&[30, 715], &[3], &[2])), "source");
     assert_eq!(w.spot(&m(&[30, 734], &[3], &[2])), Spot::Finished);
+}
+
+/// Chain of Memories: you choose which world each floor becomes, and the guide goes with you.
+#[test]
+fn chain_of_memories_follows_the_worlds_you_pick() {
+    let sora = walkthrough_for("B8CP").unwrap();
+    let both = sora.on_this_cart();
+    assert_eq!(both.len(), 2);
+    let riku = both[1];
+    // the world you stand in, the worlds of the floors so far, and the world cards in hand
+    let m = |now: u8, floors: &[u8], cards: u16| {
+        let mut list = vec![0u8; 0x34];
+        (0..)
+            .zip(floors)
+            .for_each(|(i, w): (usize, &u8)| list[4 * i] = *w);
+        let mut save = cards.to_le_bytes().to_vec();
+        save.extend([0; 4]);
+        save.extend(list);
+        Snapshot(vec![
+            (0x3CA98, vec![0]),
+            (0x421CC, vec![now]),
+            (0x422F4, vec![0; 0x20]),
+            (0x42340, save),
+            (0x44B85, vec![0]),
+        ])
+    };
+    let blank = m(0, &[], 0);
+    assert_eq!(sora.spot(&blank), Spot::NotPlaying);
+    assert_eq!(riku.spot(&blank), Spot::NotPlaying);
+    // every card is "in hand" while the opening plays
+    assert_eq!(at(sora, &m(0, &[10], 0xFFFF)), "town");
+    assert_eq!(riku.spot(&m(0, &[10], 0xFFFF)), Spot::NotPlaying);
+    assert_eq!(at(sora, &m(10, &[10], 0)), "town");
+    // Axel beaten, five cards in hand, then Monstro first and Halloween Town second
+    assert_eq!(at(sora, &m(0, &[10], 0x3D)), "agrabah");
+    assert_eq!(at(sora, &m(5, &[10, 5], 0x2D)), "monstro");
+    assert_eq!(at(sora, &m(6, &[10, 5, 6], 0x0D)), "halloween");
+    // back down in a world that's done: the next one still to do
+    assert_eq!(at(sora, &m(5, &[10, 5, 6], 0x0D)), "agrabah");
+    assert_eq!(at(sora, &m(3, &[10, 5, 6, 1, 4, 3], 0)), "olympus");
+    let (few, more) = (m(6, &[10, 5, 6], 0x0D), m(3, &[10, 5, 6, 1, 4, 3], 0));
+    assert!(sora.share(&few) < sora.share(&more));
+    assert_eq!(at(sora, &m(0, &[10, 5, 6, 1, 4, 3], 0x4C2)), "atlantica");
+    assert_eq!(at(sora, &m(13, &[10, 5, 6, 1, 4, 3, 13], 0xC2)), "hundred");
+    let done = [10, 5, 6, 1, 4, 3, 13, 8, 7, 2, 11, 9, 12];
+    assert_eq!(at(sora, &m(0, &done[..10], 0x800)), "twilight");
+    assert_eq!(at(sora, &m(11, &done[..11], 0)), "twilight");
+    assert_eq!(at(sora, &m(9, &done[..12], 0)), "islands");
+    assert_eq!(at(sora, &m(12, &done, 0)), "axel2");
+    let mut end = m(12, &done, 0);
+    end.0[2].1[2] = 1; // Castle Oblivion's page in the journal
+    assert_eq!(at(sora, &end), "final");
+    end.0[0].1[0] = 71;
+    assert_eq!(sora.spot(&end), Spot::Finished);
+    // Riku's floors
+    assert_eq!(at(riku, &m(8, &[8], 0)), "r-dragon");
+    assert_eq!(sora.spot(&m(8, &[8], 0)), Spot::NotPlaying);
+    assert_eq!(at(riku, &m(0, &[8], 0x251)), "r-agrabah");
+    assert_eq!(at(riku, &m(10, &[8, 10], 0x51)), "r-town");
+    assert_eq!(at(riku, &m(0, &[8, 10, 1, 5, 7], 0x2E)), "r-atlantica");
+    assert_eq!(at(riku, &m(4, &[8, 10, 1, 5, 7, 4], 0x26)), "r-wonderland");
+    let last = [8, 10, 1, 5, 7, 4, 3, 2, 6, 9, 11, 12];
+    assert_eq!(at(riku, &m(12, &last, 0)), "r-ansem");
 }
 
 /// Guides on one cartridge are watched together and told apart by step id.

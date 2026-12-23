@@ -1,0 +1,233 @@
+# Kingdom Hearts: Chain of Memories, Riku's story (Reverse/Rebirth). Researched and written for slot.
+# Route checked against StrategyWiki's walkthrough and card pages, in our own words. Addresses are
+# those documented by the RetroAchievements community; the scenes, the world cards and what each
+# one is given after come from the game's own code. The European cartridge (B8CP).
+#
+# w is the list of floors: the byte at 4 x N past 0x42346 is the world on floor N+1, 0 until you
+# choose one (1 Agrabah, 2 Atlantica, 3 Olympus Coliseum, 4 Wonderland, 5 Monstro, 6 Halloween
+# Town, 7 Never Land, 8 Hollow Bastion, 9 Destiny Islands, 10 Traverse Town, 11 Twilight Town,
+# 12 Castle Oblivion, 13 100 Acre Wood). wc is the world cards in your hand, the bit being the
+# world's number less one. The game opens with every bit set, so a set counts only while the first
+# world's own card is not among them. now is the world you stand in, 0 in the halls between.
+# boss is the boss cards in the journal, rooms the story rooms entered on this floor, and scene the
+# last story scene shown (its number in the game's list of scenes).
+# Riku's floors count down, B12 first. Scenes 192 to 194 are the ending.
+game B8CP
+name Kingdom Hearts: Chain of Memories (Riku)
+bytes w 0x42346
+bits wc 0x42340 1
+bytes now 0x421CC
+bytes rooms 0x44B85
+bits boss 0x4230C 1
+bits tale 0x422F4 1
+bytes scene 0x3CA98
+ready w.0=8
+
+# Floor B12
+
+step r-dragon
+place Hollow Bastion
+done boss.B | wc.0 & !wc.7 | w.4>=1
+hours 0.6
+got beat Maleficent as Riku
+goal Riku starts at the bottom. Clear Hollow Bastion's three story rooms.
+nudge You can't change your deck: each world brings its own. What you raise is attack, health and darkness.
+do Doors work as they did for Sora: hit one, pay with a map card, and use the key where there's a crown.
+do Riku hits hard with plain swings, and his dodge (tap left or right twice) covers half the screen.
+do When you level up, attack is the best choice early on: how hard you hit comes from that, not from your cards.
+do Story rooms: the third, then the fifth, then the sixth. The first wants a red card and the second a green one with the key.
+do Maleficent has very little health here. Jump, swing, and don't stop.
+
+step r-ansem1
+place Hollow Bastion
+done wc.0 & !wc.7 | w.4>=1
+hours 0.9
+got beat Ansem for the first time
+goal Go up and on through the next room. Ansem is there.
+nudge It's an easy fight if you break his cards. Get to him before he can use an item to heal.
+do After the dragon, take the door at the top of the room. It wants a 3 or better.
+do His shadow does the hitting. When the lightning runs along the floor, jump.
+do Afterwards you have Dark Mode: fighting fills the dark points, and when they're full Riku changes.
+do In Dark Mode, three cards make a sleight. Three 9s are Dark Aura, the strongest; 16 to 25 in all is Dark Firaga. Taking hits can end it.
+do You also get four world cards. From here you choose the order.
+
+# Floors B11-B8, in any order
+
+step r-agrabah loose
+place Agrabah
+done boss.6 | w.4=1 & w.8>=1 | w.8=1 & w.C>=1 | w.C=1 & w.10>=1 | w.10=1 & w.14>=1
+here now.0=1
+hours 1.4
+got beat Jafar as Riku
+goal Next, four worlds with one story room each. Agrabah is a good start.
+nudge As with Sora, Jafar can't be hurt. Hit Iago, who carries the lamp.
+do Four worlds in any order; this page follows you to the one you pick. Part-way through, Vexen stops you in the hall.
+do From the second room go north, then right, then on to the fifth. The story door there wants a red card with the key.
+do Get onto a raised platform and swing at Iago when he passes. Jumping twice in Dark Mode makes it easy.
+do The way out is the other door in the third room.
+do Vexen, when he comes: his shield stops everything from the front. Dodge past to his back, and hit him while he reloads.
+
+step r-monstro loose
+place Monstro
+done boss.9 | w.4=5 & w.8>=1 | w.8=5 & w.C>=1 | w.C=5 & w.10>=1 | w.10=5 & w.14>=1
+here now.0=5
+hours 1.8
+got beat the Parasite Cage as Riku
+goal Next, Monstro: beat the Parasite Cage.
+nudge Hit it straight away. The Gimmick Card usually drops early, and it stops the platforms.
+do Four worlds in any order; this page follows you to the one you pick. This is one of the short ones.
+do Straight on through the rooms to the fifth. The story door wants green cards adding up to 5 with the key.
+do Attack from the first second, take the Gimmick Card, and play it. With the platforms still, the acid is no danger.
+do If you do fall in, keep jumping until you're on a platform again.
+do The way out is the door you passed in the second room.
+
+step r-neverland loose
+place Never Land
+done boss.A | w.4=7 & w.8>=1 | w.8=7 & w.C>=1 | w.C=7 & w.10>=1 | w.10=7 & w.14>=1
+here now.0=7
+hours 2.2
+got beat Captain Hook as Riku
+goal Next, Never Land: Captain Hook is only two rooms away.
+nudge Hook has one bar of health. Dark Mode ends it quickly.
+do Four worlds in any order; this page follows you to the one you pick. This is the shortest world in Riku's story: good for fifteen minutes.
+do The story door is in the second room. It wants a blue card with the key.
+do Hook: break his sword combos and dodge the presents. Don't let the deck slide you into him.
+do Then go right twice and north to the way out.
+
+step r-town loose
+place Traverse Town
+done boss.3 | w.4=10 & w.8>=1 | w.8=10 & w.C>=1 | w.C=10 & w.10>=1 | w.10=10 & w.14>=1
+here now.0=10
+hours 2.6
+got beat the Guard Armor as Riku
+goal Next, Traverse Town: the Guard Armor again.
+nudge Its story door asks for a Gimmick map card with the key, so keep one if you find it.
+do Four worlds in any order; this page follows you to the one you pick. After the fourth, the other Riku is waiting: save on your way out.
+do Go straight through to the fifth room for the story door.
+do Guard Armor: arms and legs first, then the body. You don't need Dark Mode for it.
+do Watch for the body when it starts to spin.
+
+step r-replica
+place Castle hall
+done wc.1 & !wc.7 | w.14>=1
+hours 2.9
+got beat the copy of Riku
+goal After the fourth world a copy of Riku is waiting in the hall. Beat it.
+nudge It fights the way you do. Break its swings with high cards and strike while it staggers.
+do If you haven't met Vexen yet, he comes first, in the hall between two of these worlds.
+do Dark Aura (three 9s, in Dark Mode) takes the biggest bite out of it. Fill your dark points early on.
+do When it sets up its own dark sleight, dodge up or down out of the line, or break it with a 0.
+do Beat it for the next four world cards.
+
+# Floors B7-B4, in any order
+
+step r-atlantica loose
+place Atlantica
+done boss.7 | w.14=2 & w.18>=1 | w.18=2 & w.1C>=1 | w.1C=2 & w.20>=1 | w.20=2 & w.24>=1
+here now.0=2
+hours 3.3
+got beat Ursula as Riku
+goal Four new worlds. Atlantica first: beat Ursula.
+nudge She hardly moves. Stay close, keep swinging, and break the thunder.
+do Four more worlds in any order. After the last of them there's a hard fight, so level up as you go.
+do North three times gets you to the fourth room and a dead end: take the other door in the second room instead, and follow it to the seventh.
+do The story door there wants blue cards adding up to 15 with the key.
+do Ursula's bubbles mix up your controls. Back off until it passes.
+do Then go back to the second room and take the way up from there to leave.
+
+step r-olympus loose
+place Olympus Coliseum
+done boss.4 | w.14=3 & w.18>=1 | w.18=3 & w.1C>=1 | w.1C=3 & w.20>=1 | w.20=3 & w.24>=1
+here now.0=3
+hours 3.7
+got beat Hades as Riku
+goal Next, Olympus Coliseum: beat Hades.
+nudge Try to be in Dark Mode before he turns red. While he's red, stay behind him.
+do Four more worlds in any order. This is the one to be careful with.
+do Second room north, then right twice to the fifth. The story door wants a red card and a green one with the key.
+do Blue Hades: hit him up close. Red Hades: get behind him, or keep away until he cools down.
+do To leave, go back a room and take the north door twice.
+
+step r-wonderland loose
+place Wonderland
+done boss.5 | w.14=4 & w.18>=1 | w.18=4 & w.1C>=1 | w.1C=4 & w.20>=1 | w.20=4 & w.24>=1
+here now.0=4
+hours 4.1
+got beat the Trickmaster as Riku
+goal Next, Wonderland: beat the Trickmaster.
+nudge Its story door wants red cards adding up to 30, so keep the high ones you find.
+do Four more worlds in any order. Riku jumps higher than Sora, which helps here.
+do North from the second room, then left until you reach the sixth. The story door is on its north side.
+do Trickmaster: fight it in the air, up at its body. When it slams its arms, being in the air saves you too.
+do It stops for breath before the big two-armed blow. Give it everything then.
+do To leave, go back to the fifth room and take the north door.
+
+step r-halloween loose
+place Halloween Town
+done boss.8 | w.14=6 & w.18>=1 | w.18=6 & w.1C>=1 | w.1C=6 & w.20>=1 | w.20=6 & w.24>=1
+here now.0=6
+hours 4.6
+got beat Oogie Boogie as Riku
+goal Next, Halloween Town: beat Oogie Boogie.
+nudge It's the longest world of the four. Break the dice to bring the gate down.
+do Four more worlds in any order. Save this one for when you have a bit more time.
+do The story door is in the ninth room: north, left, north, north, left, south, left, south, then the door on the left.
+do Oogie: break the dice until the gate is right down, then hit him with all you have until it closes.
+do Dodge the saw blades up and down as well as sideways, if you're in Dark Mode.
+do The way out is north of the fifth room.
+
+# Floors B4-B1
+
+step r-lexaeus
+place Castle hall
+done wc.8 & !wc.7 | w.24>=1
+hours 5.0
+got beat Lexaeus
+goal After the fourth world, Lexaeus. He's the strongest you've met so far.
+nudge He's slow. Dodge the big swings, then answer. Plain swings hurt him little: Dark Aura and Dark Firaga do the work.
+do Save on your way out of the last world, and raise a few levels if he flattens you.
+do When he throws his weapon up, it comes down where you stand: move.
+do When he pulls a rock from the ground, the pieces fly straight at you. Dodge past him.
+do Get into Dark Mode early, and stay close to his back.
+do You get the card for Destiny Islands.
+
+step r-islands
+place Destiny Islands
+done boss.C | wc.B & !wc.7 | w.28>=1
+hours 5.4
+got beat Darkside as Riku
+goal Destiny Islands: find Darkside in the last room.
+nudge It's slow and easy to read, but has four bars of health.
+do North, left, left, north, then left to the story door.
+do Hit its hand when it comes down. Clear the Shadows that come out before they pile up.
+do Jump the shock wave, and run when the ball goes straight up: the pieces rain down after it.
+do Dark Mode shortens this one a lot. Don't hurry: heal, break, hit.
+
+step r-twilight
+place Twilight Town
+done wc.C & !wc.7 | w.2C>=1
+hours 6.0
+got met Namine in Twilight Town
+goal Twilight Town: the copy one last time, then on to the mansion.
+nudge The copy knows Dark Aura now, and has three bars. Break it, or get out of its way.
+do Go north twice and the fight starts.
+do Keep your dark points for the second half of the fight, and finish it in Dark Mode.
+do Then take the left door, and north from there until you meet Namine.
+do The way out is back past where the fight was: right twice, then north all the way.
+do You get the last card, Castle Oblivion.
+
+step r-ansem
+place Castle Oblivion
+done scene.0=192 & w.2C>=1 | scene.0=193 & w.2C>=1 | scene.0=194 & w.2C>=1
+hours 6.6
+got finished Riku's story
+goal The last floor is only four rooms. Ansem is at the end.
+nudge He has four bars of health. Dark Firaga is the best thing you have against him.
+do North all the way. The story door in the third room wants cards adding up to 13 with the key. Save before it.
+do His guardian jumps in front of him and stops your swings. Get behind him. In Dark Mode, B again in the air lands you there.
+do When the screen goes dark, it comes up from under you. Break it or keep moving. Jump the lightning on the floor.
+do He heals himself with items. Break those cards whenever you can.
+do One hit can knock you out of Dark Mode, so use its sleights the moment you're in it.
+do If it's too much, a few more levels in health and darkness make a big difference.
+
+finished You've finished Riku's story, and with it all of Chain of Memories. It carries straight on into Kingdom Hearts II.

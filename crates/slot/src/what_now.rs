@@ -192,7 +192,7 @@ impl WhatNow {
 
     /// Share of the story behind you by the guide's own clock, for games with no known length.
     pub fn share(&self) -> f32 {
-        self.guide.share(self.spot)
+        self.guide.share(&self.memory)
     }
 
     pub fn open(&mut self, story: StoryLine) {

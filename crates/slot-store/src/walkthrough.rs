@@ -18,6 +18,7 @@
 //! step grip-ring            one step of the story; "step x loose" when the order is up to you
 //! place Mt. Crenel
 //! done item.44              met = this step is behind you
+//! here world=4              optional, loose steps only: met = this is the one you're in
 //! hours 2.75                when players usually have it behind them
 //! got bought the Grip Ring  "You last: ..."
 //! goal / nudge / bring      the three levels of help; bring is optional
@@ -39,7 +40,8 @@
 //!
 //! Where you are: the first step not done after the last one done that isn't `loose`. So a step
 //! whose mark is missing (an older save, a sequence break) can't hold you back, and one you may
-//! do in any order still shows up while you're among its neighbours.
+//! do in any order still shows up while you're among its neighbours. Among loose steps side by
+//! side, one whose `here` is met goes first (the world you picked in Chain of Memories).
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -73,6 +75,8 @@ const FILES: &[&str] = &[
     include_str!("../guides/sword-of-mana-hero.txt"),
     include_str!("../guides/sword-of-mana-heroine.txt"),
     include_str!("../guides/scurge-hive.txt"),
+    include_str!("../guides/chain-of-memories-sora.txt"),
+    include_str!("../guides/chain-of-memories-riku.txt"),
 ];
 
 /// Where the bytes past pointer k are filed in a [`Snapshot`]: (k + 1) * POINTED + offset, far
@@ -191,6 +195,7 @@ pub struct Step {
     pub id: String,
     pub place: String,
     done: Condition,
+    here: Condition,
     loose: bool,
     /// Hours in when players usually have this behind them.
     pub hours: f32,
@@ -225,15 +230,23 @@ impl Walkthrough {
         if !self.ready.met(m) {
             return Spot::NotPlaying;
         }
-        let done: Vec<bool> = self.steps.iter().map(|s| s.done.met(m)).collect();
-        let from = (0..done.len())
+        let open = |i: &usize| !self.steps[*i].done.met(m);
+        let Some(first) = (self.settled(m)..self.steps.len()).find(open) else {
+            return Spot::Finished;
+        };
+        let here = (first..self.steps.len())
+            .take_while(|i| self.steps[*i].loose)
+            .filter(open)
+            .find(|i| self.steps[*i].here.met(m));
+        Spot::Step(here.unwrap_or(first))
+    }
+
+    /// How many steps are behind you for good: up to the last one done that isn't loose.
+    fn settled(&self, m: &Snapshot) -> usize {
+        (0..self.steps.len())
             .rev()
-            .find(|i| done[*i] && !self.steps[*i].loose)
-            .map_or(0, |i| i + 1);
-        match (from..done.len()).find(|i| !done[*i]) {
-            Some(i) => Spot::Step(i),
-            None => Spot::Finished,
-        }
+            .find(|i| !self.steps[*i].loose && self.steps[*i].done.met(m))
+            .map_or(0, |i| i + 1)
     }
 
     /// The furthest step behind you.
@@ -254,12 +267,21 @@ impl Walkthrough {
         self.steps.get(i).map_or(0.0, |s| s.hours - before)
     }
 
-    /// Share of the story behind you at `spot` (0-1), by the usual hours.
-    pub fn share(&self, spot: Spot) -> f32 {
+    /// Share of the story behind you (0-1), by the usual hours: every step up to the last fixed
+    /// one done, and the loose ones done since.
+    pub fn share(&self, m: &Snapshot) -> f32 {
         let all = self.steps.last().map_or(0.0, |s| s.hours);
-        match spot {
+        match self.spot(m) {
             Spot::Finished => 1.0,
-            Spot::Step(i) if i > 0 && all > 0.0 => self.steps[i - 1].hours / all,
+            Spot::Step(_) if all > 0.0 => {
+                let settled = self.settled(m);
+                let since = (settled..self.steps.len()).filter(|i| self.steps[*i].done.met(m));
+                (0..settled)
+                    .chain(since)
+                    .map(|i| self.usual(i))
+                    .sum::<f32>()
+                    / all
+            }
             _ => 0.0,
         }
     }
@@ -271,7 +293,7 @@ impl Walkthrough {
 
     fn addresses(&self) -> impl Iterator<Item = u32> + '_ {
         std::iter::once(&self.ready)
-            .chain(self.steps.iter().map(|s| &s.done))
+            .chain(self.steps.iter().flat_map(|s| [&s.done, &s.here]))
             .flat_map(|c| c.0.iter().flatten().map(|t| t.addr))
     }
 
@@ -368,6 +390,8 @@ impl Walkthrough {
                     match word {
                         "place" => s.place = rest.into(),
                         "done" => s.done = condition(rest, &arrays).map_err(|e| bad(&e))?,
+                        "here" if !s.loose => return Err(bad("only for a loose step")),
+                        "here" => s.here = condition(rest, &arrays).map_err(|e| bad(&e))?,
                         "hours" => s.hours = rest.parse().map_err(|_| bad("not a number"))?,
                         "got" => s.got = rest.into(),
                         "goal" => s.goal = rest.into(),
@@ -704,6 +728,42 @@ finished Done.
         assert_eq!(w.spot(&mem(&[(0x21, 2), (0x20, 0x18)])), Spot::Step(1));
         // a missed mark can't hold you back
         assert_eq!(w.spot(&mem(&[(0x21, 4)])), Spot::Finished);
+    }
+
+    #[test]
+    fn of_loose_steps_the_one_you_are_in_goes_first() {
+        let step = |id: &str, loose: &str, done: &str, hours: u8| {
+            format!("step {id}{loose}\nplace P\ndone {done}\nhours {hours}\ngot g\ngoal g\nnudge n\ndo d\n")
+        };
+        let here = |id: &str, done: &str, hours, n: u8| {
+            step(id, " loose", done, hours).replace("place", &format!("here at.0={n}\nplace"))
+        };
+        let text = [
+            "game ABCE\nname N\nbytes at 0x10\nbytes b 0x20\nready at.1=1\n".to_string(),
+            step("a", "", "b.0", 1),
+            here("x", "b.1", 2, 1),
+            here("y", "b.2", 4, 2),
+            step("z", "", "b.3", 8),
+            here("w", "b.4", 10, 4),
+            "finished Done.\n".into(),
+        ]
+        .concat();
+        let w = Walkthrough::parse(&text).unwrap();
+        let at = |set: &[(u32, u8)]| {
+            let m = mem(set);
+            (w.spot(&m), (w.share(&m) * 10.0).round())
+        };
+        assert_eq!(at(&[(0x10, 0), (0x20, 1)]), (Spot::Step(1), 1.0));
+        assert_eq!(at(&[(0x10, 2), (0x20, 1)]), (Spot::Step(2), 1.0));
+        // back in the hall, one of them done: the other one, and only the done one counts
+        assert_eq!(at(&[(0x10, 0), (0x20, 1), (0x22, 1)]), (Spot::Step(1), 3.0));
+        // a step that's done doesn't come back when you walk in again
+        assert_eq!(at(&[(0x10, 2), (0x20, 1), (0x22, 1)]), (Spot::Step(1), 3.0));
+        // nor does it reach past a fixed step, or before the first one
+        assert_eq!(at(&[(0x10, 4), (0x20, 1)]), (Spot::Step(1), 1.0));
+        assert_eq!(at(&[(0x10, 2)]), (Spot::Step(0), 0.0));
+        let fixed = text.replace("step x loose", "step x");
+        assert!(Walkthrough::parse(&fixed).unwrap_err().contains("loose"));
     }
 
     #[test]

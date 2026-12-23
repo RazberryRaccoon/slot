@@ -1,0 +1,298 @@
+# Kingdom Hearts: Chain of Memories, Sora's story. Researched and written for slot.
+# Route checked against StrategyWiki's walkthrough and card pages, in our own words. Addresses are
+# those documented by the RetroAchievements community; the scenes, the world cards and what each
+# one is given after come from the game's own code. The European cartridge (B8CP).
+#
+# w is the list of floors: the byte at 4 x N past 0x42346 is the world on floor N+1, 0 until you
+# choose one (1 Agrabah, 2 Atlantica, 3 Olympus Coliseum, 4 Wonderland, 5 Monstro, 6 Halloween
+# Town, 7 Never Land, 8 Hollow Bastion, 9 Destiny Islands, 10 Traverse Town, 11 Twilight Town,
+# 12 Castle Oblivion, 13 100 Acre Wood). wc is the world cards in your hand, the bit being the
+# world's number less one. The game opens with every bit set, so a set counts only while the first
+# world's own card is not among them. now is the world you stand in, 0 in the halls between.
+# boss is the boss cards in the journal, rooms the story rooms entered on this floor, and scene the
+# last story scene shown (its number in the game's list of scenes).
+# tale is the journal: a world's page is written when its story ends, Castle Oblivion's after the
+# first fight with Marluxia, and scenes 71 to 73 are the ending.
+game B8CP
+name Kingdom Hearts: Chain of Memories (Sora)
+bytes w 0x42346
+bits wc 0x42340 1
+bytes now 0x421CC
+bytes rooms 0x44B85
+bits boss 0x4230C 1
+bits tale 0x422F4 1
+bytes scene 0x3CA98
+ready w.0=10
+
+# Floor 1
+
+step town
+place Traverse Town
+done boss.3 | wc.0 & !wc.9 | w.4>=1
+hours 1.0
+got beat the Guard Armor
+goal Learn the cards in Traverse Town, then clear its three story rooms.
+nudge Doors marked with a crown are story rooms. They open in order: Key of Beginnings, Key of Guidance, Key to Truth.
+do Hit a door with A and pay for it with a map card from a battle. The card you pick decides the room behind it, and the door shows the number it wants.
+do In battle a higher card beats a lower one. A 0 beats anything if you play it second, but loses if you play it first. Select shows the floor map.
+do Each story room hands you the key for the next one. Leon in the first teaches sleights: hold three cards with L+R, then play them together.
+do Guard Armor: knock off the arms and legs, then go for the body. Break its cards to get your hits in, and heal in good time.
+do Afterwards the way out opens. Save there: another fight is waiting in the hall.
+
+step axel
+place Castle hall
+done wc.0 & !wc.9 | w.4>=1
+hours 1.2
+got beat Axel
+goal Axel is waiting in the hall above Traverse Town. Beat him.
+nudge He's fast but doesn't have much health. Blizzard cards hurt him; Fire cards do nothing.
+do He teleports around, so let him come to you and answer with a higher card.
+do His wall of fire: break it with a 0 or a sleight, or dodge roll through it (tap left or right twice).
+do You get Fire and five world cards. From now on you choose which world each floor becomes.
+do Build your deck before going up. Fewer kinds of card, high numbers, a Cure or Potion near the end, and a few 0s for breaking big attacks.
+
+# Floors 2-6, in any order
+
+step agrabah loose
+place Agrabah
+done tale.7 | w.4=1 & w.8>=1 | w.8=1 & w.C>=1 | w.C=1 & w.10>=1 | w.10=1 & w.14>=1 | w.14=1 & w.18>=1
+here now.0=1
+hours 2.7
+got beat Jafar in Agrabah
+goal Five worlds to clear before the next big fight. Agrabah is a good one to take first.
+nudge You can't hurt Jafar himself. Go for the parrot, Iago, who carries the lamp.
+do Any world card you hold will do for the next floor. This page follows you to whichever one you pick.
+do Clear Agrabah's three story rooms. The first starts with a fight in two parts, the second with a Fat Bandit: get behind him, his front is armored.
+do Jafar: stay on the raised platforms so Iago comes within reach, and hit him whenever he does.
+do Roll away from the boulders, change platform when Jafar slams one, and hide behind a raised one from his energy blast.
+do You win Genie, a summon card, and Jafar's enemy card, which stops others from breaking your attack cards.
+
+step olympus loose
+place Olympus Coliseum
+done tale.6 | w.4=3 & w.8>=1 | w.8=3 & w.C>=1 | w.C=3 & w.10>=1 | w.10=3 & w.14>=1 | w.14=3 & w.18>=1
+here now.0=3
+hours 4.2
+got beat Hades at the Coliseum
+goal Next, Olympus Coliseum: enter the cup, then face Cloud and Hades.
+nudge Ice stuns Hades. When he turns red, stop attacking and stay behind him until he cools down.
+do Any world card you hold will do for the next floor. This one gives you Cloud, the best summon for a long while.
+do The rooms on the way to the first crown door are full of easy fights. It's a good place to gain levels.
+do Cloud, second room: dodge his three-hit combos, or break the last blow. Keep a Cure handy.
+do Hades, third room: blue, he's easy to hit from close by. Red, he throws fire near and far, so roll behind him and wait.
+do Winning gives you Cloud. Two or three Cloud cards stocked together make sleights that carry you through most bosses.
+
+step wonderland loose
+place Wonderland
+done tale.5 | w.4=4 & w.8>=1 | w.8=4 & w.C>=1 | w.C=4 & w.10>=1 | w.10=4 & w.14>=1 | w.14=4 & w.18>=1
+here now.0=4
+hours 5.7
+got beat the Trickmaster in Wonderland
+goal Next, Wonderland: help Alice, then beat the Trickmaster.
+nudge It only takes damage up on its body, so jump and swing. Stop and Gravity do nothing to it.
+do Any world card you hold will do for the next floor. This is where the Lady Luck keyblade turns up.
+do In the first story room you fight the Queen's Card Soldiers. They come in crowds: keep moving and use cards that hit several at once.
+do Trickmaster: when it crosses its torches, a fireball is coming. Break it or roll.
+do Jump when it slams its arms down. Stay on the ground when it swings the torches.
+do It rests before its big two-armed strike. That's your moment.
+
+step monstro loose
+place Monstro
+done tale.9 | w.4=5 & w.8>=1 | w.8=5 & w.C>=1 | w.C=5 & w.10>=1 | w.10=5 & w.14>=1 | w.14=5 & w.18>=1
+here now.0=5
+hours 7.2
+got beat the Parasite Cage in Monstro
+goal Next, Monstro: find Pinocchio inside the whale.
+nudge After the boss there's one more fight on the way out: hold on until the bar in the corner is full.
+do Any world card you hold will do for the next floor. Monstro has the most climbing: the grey springs throw you up to the higher doors.
+do Parasite Cage: you fight from platforms that turn above a pool of acid. The acid hurts, and stops any sleight you're in the middle of.
+do Fire stuns it. Gravity does nothing. Play the Gimmick Card when it drops: the platforms hold still.
+do Jump to another platform when it slams yours, and break the green acid ball if you see it coming.
+do Then the escape: Shadows keep coming until the bar fills. Hit groups, and don't waste your healing early.
+
+step halloween loose
+place Halloween Town
+done tale.8 | w.4=6 & w.8>=1 | w.8=6 & w.C>=1 | w.C=6 & w.10>=1 | w.10=6 & w.14>=1 | w.14=6 & w.18>=1
+here now.0=6
+hours 8.7
+got beat Oogie Boogie in Halloween Town
+goal Next, Halloween Town: get the doctor's potion back from Oogie Boogie.
+nudge Oogie sits behind a gate. Break the dice he throws, and the gate comes down a step at a time.
+do Any world card you hold will do for the next floor. Save up some spare cards for this one: its last story door asks for a lot of green ones.
+do The third story door is at the bottom of the fifth room. It wants a low red card and green cards adding up to 30, besides the key.
+do Oogie Boogie: high cards or 0s for the dice. When the gate is right down, use your best sleights until it closes, then start again.
+do Dodge roll the saw blades. If he sends in Heartless, clear them before anything else.
+do He heals himself, so save your strongest cards for when the gate is open.
+
+step larxene
+place Castle hall
+done wc.1 & !wc.9 | w.18>=1
+hours 9.0
+got beat Larxene
+goal After the fifth world, Larxene is waiting in the hall. Beat her.
+nudge Thunder does nothing to her. The best time to hit her is while she reloads her cards.
+do Save as you leave the fifth world, and set your deck before you go up.
+do Roll behind her thunder, or break it: it keeps hurting you for as long as you're caught in it.
+do Break the move that lifts you off the ground. It costs you the most health of all.
+do Summons and sleights hurt her most. Three different keyblades adding up to 20-23 make Sonic Blade, offered from level 22.
+do Winning gives you Thunder and four new world cards.
+
+# Floors 7-10, in any order
+
+step atlantica loose
+place Atlantica
+done tale.A | w.18=2 & w.1C>=1 | w.1C=2 & w.20>=1 | w.20=2 & w.24>=1 | w.24=2 & w.28>=1
+here now.0=2
+hours 10.7
+got beat Ursula in Atlantica
+goal Four more worlds. Atlantica first: find out what Ariel is up to.
+nudge Ursula barely moves and hits softly. Get close and stay on top of her.
+do The next four floors are yours to order again. After the first of them Riku stops you in the hall, and after the second he does it again.
+do The first story door is in the third room and wants a red card with the key; the second a green card; the third a blue one.
+do Ursula: break or dodge her thunder. The bubbles mix up your controls for a while, so back away until it wears off.
+do Riku in the hall: he breaks cards all the time. Use Cloud and sleights made of high cards rather than single swings.
+do He gets stronger each time, so save and heal before you leave a world.
+
+step neverland loose
+place Never Land
+done tale.B | w.18=7 & w.1C>=1 | w.1C=7 & w.20>=1 | w.20=7 & w.24>=1 | w.24=7 & w.28>=1
+here now.0=7
+hours 12.2
+got beat Captain Hook in Never Land
+goal Next, Never Land: Peter Pan wants Wendy back from Captain Hook.
+nudge The ship tips over during the fight. Don't let it slide you into Hook's sword.
+do The next four floors are yours to order again. This one gives you Tinker Bell, a summon that heals.
+do It's a big floor. The first story door is at the end of the way north; the second is off the eighth room and wants a 9 with the key.
+do Hook: Fire stuns him, and lightning does little. Stay on the high side when the deck tips.
+do The presents he throws explode. Roll away from them. Have a Cure or Potion ready for when his combo catches you.
+do Hook's enemy card keeps you alive at 1 health when a blow would finish you. Worth its place in the deck.
+
+step bastion loose
+place Hollow Bastion
+done tale.C | w.18=8 & w.1C>=1 | w.1C=8 & w.20>=1 | w.20=8 & w.24>=1 | w.24=8 & w.28>=1
+here now.0=8
+hours 13.7
+got beat Maleficent in Hollow Bastion
+goal Next, Hollow Bastion: help the Beast, and beat Maleficent.
+nudge It's the hardest world of the four. Level 37 or so is comfortable for the dragon.
+do The next four floors are yours to order again. If this one hurts, do the others first and come back stronger.
+do Defenders carry big shields: only hit them from behind, or walk round them.
+do Before the last story door, find a Gimmick map card and keep a red one. It asks for both with the key.
+do Dragon: jump the shock waves when it stomps, roll away from the bite, and keep clear of the green fire on the floor.
+do Thunder reaches it from a safe distance. It has a lot of health, so make every reload count.
+
+step hundred loose
+place 100 Acre Wood
+done tale.D | w.18=13 & w.1C>=1 | w.1C=13 & w.20>=1 | w.20=13 & w.24>=1 | w.24=13 & w.28>=1
+here now.0=13
+hours 14.1
+got found Pooh's friends
+goal Next, the 100 Acre Wood: walk Pooh through the woods to find his friends.
+nudge There are no fights here. R calls Pooh over, and honey keeps him awake.
+do The next four floors are yours to order again. This one is short and gentle: good for a quick session.
+do Piglet: behind the bushes at the start. Owl: call Pooh to the balloons. Roo: call him to the hole in the ground.
+do Eeyore: hit the beehive and Pooh finds the tail. Rabbit: get on the cabbage wagon with Pooh.
+do Tigger: sit Pooh on one tree stump and yourself on another, until Tigger bounces over.
+do Owl gives a keyblade, Spellbinder, and reaching the end gives you Bambi. Each friend you skip is a card less.
+
+step vexen
+place Castle hall
+done wc.B & !wc.9 | w.28>=1
+hours 14.4
+got beat Vexen
+goal After the tenth floor Vexen steps in. Get behind his shield.
+nudge Nothing gets through the shield. His back is open, and Fire suits him badly.
+do Save on the way out of the fourth world.
+do Roll past him and hit him from behind, or use Cloud, who doesn't mind the shield much.
+do Keep moving: ice comes up from the ground where you stand. Being frozen costs you a lot, so break that attack first of all.
+do Win and you get the card for Twilight Town.
+
+# Floors 11-13
+
+step twilight
+place Twilight Town
+done tale.E | wc.8 & !wc.9 | w.2C>=1
+hours 15.0
+got beat Vexen in Twilight Town
+goal Twilight Town has one story room. Vexen is behind it.
+nudge It's the same Vexen with the same shield. Only the Key of Beginnings is needed here.
+do The enemies are much stronger now. Tranquil Darkness and Feeble Darkness cards make quieter rooms.
+do Second room, north door, then on north to the seventh room. The story door there wants a high card, a low card and a blue one with the key.
+do Vexen: get behind him, keep moving, and break the ice.
+do Save at the exit. Riku is next.
+
+step riku3
+place Castle hall
+done wc.8 & !wc.9 | w.2C>=1
+hours 15.2
+got beat Riku a third time
+goal Beat Riku in the hall once more.
+nudge He shrugs off fire, ice and thunder. Cloud and strong attack sleights are the way.
+do Let him swing, break it with a higher card, and hit him while he staggers.
+do When he starts a dark sleight, answer with a 0 or get well away.
+do Afterwards you go on alone: Donald and Goofy's cards are gone for a while. Put other cards in their place in any deck that used them.
+
+step islands
+place Destiny Islands
+done tale.F | wc.C & !wc.9 | w.30>=1
+hours 16.2
+got beat Darkside on Destiny Islands
+goal Destiny Islands: two story rooms and a very big Heartless.
+nudge The last door wants map cards adding up to 50. Keep your high ones for it.
+do The first story door is east of the third room. It wants two cards, a 2 and an 8 or better, with the key.
+do Then go north from the third room, through to the seventh. One door on the way asks for a Gimmick map card.
+do The boss door: the Key of Guidance, and enough cards to make 50. If you're short, fight for more in the rooms you've passed.
+do Darkside: it's slow, with a mountain of health. Hit the hand when it comes down, then clear the Shadows it leaves.
+do When it throws a ball straight up, keep running until the small ones have all landed.
+do You leave with Oathkeeper, one of the best keyblades.
+
+step larxene2
+place Castle hall
+done wc.C & !wc.9 | w.30>=1
+hours 16.6
+got beat Riku and Larxene for good
+goal Two fights in a row in the hall: Riku, then Larxene.
+nudge Go in with full health and a deck that heals. You're alone for Riku; Donald and Goofy are back for Larxene.
+do This is one of the hardest spots in the game. A few levels in Destiny Islands go a long way.
+do Riku: the same as before, only quicker. Hook's card (last breath) or Vexen's (gets you up once) is a good safety net.
+do Larxene: three bars of health now. Break the lifting move, roll behind the thunder, and strike while she reloads.
+do If you lose, look at the deck first: more high cards, more healing, and fewer cards you never play.
+
+step axel2
+place Castle Oblivion
+done now.0=12 & rooms.0>=1 & boss.E | tale.10
+hours 17.4
+got beat Axel in Castle Oblivion
+goal The last floor. Fight through twelve rooms to the first crown door.
+nudge That door wants map cards adding up to 99, one of them blue and three of them red. Start saving now.
+bring Moment's Reprieve card, and as many 8s and 9s as you can keep
+do Nearly every door on the way takes any card at all, so spend your 1s and 2s and keep the high ones.
+do You've just learned Trinity Limit: Donald, Goofy and an attack card together hit everything in sight.
+do Make the room before the crown door a Moment's Reprieve, so you can save there.
+do Axel: no Fire cards at all. Ice hurts and stuns him. Get behind him, and break the walls of fire.
+
+step marluxia
+place Castle Oblivion
+done tale.10
+hours 17.9
+got beat Marluxia's shadow
+goal Go on past the save room to Marluxia, and beat him.
+nudge He breaks sleights easily. Plain attack cards, one after another, work better than anything clever.
+do From the save room, take the other door and go on through three rooms to the top. You can walk past the enemies.
+do Break his scythe swings with high cards. It pushes him into a corner, and that's where you get your combos in.
+do Get away when petals start to swirl round him, and jump the shock waves when the scythe hits the ground.
+do Heal at half health: when he appears behind you, a whole combo follows.
+
+step final
+place Castle Oblivion
+done scene.0=71 & w.30>=1 | scene.0=72 & w.30>=1 | scene.0=73 & w.30>=1
+hours 18.2
+got finished Sora's story
+goal One last fight: Marluxia himself, in two parts.
+nudge First the arms, then only the man in the middle. Nothing else is worth hitting.
+do Part one: destroy the arms. They don't have much health.
+do Part two: four bars. Break a card, hit him straight away, move back, and do it again.
+do Heal as soon as a quarter of your health is gone. One combo here can take the rest.
+do Vexen's card (gets you up once) is the best thing to have running. Magic and summons do little here.
+do Then watch the ending, and save when it asks: Riku's own story opens up on the title screen.
+
+finished You've finished Sora's story. Riku's, Reverse/Rebirth, is on the title screen now: shorter, with a very different way of fighting.
